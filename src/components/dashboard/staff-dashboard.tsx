@@ -55,7 +55,7 @@ export function StaffDashboard() {
                     </div>
                 </li>
             </ul>
-            <Link href="/calendar" legacyBehavior passHref><Button asChild className="mt-4 w-full"><a href="/calendar">View Full Calendar</a></Button></Link>
+            <Button asChild className="mt-4 w-full"><Link href="/calendar">View Full Calendar</Link></Button>
           </CardContent>
         </Card>
         
