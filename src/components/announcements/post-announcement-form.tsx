@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -12,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { addAnnouncement } from '@/lib/announcements';
 import { useAuth } from '@/hooks/use-auth';
 import { Loader2 } from 'lucide-react';
+import { useState } from 'react';
 
 const announcementSchema = z.object({
     title: z.string().min(5, { message: "Title must be at least 5 characters." }),
@@ -20,7 +20,11 @@ const announcementSchema = z.object({
 
 type AnnouncementFormData = z.infer<typeof announcementSchema>;
 
-export function PostAnnouncementForm() {
+interface PostAnnouncementFormProps {
+    onAnnouncementPosted: () => void;
+}
+
+export function PostAnnouncementForm({ onAnnouncementPosted }: PostAnnouncementFormProps) {
     const { toast } = useToast();
     const { user } = useAuth();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -46,8 +50,7 @@ export function PostAnnouncementForm() {
                 description: 'Your announcement is now live for everyone to see.',
             });
             form.reset();
-            // Note: In a real app, you'd want to trigger a refresh of the announcements list.
-            // For this mock setup, the user will see the new announcement on next page load/reload.
+            onAnnouncementPosted();
         } catch (error) {
             toast({
                 variant: 'destructive',

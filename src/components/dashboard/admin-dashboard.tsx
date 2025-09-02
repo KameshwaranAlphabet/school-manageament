@@ -3,8 +3,10 @@ import { Calendar, Annoyed } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { PostAnnouncementForm } from "../announcements/post-announcement-form";
+import { useRouter } from "next/navigation";
 
 export function AdminDashboard() {
+  const router = useRouter();
   return (
     <div className="p-4 md:p-8">
       <h1 className="mb-4 text-3xl font-bold tracking-tight">Admin Dashboard</h1>
@@ -30,10 +32,10 @@ export function AdminDashboard() {
                     <Annoyed className="h-5 w-5 text-primary" />
                     Post an Announcement
                 </CardTitle>
-                <CardDescription>Post an announcement to the entire school.</CardDescription>
+                <CardDescription>This will be visible to all students and staff.</CardDescription>
             </CardHeader>
             <CardContent>
-                <PostAnnouncementForm />
+                <PostAnnouncementForm onAnnouncementPosted={() => router.push('/announcements')} />
             </CardContent>
         </Card>
       </div>
@@ -43,7 +45,7 @@ export function AdminDashboard() {
                     <CardTitle>Recent Activity</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p>Activity feed coming soon...</p>
+                     <p className="text-sm text-muted-foreground">Activity feed coming soon...</p>
                 </CardContent>
             </Card>
        </div>

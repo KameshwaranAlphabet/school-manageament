@@ -1,25 +1,17 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { getAnnouncements } from '@/lib/announcements';
 import type { Announcement } from '@/types';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 
-export function AnnouncementsList() {
-    const [announcements, setAnnouncements] = useState<Announcement[]>([]);
-    const [loading, setLoading] = useState(true);
+interface AnnouncementsListProps {
+    announcements: Announcement[];
+    loading?: boolean;
+}
 
-    useEffect(() => {
-        const fetchAnnouncements = async () => {
-            const data = await getAnnouncements();
-            setAnnouncements(data);
-            setLoading(false);
-        };
-        fetchAnnouncements();
-    }, []);
+export function AnnouncementsList({ announcements, loading }: AnnouncementsListProps) {
 
     if (loading) {
         return (
@@ -28,7 +20,6 @@ export function AnnouncementsList() {
                     <Card key={i}>
                         <CardHeader>
                             <Skeleton className="h-6 w-3/4" />
-                            <Skeleton className="h-4 w-1/2" />
                         </CardHeader>
                         <CardContent>
                             <div className="space-y-2">
@@ -53,7 +44,13 @@ export function AnnouncementsList() {
     }
 
     if (announcements.length === 0) {
-        return <p>No announcements yet.</p>;
+        return (
+             <Card className="text-center">
+                <CardContent className="p-8">
+                    <p className="text-muted-foreground">There are no announcements yet.</p>
+                </CardContent>
+            </Card>
+        );
     }
 
     return (
