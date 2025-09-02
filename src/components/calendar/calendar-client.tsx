@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useMemo, useTransition } from "react";
+import { useState, useMemo, useTransition, useEffect } from "react";
 import {
   eachDayOfInterval,
   endOfMonth,
@@ -19,11 +19,11 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEvents, addEvent, updateEvent, deleteEvent } from "@/lib/events";
-import type { SchoolEvent } from "@/types";
-import { eventColors } from "@/types";
+import type { SchoolEvent, EventCategory } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
 import { EventDialog } from "./event-dialog";
 import { useRouter } from "next/navigation";
+import { getEventCategories } from "@/lib/event-categories";
 
 interface CalendarClientProps {
     initialEvents: SchoolEvent[];
@@ -38,6 +38,15 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<SchoolEvent | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+  const [categories, setCategories] = useState<EventCategory[]>([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      const fetchedCategories = await getEventCategories();
+      setCategories(fetchedCategories);
+    };
+    fetchCategories();
+  }, []);
 
 
   const firstDayOfMonth = startOfMonth(currentDate);
@@ -107,6 +116,10 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
     });
     return eventMap;
   }, [events, days]);
+  
+  const getCategoryColor = (categoryId: string) => {
+      return categories.find(c => c.id === categoryId)?.color || '#94a3b8'; // Default to a slate color
+  }
 
 
   return (
@@ -172,12 +185,12 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                    <div
                     key={event.id}
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-start gap-2",
-                      eventColors[event.category]
+                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-start gap-2"
                     )}
+                    style={{ backgroundColor: getCategoryColor(event.categoryId) + '33' }} // Add 20% opacity
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className={cn("h-2 w-2 rounded-full mt-1 shrink-0", eventColors[event.category])} />
+                   <div className="h-2 w-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: getCategoryColor(event.categoryId) }} />
                    <div className="flex-1 truncate">
                         {!event.allDay && <span className="font-semibold">{format(event.start, 'p')}</span>}
                         <span className={cn("ml-1", event.allDay && "font-semibold")}>{event.title}</span>
@@ -212,6 +225,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             onDelete={handleDeleteEvent}
             event={selectedEvent}
             selectedDate={selectedDate}
+            categories={categories}
         />
       )}
     </>

@@ -1,8 +1,9 @@
 
 
+
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   Dialog,
   DialogContent,
@@ -45,9 +46,10 @@ import { format, setHours, setMinutes } from "date-fns";
 import { useAuth } from "@/hooks/use-auth";
 import { suggestEventDetails } from "@/ai/flows/smart-event-suggestions";
 import { useToast } from "@/hooks/use-toast";
-import { eventColorNames, eventColors } from "@/types";
 import { Badge } from "../ui/badge";
 import { Checkbox } from "../ui/checkbox";
+import { getEventCategories } from "@/lib/event-categories";
+
 
 const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -55,7 +57,7 @@ const eventSchema = z.object({
   allDay: z.boolean(),
   start: z.date({ required_error: "Start date is required" }),
   end: z.date({ required_error: "End date is required" }),
-  category: z.custom<EventCategory>(),
+  categoryId: z.string({ required_error: "Category is required" }),
 }).refine(data => data.end >= data.start, {
     message: "End date cannot be before start date.",
     path: ["end"],
@@ -70,6 +72,7 @@ interface EventDialogProps {
   onDelete: (eventId: string) => void;
   event?: SchoolEvent | null;
   selectedDate?: Date;
+  categories: EventCategory[];
 }
 
 export function EventDialog({
@@ -79,6 +82,7 @@ export function EventDialog({
   onDelete,
   event,
   selectedDate,
+  categories,
 }: EventDialogProps) {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -92,7 +96,7 @@ export function EventDialog({
       allDay: event?.allDay ?? true,
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
-      category: event?.category || "class",
+      categoryId: event?.categoryId || (categories.length > 0 ? categories[0].id : ""),
     },
   });
   
@@ -127,9 +131,13 @@ export function EventDialog({
       });
       form.setValue('title', suggestions.title);
       form.setValue('description', suggestions.description);
-      if (Object.keys(eventColorNames).includes(suggestions.category.toLowerCase())) {
-          form.setValue('category', suggestions.category.toLowerCase() as EventCategory);
+      
+      const suggestedCategoryName = suggestions.category.toLowerCase();
+      const foundCategory = categories.find(c => c.name.toLowerCase() === suggestedCategoryName);
+      if (foundCategory) {
+          form.setValue('categoryId', foundCategory.id);
       }
+      
       toast({
           title: "Suggestions applied!",
           description: "AI has filled in the event details for you.",
@@ -147,14 +155,18 @@ export function EventDialog({
   
   const formattedTime = (date: Date) => format(date, 'HH:mm');
 
+  const getCategoryFromId = (id: string) => categories.find(c => c.id === id);
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{event ? (canCreateEvent ? "Edit Event" : "Event Details") : "Create New Event"}</DialogTitle>
           {!canCreateEvent && event ? (
              <div className="flex items-center space-x-2 pt-2">
-                <Badge className={cn("text-white", eventColors[event.category])}>{event.category.charAt(0).toUpperCase() + event.category.slice(1)}</Badge>
+                <Badge style={{ backgroundColor: getCategoryFromId(event.categoryId)?.color }}>
+                  {getCategoryFromId(event.categoryId)?.name}
+                </Badge>
                 <span className="text-sm text-muted-foreground">
                     {format(event.start, 'PPP')}
                     {!event.allDay && ` at ${format(event.start, 'p')}`}
@@ -232,12 +244,12 @@ export function EventDialog({
                     )}
                 />
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <FormField
+                     <FormField
                         control={form.control}
                         name="start"
                         render={({ field }) => (
                         <FormItem className="flex flex-col">
-                            <FormLabel>Start Date & Time</FormLabel>
+                            <FormLabel>Start Date</FormLabel>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <FormControl>
@@ -266,7 +278,7 @@ export function EventDialog({
                                     />
                                 </PopoverContent>
                             </Popover>
-                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} />}
+                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} className="mt-2"/>}
                             <FormMessage />
                         </FormItem>
                         )}
@@ -276,7 +288,7 @@ export function EventDialog({
                         name="end"
                         render={({ field }) => (
                         <FormItem className="flex flex-col">
-                            <FormLabel>End Date & Time</FormLabel>
+                            <FormLabel>End Date</FormLabel>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <FormControl>
@@ -305,7 +317,7 @@ export function EventDialog({
                                     />
                                 </PopoverContent>
                             </Popover>
-                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} />}
+                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} className="mt-2"/>}
                             <FormMessage />
                         </FormItem>
                         )}
@@ -313,7 +325,7 @@ export function EventDialog({
                 </div>
                 <FormField
                     control={form.control}
-                    name="category"
+                    name="categoryId"
                     render={({ field }) => (
                     <FormItem>
                         <FormLabel>Category</FormLabel>
@@ -324,11 +336,11 @@ export function EventDialog({
                             </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                            {Object.entries(eventColorNames).map(([key, name]) => (
-                                <SelectItem key={key} value={key}>
+                            {categories.map((cat) => (
+                                <SelectItem key={cat.id} value={cat.id}>
                                     <div className="flex items-center gap-2">
-                                        <div className={cn("h-2 w-2 rounded-full", eventColors[key as EventCategory])}></div>
-                                        {name}
+                                        <div className="h-2 w-2 rounded-full" style={{backgroundColor: cat.color}}></div>
+                                        {cat.name}
                                     </div>
                                 </SelectItem>
                             ))}
@@ -339,7 +351,7 @@ export function EventDialog({
                     )}
                 />
 
-                <DialogFooter className="sm:justify-between">
+                <DialogFooter className="sm:justify-between pt-4">
                     <div>
                         {event && (
                             <Button

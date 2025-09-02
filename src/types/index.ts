@@ -1,4 +1,5 @@
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -15,24 +16,11 @@ export type User = {
   classIds?: string[];
 };
 
-export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
-
-export const eventColorNames: Record<EventCategory, string> = {
-    school: 'School',
-    class: 'Class',
-    holiday: 'Holiday',
-    exam: 'Exam',
-    other: 'Other',
+export type EventCategory = {
+  id: string;
+  name: string;
+  color: string; // e.g., hex code #RRGGBB
 };
-
-export const eventColors: Record<EventCategory, string> = {
-    school: 'bg-event-blue',
-    class: 'bg-event-green',
-    holiday: 'bg-event-yellow',
-    exam: 'bg-event-red',
-    other: 'bg-event-purple',
-};
-
 
 export type SchoolEvent = {
   id: string;
@@ -41,7 +29,7 @@ export type SchoolEvent = {
   start: Date;
   end: Date;
   allDay?: boolean;
-  category: EventCategory;
+  categoryId: string;
   createdBy: string; // User ID
 };
 

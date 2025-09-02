@@ -5,11 +5,13 @@ import { useTheme } from "@/components/theme-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Moon, Sun, Monitor, Palette, BellRing } from "lucide-react";
+import { Moon, Sun, Monitor, Palette, BellRing, Shapes } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
+import { useAuth } from "@/hooks/use-auth";
+import { CategoryManager } from "@/components/settings/category-manager";
 
 const themes = [
   { name: 'Blue', class: 'theme-blue', color: 'bg-blue-500' },
@@ -20,9 +22,10 @@ const themes = [
 
 export default function SettingsPage() {
   const { theme, setTheme, color, setColor } = useTheme();
+  const { user } = useAuth();
 
   return (
-    <div className="p-4 md:p-8">
+    <div className="p-4 md:p-8 space-y-8">
       <Card className="max-w-2xl mx-auto">
         <CardHeader>
           <CardTitle>Settings</CardTitle>
@@ -123,6 +126,24 @@ export default function SettingsPage() {
           </div>
         </CardContent>
       </Card>
+      
+      {user?.role === 'admin' && (
+        <Card className="max-w-2xl mx-auto">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                    <Shapes className="h-5 w-5" />
+                    Calendar Event Categories
+                </CardTitle>
+                <CardDescription>
+                    Manage the categories and colors for calendar events.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <CategoryManager />
+            </CardContent>
+        </Card>
+      )}
+
     </div>
   );
 }

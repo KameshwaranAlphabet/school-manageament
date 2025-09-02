@@ -2,17 +2,18 @@
 import { faker } from '@faker-js/faker';
 import type { SchoolEvent, EventCategory } from '@/types';
 import { addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
+import { getEventCategories } from './event-categories';
 
 let mockEvents: SchoolEvent[] = [];
 
-const generateEvents = () => {
-  if (mockEvents.length > 0) return mockEvents;
+const generateEvents = async () => {
+  if (mockEvents.length > 0) return;
 
   const events: SchoolEvent[] = [];
   const today = new Date();
   const monthStart = startOfMonth(today);
 
-  const categories: EventCategory[] = ['school', 'class', 'holiday', 'exam', 'other'];
+  const categories = await getEventCategories();
   const userIds = ['user-admin-01', 'user-staff-01'];
 
   for (let i = 0; i < 50; i++) {
@@ -27,18 +28,18 @@ const generateEvents = () => {
       start: startDate,
       end: endDate,
       allDay: allDay,
-      category: faker.helpers.arrayElement(categories),
+      categoryId: faker.helpers.arrayElement(categories).id,
       createdBy: faker.helpers.arrayElement(userIds),
     });
   }
   mockEvents = events;
-  return mockEvents;
 };
 
-// Initial generation
-generateEvents();
-
+// We will call this inside getEvents to ensure data is generated.
 export const getEvents = async (): Promise<SchoolEvent[]> => {
+  if (mockEvents.length === 0) {
+    await generateEvents();
+  }
   return Promise.resolve(mockEvents);
 };
 

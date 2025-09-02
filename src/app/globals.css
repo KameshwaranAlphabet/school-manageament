@@ -38,13 +38,6 @@ body {
     --sidebar-accent-foreground: 222.2 47.4% 11.2%;
     --sidebar-border: 214.3 31.8% 91.4%;
     --sidebar-ring: 214.3 31.8% 91.4%;
-
-    /* Event colors */
-    --event-blue: 211 100% 90%;
-    --event-green: 150 100% 90%;
-    --event-yellow: 50 100% 90%;
-    --event-red: 0 100% 90%;
-    --event-purple: 260 100% 90%;
   }
 
   .dark {
@@ -77,13 +70,6 @@ body {
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
     --sidebar-ring: 217.2 32.6% 17.5%;
-    
-    /* Event colors */
-    --event-blue: 211 30% 25%;
-    --event-green: 150 30% 25%;
-    --event-yellow: 50 30% 25%;
-    --event-red: 0 30% 25%;
-    --event-purple: 260 30% 25%;
   }
 
   .theme-blue {
