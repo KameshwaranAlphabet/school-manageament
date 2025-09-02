@@ -4,11 +4,14 @@ import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
+import { updateUser as updateMockUser } from "@/lib/users";
+
 
 interface AuthContextType {
   user: User | null;
   login: (role: Role) => void;
   logout: () => void;
+  updateUser: (user: User) => Promise<void>;
   loading: boolean;
 }
 
@@ -82,6 +85,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem("user");
     router.push("/");
   }, [router]);
+  
+  const updateUser = useCallback(async (updatedUserData: User) => {
+      // In a real app, this would be an API call.
+      // Here we simulate it and update our mock data and localStorage.
+      const updatedUser = await updateMockUser(updatedUserData);
+      setUser(updatedUser);
+      localStorage.setItem("user", JSON.stringify(updatedUser));
+  }, []);
 
   useEffect(() => {
     if (loading) return;
@@ -97,7 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [user, loading, pathname, router]);
 
-  const value = { user, login, logout, loading };
+  const value = { user, login, logout, updateUser, loading };
 
   if (loading) {
     return (
