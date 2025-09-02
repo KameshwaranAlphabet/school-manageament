@@ -16,56 +16,6 @@ export function StudentDashboard() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5 text-primary" />
-              Upcoming Assignments
-            </CardTitle>
-            <CardDescription>Deadlines approaching this week.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-                <li className="flex justify-between items-center">
-                    <div>
-                        <p className="font-medium">Math Homework 5.2</p>
-                        <p className="text-sm text-muted-foreground">Due Tomorrow</p>
-                    </div>
-                    <span className="text-sm font-semibold">Math</span>
-                </li>
-                <li className="flex justify-between items-center">
-                    <div>
-                        <p className="font-medium">History Essay</p>
-                        <p className="text-sm text-muted-foreground">Due in 3 days</p>
-                    </div>
-                     <span className="text-sm font-semibold">History</span>
-                </li>
-            </ul>
-             <Button variant="outline" className="mt-4 w-full">View All Assignments</Button>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <BookCheck className="h-5 w-5 text-primary" />
-              Recent Grades
-            </CardTitle>
-            <CardDescription>Your latest assessment results.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex justify-between items-center">
-                <p className="font-medium">Science Quiz</p>
-                <p className="font-bold text-lg text-green-600">A-</p>
-            </div>
-             <div className="flex justify-between items-center">
-                <p className="font-medium">Math Homework 5.1</p>
-                <p className="font-bold text-lg text-blue-600">100%</p>
-            </div>
-            <Button variant="outline" className="mt-4 w-full">View All Grades</Button>
-          </CardContent>
-        </Card>
-        
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-primary" />
               Today's Schedule
             </CardTitle>
