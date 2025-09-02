@@ -1,4 +1,3 @@
-import { getActivities } from "@/lib/activity";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { formatDistanceToNow } from "date-fns";
@@ -16,9 +15,11 @@ const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('');
 }
 
-export async function ActivityFeed() {
-    const activities = await getActivities();
+interface ActivityFeedProps {
+    activities: Activity[];
+}
 
+export function ActivityFeed({ activities }: ActivityFeedProps) {
     return (
         <Card>
             <CardHeader>

@@ -3,8 +3,13 @@ import { Calendar, Annoyed, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ActivityFeed } from "./activity-feed";
+import type { Activity } from "@/types";
 
-export function AdminDashboard() {
+interface AdminDashboardProps {
+  activities: Activity[];
+}
+
+export function AdminDashboard({ activities }: AdminDashboardProps) {
   return (
     <div className="p-4 md:p-8">
       <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Admin Dashboard</h1>
@@ -56,7 +61,7 @@ export function AdminDashboard() {
         </Card>
       </div>
        <div className="mt-8">
-            <ActivityFeed />
+            <ActivityFeed activities={activities} />
        </div>
     </div>
   );
