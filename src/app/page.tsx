@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "@/components/logo";
-import { User, Shield, GraduationCap } from "lucide-react";
+import { User, Shield, GraduationCap, HeartHandshake } from "lucide-react";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -27,12 +27,13 @@ export default function LoginPage() {
     admin: <Shield className="mr-2 h-4 w-4" />,
     staff: <User className="mr-2 h-4 w-4" />,
     student: <GraduationCap className="mr-2 h-4 w-4" />,
+    parent: <HeartHandshake className="mr-2 h-4 w-4" />,
   };
 
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-background p-4">
       <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#ffffff20_1px,transparent_1px)]"></div>
-      <Card className="w-full max-w-sm shadow-2xl">
+      <Card className="w-full max-w-md shadow-2xl">
         <CardHeader className="items-center text-center">
           <Logo className="mb-2 h-12 w-12 text-primary" />
           <CardTitle className="font-headline text-2xl">
@@ -47,7 +48,7 @@ export default function LoginPage() {
             defaultValue={role}
             onValueChange={(value) => setRole(value as Role)}
           >
-            <TabsList className="grid w-full grid-cols-3">
+            <TabsList className="grid w-full grid-cols-4">
               <TabsTrigger value="admin">
                 <Shield className="mr-1 h-4 w-4" />
                 Admin
@@ -59,6 +60,10 @@ export default function LoginPage() {
               <TabsTrigger value="student">
                 <GraduationCap className="mr-1 h-4 w-4" />
                 Student
+              </TabsTrigger>
+              <TabsTrigger value="parent">
+                <HeartHandshake className="mr-1 h-4 w-4" />
+                Parent
               </TabsTrigger>
             </TabsList>
           </Tabs>

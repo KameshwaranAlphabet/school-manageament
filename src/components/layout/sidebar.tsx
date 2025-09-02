@@ -22,6 +22,7 @@ import {
   BookOpen,
   GraduationCap as StudentIcon,
   Annoyed,
+  HeartHandshake,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -37,19 +38,19 @@ const navItems: NavItem[] = [
     href: "/dashboard",
     icon: LayoutDashboard,
     label: "Dashboard",
-    roles: ["admin", "staff", "student"],
+    roles: ["admin", "staff", "student", "parent"],
   },
   {
     href: "/announcements",
     icon: Annoyed,
     label: "Announcements",
-    roles: ["admin", "staff", "student"],
+    roles: ["admin", "staff", "student", "parent"],
   },
   {
     href: "/calendar",
     icon: Calendar,
     label: "Calendar",
-    roles: ["admin", "staff", "student"],
+    roles: ["admin", "staff", "student", "parent"],
   },
   {
     href: "/courses",
@@ -61,7 +62,7 @@ const navItems: NavItem[] = [
     href: "/students",
     icon: StudentIcon,
     label: "Students",
-    roles: ["admin", "staff"],
+    roles: ["admin", "staff", "parent"],
   },
   {
     href: "/users",

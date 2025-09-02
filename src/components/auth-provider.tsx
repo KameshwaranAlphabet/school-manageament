@@ -36,6 +36,13 @@ const MOCK_USERS: Record<Role, User> = {
     role: "student",
     avatarUrl: "https://i.pravatar.cc/150?u=student",
   },
+  parent: {
+    id: "user-parent-01",
+    name: "Parent Pat",
+    email: "pat.jones@example.com",
+    role: "parent",
+    avatarUrl: "https://i.pravatar.cc/150?u=parent",
+  },
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {

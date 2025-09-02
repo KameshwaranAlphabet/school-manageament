@@ -1,4 +1,4 @@
-export type Role = "admin" | "staff" | "student";
+export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
   id: string;
