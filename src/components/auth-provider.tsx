@@ -66,22 +66,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const publicPages = ['/'];
+  const isPublicPage = publicPages.includes(pathname);
+
   useEffect(() => {
-    if (!loading) {
-      if (user && pathname === "/") {
-        router.push("/dashboard");
-      } else if (!user && pathname !== "/") {
-        router.push("/");
-      }
+    if (loading) return;
+
+    if (!user && !isPublicPage) {
+      router.push("/");
+    } else if (user && isPublicPage) {
+      router.push("/dashboard");
     }
-  }, [user, loading, pathname, router]);
+  }, [user, loading, isPublicPage, pathname, router]);
+
 
   const login = useCallback(
     (role: Role) => {
       const mockUser = MOCK_USERS[role];
-      setUser(mockUser);
-      localStorage.setItem("user", JSON.stringify(mockUser));
-      router.push("/dashboard");
+      if (mockUser) {
+        setUser(mockUser);
+        localStorage.setItem("user", JSON.stringify(mockUser));
+        router.push("/dashboard");
+      }
     },
     [router]
   );
@@ -92,9 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/");
   }, [router]);
 
-  const value = { user, login, logout, loading };
+  const value = { user, login, logout, loading: loading || (!user && !isPublicPage) };
   
-  if (loading) {
+  if (value.loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
