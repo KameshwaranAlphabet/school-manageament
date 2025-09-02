@@ -98,9 +98,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/");
   }, [router]);
 
-  const value = { user, login, logout, loading: loading || (!user && !isPublicPage) };
+  const value = { user, login, logout, loading };
   
-  if (value.loading) {
+  if (loading) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  // If we are on a protected page and have no user, we show a loader until the redirect kicks in
+  if (!user && !isPublicPage) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
