@@ -59,12 +59,6 @@ const navItems: NavItem[] = [
     roles: ["staff", "student"],
   },
   {
-    href: "/students",
-    icon: StudentIcon,
-    label: "Students",
-    roles: ["admin", "staff", "parent"],
-  },
-  {
     href: "/users",
     icon: Settings,
     label: "School Setup",
