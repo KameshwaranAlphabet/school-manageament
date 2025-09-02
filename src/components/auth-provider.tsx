@@ -83,9 +83,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/");
   }, [router]);
 
-  const value = { user, login, logout, loading };
+  useEffect(() => {
+    if (loading) return;
 
-  const isPublicPage = pathname === '/';
+    const isPublicPage = pathname === '/';
+
+    if (!user && !isPublicPage) {
+      router.push('/');
+    }
+
+    if (user && isPublicPage) {
+      router.push('/dashboard');
+    }
+  }, [user, loading, pathname, router]);
+
+  const value = { user, login, logout, loading };
 
   if (loading) {
     return (
@@ -95,21 +107,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!user && !isPublicPage) {
-    router.push('/');
+  const isPublicPage = pathname === '/';
+  if ((!user && !isPublicPage) || (user && isPublicPage)) {
     return (
-         <div className="flex h-screen w-full items-center justify-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
-    );
-  }
-
-  if (user && isPublicPage) {
-    router.push('/dashboard');
-    return (
-         <div className="flex h-screen w-full items-center justify-center">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-        </div>
+       <div className="flex h-screen w-full items-center justify-center">
+          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+      </div>
     );
   }
 
