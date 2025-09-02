@@ -9,6 +9,7 @@ import { useToast } from '@/hooks/use-toast';
 import { StudentList } from './student-list';
 import { ParentSelector } from './parent-selector';
 import { Loader2 } from 'lucide-react';
+import { Input } from '../ui/input';
 
 interface ParentStudentMappingClientProps {
     initialUsers: User[];
@@ -19,12 +20,17 @@ export function ParentStudentMappingClient({ initialUsers, initialMappings }: Pa
     const [users, setUsers] = useState(initialUsers);
     const [mappings, setMappings] = useState(initialMappings);
     const [selectedStudent, setSelectedStudent] = useState<User | null>(null);
+    const [studentSearch, setStudentSearch] = useState('');
     const [isPending, startTransition] = useTransition();
     const router = useRouter();
     const { toast } = useToast();
 
     const students = useMemo(() => users.filter(u => u.role === 'student'), [users]);
     const parents = useMemo(() => users.filter(u => u.role === 'parent'), [users]);
+    
+    const filteredStudents = useMemo(() => 
+        students.filter(s => s.name.toLowerCase().includes(studentSearch.toLowerCase()))
+    , [students, studentSearch]);
 
     const handleSelectStudent = (student: User) => {
         setSelectedStudent(student);
@@ -67,14 +73,20 @@ export function ParentStudentMappingClient({ initialUsers, initialMappings }: Pa
         <Card>
             <CardHeader>
                 <CardTitle>Parent-Student Mapping</CardTitle>
-                <CardDescription>Select a student to manage their linked parents.</CardDescription>
+                <CardDescription>Select a student to manage their linked parents. You can use the search boxes to filter students and parents.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="md:col-span-1">
                         <h3 className="text-lg font-semibold mb-2">Students</h3>
+                        <Input 
+                            placeholder="Search students..."
+                            value={studentSearch}
+                            onChange={(e) => setStudentSearch(e.target.value)}
+                            className="mb-2"
+                        />
                         <StudentList 
-                            students={students} 
+                            students={filteredStudents} 
                             selectedStudentId={selectedStudent?.id}
                             onSelectStudent={handleSelectStudent}
                         />
