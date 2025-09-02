@@ -2,6 +2,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Calendar, Annoyed, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { ActivityFeed } from "./activity-feed";
 
 export function AdminDashboard() {
   return (
@@ -55,14 +56,7 @@ export function AdminDashboard() {
         </Card>
       </div>
        <div className="mt-8">
-            <Card>
-                <CardHeader>
-                    <CardTitle>Recent Activity</CardTitle>
-                </CardHeader>
-                <CardContent>
-                     <p className="text-sm text-muted-foreground">Activity feed coming soon...</p>
-                </CardContent>
-            </Card>
+            <ActivityFeed />
        </div>
     </div>
   );

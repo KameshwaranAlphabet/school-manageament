@@ -14,20 +14,20 @@ export type User = {
 
 export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
 
-export const eventColors: Record<EventCategory, string> = {
-    school: 'bg-event-blue',
-    class: 'bg-event-green',
-    holiday: 'bg-event-yellow',
-    exam: 'bg-event-red',
-    other: 'bg-event-purple',
-};
-
 export const eventColorNames: Record<EventCategory, string> = {
     school: 'School',
     class: 'Class',
     holiday: 'Holiday',
     exam: 'Exam',
     other: 'Other',
+};
+
+export const eventColors: Record<EventCategory, string> = {
+    school: 'blue',
+    class: 'green',
+    holiday: 'yellow',
+    exam: 'red',
+    other: 'purple',
 };
 
 
@@ -61,3 +61,14 @@ export type SchoolClass = {
     teacherId: string | null;
     studentIds: string[];
 }
+
+export type ActivityType = "user" | "announcement" | "event" | "class";
+
+export type Activity = {
+    id: string;
+    type: ActivityType;
+    text: string;
+    timestamp: Date;
+    userName: string;
+    userAvatar: string;
+};
