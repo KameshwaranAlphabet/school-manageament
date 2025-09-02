@@ -60,6 +60,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   };
   
   const handleOpenNewEventDialog = (date: Date) => {
+    if (!canCreateEvent) return;
     setSelectedEvent(null);
     setSelectedDate(date);
     setIsDialogOpen(true);
@@ -99,7 +100,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
     const eventMap = new Map<string, SchoolEvent[]>();
     days.forEach(day => {
         const dayKey = format(day, 'yyyy-MM-dd');
-        const eventsForDay = events.filter(event => isSameDay(day, event.start));
+        const eventsForDay = events.filter(event => isSameDay(day, event.start)).sort((a,b) => a.start.getTime() - b.start.getTime());
         eventMap.set(dayKey, eventsForDay);
     });
     return eventMap;
@@ -111,14 +112,17 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
       <div className="flex flex-col h-full">
         <header className="flex flex-col md:flex-row items-center justify-between gap-4 border-b px-4 py-3 md:px-6">
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={handlePrevMonth}>
+            <Button variant="outline" size="icon" onClick={handlePrevMonth} aria-label="Previous month">
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <h2 className="text-lg font-semibold md:text-xl">
+            <h2 className="text-lg font-semibold md:text-xl w-32 text-center">
               {format(currentDate, "MMMM yyyy")}
             </h2>
-            <Button variant="outline" size="icon" onClick={handleNextMonth}>
+            <Button variant="outline" size="icon" onClick={handleNextMonth} aria-label="Next month">
               <ChevronRight className="h-4 w-4" />
+            </Button>
+             <Button variant="outline" className="hidden md:inline-flex" onClick={() => setCurrentDate(new Date())}>
+                Today
             </Button>
             {isPending && <Loader2 className="h-5 w-5 animate-spin" />}
           </div>
@@ -129,8 +133,8 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             </Button>
           )}
         </header>
-        <div className="flex-1 grid grid-cols-7 grid-rows-1">
-          {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
+        <div className="flex-1 grid grid-cols-7">
+           {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
             <div
               key={day}
               className="border-b border-r p-2 text-center text-sm font-medium text-muted-foreground"
@@ -140,21 +144,22 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             </div>
           ))}
         </div>
-        <div className="flex-1 grid grid-cols-7 grid-rows-5 h-[calc(100vh_-_200px)]">
+        <div className="flex-1 grid grid-cols-7 grid-rows-5 h-[calc(100vh_-_200px)] md:h-[calc(100vh_-_220px)]">
           {days.map((day) => (
             <div
               key={day.toString()}
               className={cn(
-                "relative border-b border-r p-2 flex flex-col",
-                !isSameMonth(day, currentDate) && "bg-muted/50 text-muted-foreground",
-                canCreateEvent && "cursor-pointer hover:bg-muted/50"
+                "relative border-b border-r p-1.5 md:p-2 flex flex-col group",
+                !isSameMonth(day, currentDate) && "bg-muted/50",
+                canCreateEvent && "cursor-pointer hover:bg-muted/70"
               )}
-              onClick={() => canCreateEvent && handleOpenNewEventDialog(day)}
+              onClick={() => handleOpenNewEventDialog(day)}
             >
               <span
                 className={cn(
-                  "mb-1.5 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full text-sm",
-                  isToday(day) && "bg-primary text-primary-foreground"
+                  "mb-1.5 flex h-6 w-6 items-center justify-center rounded-full text-sm",
+                  isToday(day) && "bg-primary text-primary-foreground font-semibold",
+                  !isSameMonth(day, currentDate) && "text-muted-foreground"
                 )}
               >
                 {format(day, "d")}
@@ -164,21 +169,32 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                    <div
                     key={event.id}
                     className={cn(
-                      "cursor-pointer rounded-md px-2 py-0.5 text-xs text-white",
-                      eventColors[event.category]
+                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-center gap-2",
+                      `bg-${eventColors[event.category]}/20`
                     )}
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <span className="hidden md:inline">{event.title}</span>
-                   <span className="md:hidden">Event</span>
+                   <div className={cn("h-2 w-2 rounded-full", eventColors[event.category])} />
+                   <span className="hidden md:inline truncate">{event.title}</span>
+                   <span className="md:hidden sr-only">{event.title}</span>
                   </div>
                 ))}
                 {(dayEvents.get(format(day, 'yyyy-MM-dd'))?.length || 0) > 3 && (
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-xs text-muted-foreground px-2">
                         +{(dayEvents.get(format(day, 'yyyy-MM-dd'))?.length || 0) - 3} more
                     </div>
                 )}
               </div>
+               {canCreateEvent && 
+                <Button 
+                    size="icon" 
+                    variant="ghost" 
+                    className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => {e.stopPropagation(); handleOpenNewEventDialog(day)}}
+                >
+                    <Plus className="h-4 w-4"/>
+                </Button>
+               }
             </div>
           ))}
         </div>
