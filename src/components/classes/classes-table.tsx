@@ -26,6 +26,7 @@ export function ClassesTable({ classes, users, onEditClass, onDeleteClass }: Cla
                 <TableHeader>
                     <TableRow>
                         <TableHead>Class Name</TableHead>
+                        <TableHead>Department</TableHead>
                         <TableHead>Teacher</TableHead>
                         <TableHead>Students</TableHead>
                         <TableHead className="text-right">Actions</TableHead>
@@ -34,7 +35,7 @@ export function ClassesTable({ classes, users, onEditClass, onDeleteClass }: Cla
                 <TableBody>
                     {classes.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={4} className="h-24 text-center">
+                            <TableCell colSpan={5} className="h-24 text-center">
                                 No classes found.
                             </TableCell>
                         </TableRow>
@@ -42,6 +43,13 @@ export function ClassesTable({ classes, users, onEditClass, onDeleteClass }: Cla
                         classes.map((cls) => (
                             <TableRow key={cls.id}>
                                 <TableCell className="font-medium">{cls.name}</TableCell>
+                                <TableCell>
+                                    {cls.department ? (
+                                        <Badge variant="outline">{cls.department}</Badge>
+                                    ) : (
+                                        <span className="text-muted-foreground">N/A</span>
+                                    )}
+                                </TableCell>
                                 <TableCell>{getTeacherName(cls.teacherId)}</TableCell>
                                 <TableCell>
                                     <Badge variant="secondary">{cls.studentIds.length} students</Badge>
