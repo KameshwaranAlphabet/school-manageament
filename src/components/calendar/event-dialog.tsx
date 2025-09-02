@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState } from "react";
@@ -237,7 +238,7 @@ export function EventDialog({
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>Start Date</FormLabel>
-                        <div className="flex gap-2">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <Popover>
                             <PopoverTrigger asChild>
                                 <FormControl>
@@ -278,7 +279,7 @@ export function EventDialog({
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>End Date</FormLabel>
-                         <div className="flex gap-2">
+                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             <Popover>
                             <PopoverTrigger asChild>
                                 <FormControl>
