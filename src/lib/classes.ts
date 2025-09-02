@@ -1,3 +1,4 @@
+
 import { faker } from '@faker-js/faker';
 import type { SchoolClass, User, Department } from '@/types';
 import { getUsers } from './users';
@@ -19,6 +20,8 @@ const generateClasses = async () => {
         else if (gradeNumber <= 5) department = 'PYP';
         else if (gradeNumber <= 10) department = 'MYP';
         else department = 'DP';
+        
+        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 10, max: 20 }));
 
         const newClass: SchoolClass = {
             id: faker.string.uuid(),
@@ -29,8 +32,7 @@ const generateClasses = async () => {
             grade: `Grade ${gradeNumber}`,
             department: department,
         };
-        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 10, max: 20 }));
-        newClass.studentIds = classStudents.map(s => s.id);
+        
         mockClasses.push(newClass);
 
         // Assign this class to the students and teacher
