@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useMemo, useTransition } from "react";
@@ -171,14 +172,16 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                    <div
                     key={event.id}
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-center gap-2",
+                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-start gap-2",
                       eventColors[event.category]
                     )}
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className={cn("h-2 w-2 rounded-full", eventColors[event.category])} />
-                   <span className="hidden md:inline truncate">{event.title}</span>
-                   <span className="md:hidden sr-only">{event.title}</span>
+                   <div className={cn("h-2 w-2 rounded-full mt-1 shrink-0", eventColors[event.category])} />
+                   <div className="flex-1 truncate">
+                        {!event.allDay && <span className="font-semibold">{format(event.start, 'p')}</span>}
+                        <span className={cn("ml-1", event.allDay && "font-semibold")}>{event.title}</span>
+                   </div>
                   </div>
                 ))}
                 {(dayEvents.get(format(day, 'yyyy-MM-dd'))?.length || 0) > 3 && (

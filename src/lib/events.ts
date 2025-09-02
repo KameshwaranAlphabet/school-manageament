@@ -1,3 +1,4 @@
+
 import { faker } from '@faker-js/faker';
 import type { SchoolEvent, EventCategory } from '@/types';
 import { addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
@@ -16,8 +17,8 @@ const generateEvents = () => {
 
   for (let i = 0; i < 50; i++) {
     const startDate = faker.date.between({ from: addDays(monthStart, -30), to: addDays(monthStart, 60) });
-    const isAllDay = Math.random() > 0.5;
-    const endDate = isAllDay ? startDate : faker.date.between({ from: startDate, to: addDays(startDate, 0) });
+    const allDay = Math.random() > 0.5;
+    const endDate = allDay ? startDate : faker.date.between({ from: startDate, to: addDays(startDate, 0) });
     
     events.push({
       id: faker.string.uuid(),
@@ -25,6 +26,7 @@ const generateEvents = () => {
       description: faker.lorem.paragraph(),
       start: startDate,
       end: endDate,
+      allDay: allDay,
       category: faker.helpers.arrayElement(categories),
       createdBy: faker.helpers.arrayElement(userIds),
     });

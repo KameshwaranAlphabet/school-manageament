@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -33,25 +34,30 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { SchoolEvent, EventCategory } from "@/types";
 import { cn } from "@/lib/utils";
 import { Calendar as CalendarIcon, Sparkles, Loader2, Trash2 } from "lucide-react";
-import { format } from "date-fns";
+import { format, setHours, setMinutes } from "date-fns";
 import { useAuth } from "@/hooks/use-auth";
 import { suggestEventDetails } from "@/ai/flows/smart-event-suggestions";
 import { useToast } from "@/hooks/use-toast";
 import { eventColorNames, eventColors } from "@/types";
 import { Badge } from "../ui/badge";
+import { Checkbox } from "../ui/checkbox";
 
 const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
   description: z.string().optional(),
+  allDay: z.boolean(),
   start: z.date({ required_error: "Start date is required" }),
   end: z.date({ required_error: "End date is required" }),
   category: z.custom<EventCategory>(),
+}).refine(data => data.end >= data.start, {
+    message: "End date cannot be before start date.",
+    path: ["end"],
 });
 
 type EventFormData = z.infer<typeof eventSchema>;
@@ -82,11 +88,19 @@ export function EventDialog({
     defaultValues: {
       title: event?.title || "",
       description: event?.description || "",
+      allDay: event?.allDay ?? true,
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
       category: event?.category || "class",
     },
   });
+  
+  const allDay = useWatch({ control: form.control, name: 'allDay' });
+
+  const handleTimeChange = (date: Date, time: string) => {
+    const [hours, minutes] = time.split(':').map(Number);
+    return setMinutes(setHours(date, hours), minutes);
+  };
   
   const canCreateEvent = user?.role === 'admin' || user?.role === 'staff';
 
@@ -129,6 +143,8 @@ export function EventDialog({
         setIsSuggesting(false);
     }
   };
+  
+  const formattedTime = (date: Date) => format(date, 'HH:mm');
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -138,7 +154,13 @@ export function EventDialog({
           {!canCreateEvent && event ? (
              <div className="flex items-center space-x-2 pt-2">
                 <Badge className={cn("text-white", eventColors[event.category])}>{event.category.charAt(0).toUpperCase() + event.category.slice(1)}</Badge>
-                <span className="text-sm text-muted-foreground">{format(event.start, 'PPP')} - {format(event.end, 'PPP')}</span>
+                <span className="text-sm text-muted-foreground">
+                    {format(event.start, 'PPP')}
+                    {!event.allDay && ` at ${format(event.start, 'p')}`}
+                    {' - '}
+                    {format(event.end, 'PPP')}
+                    {!event.allDay && ` at ${format(event.end, 'p')}`}
+                </span>
              </div>
           ) : (
             <DialogDescription>
@@ -191,6 +213,23 @@ export function EventDialog({
                     </FormItem>
                 )}
                 />
+                 <FormField
+                    control={form.control}
+                    name="allDay"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-row items-center space-x-2 space-y-0">
+                             <FormControl>
+                                <Checkbox
+                                    checked={field.value}
+                                    onCheckedChange={field.onChange}
+                                />
+                            </FormControl>
+                            <FormLabel className="font-normal">
+                                All-day event
+                            </FormLabel>
+                        </FormItem>
+                    )}
+                />
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <FormField
                     control={form.control}
@@ -198,34 +237,37 @@ export function EventDialog({
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>Start Date</FormLabel>
-                        <Popover>
-                        <PopoverTrigger asChild>
-                            <FormControl>
-                            <Button
-                                variant={"outline"}
-                                className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                                )}
-                            >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {field.value ? (
-                                format(field.value, "PPP")
-                                ) : (
-                                <span>Pick a date</span>
-                                )}
-                            </Button>
-                            </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            initialFocus
-                            />
-                        </PopoverContent>
-                        </Popover>
+                        <div className="flex gap-2">
+                            <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                    "w-full justify-start text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                    )}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {field.value ? (
+                                    format(field.value, "PPP")
+                                    ) : (
+                                    <span>Pick a date</span>
+                                    )}
+                                </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                initialFocus
+                                />
+                            </PopoverContent>
+                            </Popover>
+                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} />}
+                        </div>
                         <FormMessage />
                     </FormItem>
                     )}
@@ -236,34 +278,37 @@ export function EventDialog({
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>End Date</FormLabel>
-                        <Popover>
-                        <PopoverTrigger asChild>
-                            <FormControl>
-                            <Button
-                                variant={"outline"}
-                                className={cn(
-                                "w-full justify-start text-left font-normal",
-                                !field.value && "text-muted-foreground"
-                                )}
-                            >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {field.value ? (
-                                format(field.value, "PPP")
-                                ) : (
-                                <span>Pick a date</span>
-                                )}
-                            </Button>
-                            </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                            mode="single"
-                            selected={field.value}
-                            onSelect={field.onChange}
-                            initialFocus
-                            />
-                        </PopoverContent>
-                        </Popover>
+                         <div className="flex gap-2">
+                            <Popover>
+                            <PopoverTrigger asChild>
+                                <FormControl>
+                                <Button
+                                    variant={"outline"}
+                                    className={cn(
+                                    "w-full justify-start text-left font-normal",
+                                    !field.value && "text-muted-foreground"
+                                    )}
+                                >
+                                    <CalendarIcon className="mr-2 h-4 w-4" />
+                                    {field.value ? (
+                                    format(field.value, "PPP")
+                                    ) : (
+                                    <span>Pick a date</span>
+                                    )}
+                                </Button>
+                                </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-auto p-0" align="start">
+                                <Calendar
+                                mode="single"
+                                selected={field.value}
+                                onSelect={field.onChange}
+                                initialFocus
+                                />
+                            </PopoverContent>
+                            </Popover>
+                            {!allDay && <Input type="time" value={formattedTime(field.value)} onChange={(e) => field.onChange(handleTimeChange(field.value, e.target.value))} />}
+                        </div>
                         <FormMessage />
                     </FormItem>
                     )}
