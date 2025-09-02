@@ -33,12 +33,13 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
                         </Avatar>
                         <div>
                             <span className="font-semibold text-foreground">{announcement.author}</span>
-                            <p>{format(announcement.createdAt, 'PPP')}</p>
+                            <div>{format(announcement.createdAt, 'PPP')}</div>
                         </div>
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4 max-h-[60vh] overflow-y-auto">
                     <p className="whitespace-pre-wrap text-foreground/90">{announcement.content}</p>
+
                 </div>
                 <DialogFooter>
                     {userRole === 'admin' && (
