@@ -5,9 +5,11 @@ import { useTheme } from "@/components/theme-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Moon, Sun, Monitor, Palette } from "lucide-react";
+import { Moon, Sun, Monitor, Palette, BellRing } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
 
 const themes = [
   { name: 'Blue', class: 'theme-blue', color: 'bg-blue-500' },
@@ -91,6 +93,32 @@ export default function SettingsPage() {
                        {t.name}
                     </Button>
                 ))}
+            </div>
+          </div>
+           <Separator />
+           <div className="space-y-4">
+            <h3 className="text-lg font-medium flex items-center gap-2">
+                <BellRing className="h-5 w-5" />
+                Notifications
+            </h3>
+            <p className="text-sm text-muted-foreground">
+                Configure how you receive notifications.
+            </p>
+            <div className="space-y-4">
+                <div className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                        <Label htmlFor="email-notifications" className="text-base">Email Notifications</Label>
+                        <p className="text-sm text-muted-foreground">Receive notifications via your registered email.</p>
+                    </div>
+                    <Switch id="email-notifications" defaultChecked />
+                </div>
+                 <div className="flex flex-row items-center justify-between rounded-lg border p-4">
+                    <div className="space-y-0.5">
+                        <Label htmlFor="announcement-notifications" className="text-base">New Announcement Alerts</Label>
+                        <p className="text-sm text-muted-foreground">Get notified immediately when a new announcement is posted.</p>
+                    </div>
+                    <Switch id="announcement-notifications" defaultChecked />
+                </div>
             </div>
           </div>
         </CardContent>
