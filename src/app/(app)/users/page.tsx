@@ -3,10 +3,13 @@ import { UsersClient } from "@/components/users/users-client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Book, Link2 } from "lucide-react";
+import { ParentStudentMappingClient } from "@/components/parent-student-mapping/parent-student-mapping-client";
+import { getParentStudentMappings } from "@/lib/parent-student-mapping";
 
 
 export default async function UsersPage() {
     const initialUsers = await getUsers();
+    const initialMappings = await getParentStudentMappings();
 
     return (
         <div className="p-4 md:p-8">
@@ -36,15 +39,10 @@ export default async function UsersPage() {
                     </Card>
                 </TabsContent>
                 <TabsContent value="mapping">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Parent-Student Mapping</CardTitle>
-                            <CardDescription>Link parent accounts to their children.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">This feature is coming soon.</p>
-                        </CardContent>
-                    </Card>
+                   <ParentStudentMappingClient 
+                        initialUsers={initialUsers} 
+                        initialMappings={initialMappings} 
+                    />
                 </TabsContent>
             </Tabs>
         </div>

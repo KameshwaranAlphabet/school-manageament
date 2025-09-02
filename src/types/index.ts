@@ -6,6 +6,10 @@ export type User = {
   email: string;
   role: Role;
   avatarUrl?: string;
+  // For parents, list of their children's IDs
+  childrenIds?: string[];
+  // For students, list of their parents' IDs
+  parentIds?: string[];
 };
 
 export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
@@ -43,4 +47,9 @@ export type Announcement = {
   content: string;
   author: string;
   createdAt: Date;
+};
+
+export type ParentStudentMapping = {
+    studentId: string;
+    parentIds: string[];
 };

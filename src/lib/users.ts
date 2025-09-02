@@ -9,8 +9,8 @@ const generateUsers = () => {
     mockUsers = [
         { id: 'user-admin-01', name: 'Admin User', email: 'admin@alphabetschool.edu', role: 'admin', avatarUrl: `https://i.pravatar.cc/150?u=admin` },
         { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff` },
-        { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student` },
-        { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent` },
+        { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student`, parentIds: ['user-parent-01'] },
+        { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent`, childrenIds: ['user-student-01'] },
     ];
     
     for (let i = 0; i < 20; i++) {
