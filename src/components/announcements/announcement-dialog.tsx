@@ -26,7 +26,7 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
             <DialogContent className="sm:max-w-2xl">
                 <DialogHeader>
                     <DialogTitle className="text-2xl">{announcement.title}</DialogTitle>
-                    <DialogDescription as="div" className="flex items-center gap-2 pt-2 text-sm">
+                    <div className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
                          <Avatar className="h-8 w-8">
                             <AvatarImage src="https://i.pravatar.cc/150?u=admin" />
                             <AvatarFallback>AD</AvatarFallback>
@@ -35,7 +35,7 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
                             <span className="font-semibold text-foreground">{announcement.author}</span>
                             <div>{format(announcement.createdAt, 'PPP')}</div>
                         </div>
-                    </DialogDescription>
+                    </div>
                 </DialogHeader>
                 <div className="py-4 max-h-[60vh] overflow-y-auto">
                     <p className="whitespace-pre-wrap text-foreground/90">{announcement.content}</p>
