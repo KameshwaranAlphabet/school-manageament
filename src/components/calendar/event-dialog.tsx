@@ -285,7 +285,7 @@ export function EventDialog({
                             {Object.entries(eventColorNames).map(([key, name]) => (
                                 <SelectItem key={key} value={key}>
                                     <div className="flex items-center gap-2">
-                                        <div className={cn("h-2 w-2 rounded-full", `bg-event-${key}`)}></div>
+                                        <div className={cn("h-2 w-2 rounded-full", eventColors[key as EventCategory])}></div>
                                         {name}
                                     </div>
                                 </SelectItem>

@@ -152,7 +152,8 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
               className={cn(
                 "relative border-b border-r p-1.5 md:p-2 flex flex-col group",
                 !isSameMonth(day, currentDate) && "bg-muted/50",
-                canCreateEvent && "cursor-pointer hover:bg-muted/70"
+                "hover:bg-muted/70",
+                canCreateEvent && "cursor-pointer"
               )}
               onClick={() => handleOpenNewEventDialog(day)}
             >
@@ -171,11 +172,11 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                     key={event.id}
                     className={cn(
                       "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-center gap-2",
-                      `bg-${eventColors[event.category]}`
+                      eventColors[event.category]
                     )}
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className={cn("h-2 w-2 rounded-full", `bg-event-${event.category}`)} />
+                   <div className={cn("h-2 w-2 rounded-full", eventColors[event.category])} />
                    <span className="hidden md:inline truncate">{event.title}</span>
                    <span className="md:hidden sr-only">{event.title}</span>
                   </div>

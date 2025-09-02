@@ -40,11 +40,11 @@ body {
     --sidebar-ring: 210 90% 70%;
 
     /* Event colors */
-    --event-blue: 211 55% 81%;
-    --event-green: 150 55% 81%;
-    --event-yellow: 41 55% 81%;
-    --event-red: 0 84% 80%;
-    --event-purple: 260 84% 80%;
+    --event-blue: 211 100% 90%;
+    --event-green: 150 100% 90%;
+    --event-yellow: 50 100% 90%;
+    --event-red: 0 100% 90%;
+    --event-purple: 260 100% 90%;
   }
 
   .dark {
@@ -79,11 +79,11 @@ body {
     --sidebar-ring: 210 80% 80%;
     
     /* Event colors */
-    --event-blue: 211 40% 30%;
-    --event-green: 150 40% 30%;
-    --event-yellow: 41 40% 30%;
-    --event-red: 0 40% 30%;
-    --event-purple: 260 40% 30%;
+    --event-blue: 211 30% 25%;
+    --event-green: 150 30% 25%;
+    --event-yellow: 50 30% 25%;
+    --event-red: 0 30% 25%;
+    --event-purple: 260 30% 25%;
   }
 }
 

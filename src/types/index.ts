@@ -15,11 +15,11 @@ export type User = {
 export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
 
 export const eventColors: Record<EventCategory, string> = {
-    school: 'bg-event-blue/20 text-blue-800 dark:text-blue-200',
-    class: 'bg-event-green/20 text-green-800 dark:text-green-200',
-    holiday: 'bg-event-yellow/20 text-yellow-800 dark:text-yellow-200',
-    exam: 'bg-event-red/20 text-red-800 dark:text-red-200',
-    other: 'bg-event-purple/20 text-purple-800 dark:text-purple-200',
+    school: 'bg-event-blue',
+    class: 'bg-event-green',
+    holiday: 'bg-event-yellow',
+    exam: 'bg-event-red',
+    other: 'bg-event-purple',
 };
 
 export const eventColorNames: Record<EventCategory, string> = {
