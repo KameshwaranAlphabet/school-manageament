@@ -1,15 +1,17 @@
 import { getUsers } from "@/lib/users";
 import { UsersClient } from "@/components/users/users-client";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Users, Book, Link2 } from "lucide-react";
 import { ParentStudentMappingClient } from "@/components/parent-student-mapping/parent-student-mapping-client";
 import { getParentStudentMappings } from "@/lib/parent-student-mapping";
+import { ClassesClient } from "@/components/classes/classes-client";
+import { getClasses } from "@/lib/classes";
 
 
 export default async function UsersPage() {
     const initialUsers = await getUsers();
     const initialMappings = await getParentStudentMappings();
+    const initialClasses = await getClasses();
 
     return (
         <div className="p-4 md:p-8">
@@ -28,15 +30,10 @@ export default async function UsersPage() {
                     <UsersClient initialUsers={initialUsers} />
                 </TabsContent>
                 <TabsContent value="classes">
-                     <Card>
-                        <CardHeader>
-                            <CardTitle>Class Management</CardTitle>
-                            <CardDescription>Create and manage school classes.</CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <p className="text-muted-foreground">This feature is coming soon.</p>
-                        </CardContent>
-                    </Card>
+                     <ClassesClient 
+                        initialClasses={initialClasses} 
+                        initialUsers={initialUsers}
+                    />
                 </TabsContent>
                 <TabsContent value="mapping">
                    <ParentStudentMappingClient 

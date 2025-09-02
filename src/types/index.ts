@@ -42,7 +42,7 @@ export type SchoolEvent = {
 };
 
 export type Announcement = {
-  id: string;
+  id:string;
   title: string;
   content: string;
   author: string;
@@ -53,3 +53,11 @@ export type ParentStudentMapping = {
     studentId: string;
     parentIds: string[];
 };
+
+export type SchoolClass = {
+    id: string;
+    name: string;
+    description?: string;
+    teacherId: string | null;
+    studentIds: string[];
+}
