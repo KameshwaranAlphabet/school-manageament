@@ -103,14 +103,17 @@ export function ClassDialog({ isOpen, onClose, onSave, classData, teachers, stud
                                     render={({ field }) => (
                                         <FormItem>
                                             <FormLabel>Teacher</FormLabel>
-                                            <Select onValueChange={field.onChange} value={field.value || ''}>
+                                            <Select 
+                                                onValueChange={(value) => field.onChange(value === 'unassigned' ? null : value)} 
+                                                value={field.value || 'unassigned'}
+                                            >
                                                 <FormControl>
                                                     <SelectTrigger>
                                                         <SelectValue placeholder="Select a teacher" />
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent>
-                                                    <SelectItem value="">No teacher assigned</SelectItem>
+                                                    <SelectItem value="unassigned">No teacher assigned</SelectItem>
                                                     {teachers.map(teacher => (
                                                         <SelectItem key={teacher.id} value={teacher.id}>{teacher.name}</SelectItem>
                                                     ))}
