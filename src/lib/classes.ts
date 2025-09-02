@@ -11,16 +11,10 @@ const generateClasses = async () => {
     const users = await getUsers();
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
-    const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
+    const departments: Department[] = ['PYP', 'MYP', 'DP', 'EYP - PC', 'EYP - SMC'];
 
     for (let i = 0; i < 10; i++) {
         const gradeNumber = faker.number.int({ min: 1, max: 12 });
-        let department: Department;
-        if (gradeNumber <= 2) department = 'EYP';
-        else if (gradeNumber <= 5) department = 'PYP';
-        else if (gradeNumber <= 10) department = 'MYP';
-        else department = 'DP';
-        
         const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 10, max: 20 }));
 
         const newClass: SchoolClass = {
@@ -30,7 +24,7 @@ const generateClasses = async () => {
             teacherId: faker.helpers.arrayElement(teachers).id,
             studentIds: classStudents.map(s => s.id),
             grade: `Grade ${gradeNumber}`,
-            department: department,
+            department: faker.helpers.arrayElement(departments),
         };
         
         mockClasses.push(newClass);
@@ -51,18 +45,6 @@ const generateClasses = async () => {
     }
 }
 
-const getDepartmentFromGrade = (name: string): Department | undefined => {
-    const match = name.match(/Grade (\d+)/);
-    if (!match) return undefined;
-    const gradeNumber = parseInt(match[1], 10);
-    if (gradeNumber <= 2) return 'EYP';
-    if (gradeNumber <= 5) return 'PYP';
-    if (gradeNumber <= 10) return 'MYP';
-    if (gradeNumber <= 12) return 'DP';
-    return undefined;
-};
-
-
 // Note: This needs to be called, but since it's async, we can't do it at the top level.
 // We will call it inside getClasses to ensure data is generated.
 
@@ -74,19 +56,17 @@ export const getClasses = async (): Promise<SchoolClass[]> => {
 };
 
 export const addClass = async (classData: Omit<SchoolClass, 'id'>): Promise<SchoolClass> => {
-    const department = getDepartmentFromGrade(classData.name);
     const gradeMatch = classData.name.match(/Grade \d+/);
     const grade = gradeMatch ? gradeMatch[0] : undefined;
-    const newClass: SchoolClass = { ...classData, id: faker.string.uuid(), department, grade };
+    const newClass: SchoolClass = { ...classData, id: faker.string.uuid(), grade };
     mockClasses.push(newClass);
     return Promise.resolve(newClass);
 };
 
 export const updateClass = async (updatedClass: SchoolClass): Promise<SchoolClass> => {
-    const department = getDepartmentFromGrade(updatedClass.name);
     const gradeMatch = updatedClass.name.match(/Grade \d+/);
     const grade = gradeMatch ? gradeMatch[0] : undefined;
-    const finalClass = { ...updatedClass, department, grade };
+    const finalClass = { ...updatedClass, grade };
     mockClasses = mockClasses.map(c => c.id === updatedClass.id ? finalClass : c);
     return Promise.resolve(finalClass);
 };

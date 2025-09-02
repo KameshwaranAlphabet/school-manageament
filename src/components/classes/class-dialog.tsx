@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { SchoolClass, User } from '@/types';
+import type { SchoolClass, User, Department } from '@/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
@@ -16,9 +16,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Loader2 } from 'lucide-react';
 
+const departments: Department[] = ["EYP - PC", "EYP - SMC", "PYP", "MYP", "DP"];
+
 const classSchema = z.object({
     name: z.string().min(3, "Class name must be at least 3 characters."),
     description: z.string().optional(),
+    department: z.custom<Department>(),
     teacherId: z.string().nullable(),
     studentIds: z.array(z.string()),
 });
@@ -42,6 +45,7 @@ export function ClassDialog({ isOpen, onClose, onSave, classData, teachers, stud
         defaultValues: {
             name: classData?.name || "",
             description: classData?.description || "",
+            department: classData?.department || "PYP",
             teacherId: classData?.teacherId || null,
             studentIds: classData?.studentIds || [],
         },
@@ -51,6 +55,7 @@ export function ClassDialog({ isOpen, onClose, onSave, classData, teachers, stud
         form.reset({
             name: classData?.name || "",
             description: classData?.description || "",
+            department: classData?.department || "PYP",
             teacherId: classData?.teacherId || null,
             studentIds: classData?.studentIds || [],
         });
@@ -82,6 +87,28 @@ export function ClassDialog({ isOpen, onClose, onSave, classData, teachers, stud
                                         <FormItem>
                                             <FormLabel>Class Name</FormLabel>
                                             <FormControl><Input placeholder="e.g., Grade 10 Math" {...field} /></FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                 <FormField
+                                    control={form.control}
+                                    name="department"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Department</FormLabel>
+                                             <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                                <FormControl>
+                                                    <SelectTrigger>
+                                                        <SelectValue placeholder="Select a department" />
+                                                    </SelectTrigger>
+                                                </FormControl>
+                                                <SelectContent>
+                                                    {departments.map(dep => (
+                                                        <SelectItem key={dep} value={dep}>{dep}</SelectItem>
+                                                    ))}
+                                                </SelectContent>
+                                            </Select>
                                             <FormMessage />
                                         </FormItem>
                                     )}

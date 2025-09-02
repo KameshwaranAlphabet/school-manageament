@@ -34,7 +34,7 @@ export type SchoolEvent = {
 };
 
 export type AnnouncementTargetType = "school" | "grade" | "department";
-export type Department = "EYP" | "PYP" | "MYP" | "DP";
+export type Department = "EYP - PC" | "EYP - SMC" | "PYP" | "MYP" | "DP";
 
 export type Announcement = {
   id:string;
