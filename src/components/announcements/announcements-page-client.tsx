@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from 'react';
-import type { Announcement } from '@/types';
+import { useState, useMemo } from 'react';
+import type { Announcement, SchoolClass } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
 import { deleteAnnouncement, getAnnouncements } from '@/lib/announcements';
+import { getClasses } from '@/lib/classes';
 import { PostAnnouncementForm } from './post-announcement-form';
 import { AnnouncementsList } from './announcements-list';
 import { Button } from '@/components/ui/button';
@@ -24,6 +25,34 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const [announcements, setAnnouncements] = useState(initialAnnouncements);
     const [isPostDialogOpen, setIsPostDialogOpen] = useState(false);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
+    const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
+
+    useState(() => {
+        const fetchClasses = async () => {
+            const classes = await getClasses();
+            setAllClasses(classes);
+        }
+        fetchClasses();
+    });
+
+    const filteredAnnouncements = useMemo(() => {
+        if (!user || user.role === 'admin') {
+            return announcements;
+        }
+
+        const userClassIds = user.classIds || [];
+        const userClasses = allClasses.filter(c => userClassIds.includes(c.id));
+        const userGrades = userClasses.map(c => c.grade).filter(Boolean) as string[];
+        const userDepartments = userClasses.map(c => c.department).filter(Boolean);
+
+        return announcements.filter(ann => {
+            if (ann.targetType === 'school') return true;
+            if (ann.targetType === 'grade' && ann.targetValue && userGrades.includes(ann.targetValue)) return true;
+            if (ann.targetType === 'department' && ann.targetValue && userDepartments.includes(ann.targetValue)) return true;
+            return false;
+        });
+
+    }, [announcements, user, allClasses]);
 
     const refreshAnnouncements = async () => {
         const updatedAnnouncements = await getAnnouncements();
@@ -74,7 +103,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
                                 New Announcement
                             </Button>
                         </DialogTrigger>
-                        <DialogContent>
+                        <DialogContent className="sm:max-w-lg">
                             <DialogHeader>
                                 <DialogTitle>Post a New Announcement</DialogTitle>
                                 <DialogDescription>
@@ -86,7 +115,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
                     </Dialog>
                 )}
             </div>
-            <AnnouncementsList announcements={announcements} onReadMore={handleViewAnnouncement} />
+            <AnnouncementsList announcements={filteredAnnouncements} onReadMore={handleViewAnnouncement} />
 
             {selectedAnnouncement && (
                  <AnnouncementDialog 

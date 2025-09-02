@@ -1,18 +1,32 @@
 import { faker } from '@faker-js/faker';
-import type { Announcement } from '@/types';
+import type { Announcement, AnnouncementTargetType, Department } from '@/types';
 
 let mockAnnouncements: Announcement[] = [];
 
 const generateAnnouncements = () => {
     if (mockAnnouncements.length > 0) return;
 
-    for (let i = 0; i < 5; i++) {
+    const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department'];
+    const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
+
+    for (let i = 0; i < 15; i++) {
+        const targetType = faker.helpers.arrayElement(targetTypes);
+        let targetValue: string | Department | undefined;
+
+        if (targetType === 'grade') {
+            targetValue = `Grade ${faker.number.int({ min: 1, max: 12 })}`;
+        } else if (targetType === 'department') {
+            targetValue = faker.helpers.arrayElement(departments);
+        }
+
         mockAnnouncements.push({
             id: faker.string.uuid(),
             title: faker.lorem.sentence(),
             content: faker.lorem.paragraphs(2),
             author: 'Admin User',
             createdAt: faker.date.recent(),
+            targetType: targetType,
+            targetValue: targetValue,
         });
     }
     // Sort by most recent

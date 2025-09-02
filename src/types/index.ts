@@ -10,6 +10,8 @@ export type User = {
   childrenIds?: string[];
   // For students, list of their parents' IDs
   parentIds?: string[];
+  // For students and staff, their assigned classes
+  classIds?: string[];
 };
 
 export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
@@ -41,12 +43,17 @@ export type SchoolEvent = {
   createdBy: string; // User ID
 };
 
+export type AnnouncementTargetType = "school" | "grade" | "department";
+export type Department = "EYP" | "PYP" | "MYP" | "DP";
+
 export type Announcement = {
   id:string;
   title: string;
   content: string;
   author: string;
   createdAt: Date;
+  targetType: AnnouncementTargetType;
+  targetValue?: string | Department; // Grade level or department name
 };
 
 export type ParentStudentMapping = {
@@ -60,6 +67,8 @@ export type SchoolClass = {
     description?: string;
     teacherId: string | null;
     studentIds: string[];
+    grade?: string; // e.g., "Grade 10"
+    department?: Department;
 }
 
 export type ActivityType = "user" | "announcement" | "event" | "class";
@@ -71,4 +80,9 @@ export type Activity = {
     timestamp: Date;
     userName: string;
     userAvatar: string;
+    // For filtering
+    target?: {
+        type: AnnouncementTargetType;
+        value?: string | Department;
+    }
 };

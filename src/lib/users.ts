@@ -25,6 +25,7 @@ const generateUsers = () => {
             email,
             role,
             avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+            classIds: [],
         });
     }
 };

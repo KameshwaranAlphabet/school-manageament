@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,10 +12,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { getActivities } from '@/lib/activity';
-import type { Activity } from '@/types';
+import { getClasses } from '@/lib/classes';
+import type { Activity, SchoolClass } from '@/types';
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Badge } from '../ui/badge';
+import { useAuth } from '@/hooks/use-auth';
 
 const getInitials = (name: string) => {
     return name.split(' ').map(n => n[0]).join('');
@@ -23,18 +25,46 @@ const getInitials = (name: string) => {
 
 
 export function NotificationBell() {
-    const [activities, setActivities] = useState<Activity[]>([]);
+    const { user } = useAuth();
+    const [allActivities, setAllActivities] = useState<Activity[]>([]);
+    const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
     const [unreadCount, setUnreadCount] = useState(0);
 
     useEffect(() => {
-        const fetchActivities = async () => {
-            const fetchedActivities = await getActivities();
-            const recentActivities = fetchedActivities.slice(0, 5);
-            setActivities(recentActivities);
-            setUnreadCount(recentActivities.length);
+        const fetchData = async () => {
+            const [fetchedActivities, fetchedClasses] = await Promise.all([
+                getActivities(),
+                getClasses()
+            ]);
+            setAllActivities(fetchedActivities);
+            setAllClasses(fetchedClasses);
         }
-        fetchActivities();
+        fetchData();
     }, []);
+
+    const filteredActivities = useMemo(() => {
+        if (!user || user.role === 'admin') {
+            return allActivities;
+        }
+
+        const userClassIds = user.classIds || [];
+        const userClasses = allClasses.filter(c => userClassIds.includes(c.id));
+        const userGrades = userClasses.map(c => c.grade).filter(Boolean) as string[];
+        const userDepartments = userClasses.map(c => c.department).filter(Boolean);
+
+        return allActivities.filter(activity => {
+            if (!activity.target || activity.target.type === 'school') return true;
+            if (activity.target.type === 'grade' && activity.target.value && userGrades.includes(activity.target.value)) return true;
+            if (activity.target.type === 'department' && activity.target.value && userDepartments.includes(activity.target.value)) return true;
+            return false;
+        }).slice(0, 5);
+    }, [allActivities, allClasses, user]);
+
+
+    useEffect(() => {
+        setUnreadCount(filteredActivities.length);
+    }, [filteredActivities]);
+
 
     const handleOpenChange = (isOpen: boolean) => {
         if (isOpen) {
@@ -56,8 +86,8 @@ export function NotificationBell() {
             <DropdownMenuContent className="w-80 md:w-96" align="end">
                 <DropdownMenuLabel>Recent Notifications</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {activities.length > 0 ? (
-                    activities.map(activity => (
+                {filteredActivities.length > 0 ? (
+                    filteredActivities.map(activity => (
                         <DropdownMenuItem key={activity.id} className="flex items-start gap-3 p-2">
                              <Avatar className="h-8 w-8 mt-1">
                                 <AvatarImage src={activity.userAvatar} />

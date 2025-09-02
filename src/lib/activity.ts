@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import type { Activity, ActivityType } from '@/types';
+import type { Activity, ActivityType, AnnouncementTargetType, Department } from '@/types';
 import { getUsers } from './users';
 
 let mockActivities: Activity[] = [];
@@ -10,6 +10,8 @@ const generateActivities = async () => {
     const users = await getUsers();
     const activities: Activity[] = [];
     const activityTypes: ActivityType[] = ['user', 'announcement', 'event', 'class'];
+    const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
+    const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department'];
 
     const activityTextTemplates: Record<ActivityType, string[]> = {
         user: [
@@ -38,11 +40,18 @@ const generateActivities = async () => {
         const type = faker.helpers.arrayElement(activityTypes);
         
         let text = faker.helpers.arrayElement(activityTextTemplates[type]);
+        let target: Activity['target'] | undefined;
         
         if (type === 'user') {
             text += faker.person.fullName();
         } else if (type === 'announcement' || type === 'event') {
             text += faker.lorem.sentence(4) + '"';
+            const tt = faker.helpers.arrayElement(targetTypes);
+            let tv: string | Department | undefined;
+            if (tt === 'grade') tv = `Grade ${faker.number.int({ min: 1, max: 12 })}`;
+            if (tt === 'department') tv = faker.helpers.arrayElement(departments);
+            target = { type: tt, value: tv };
+
         } else if (type === 'class') {
             text += `Grade ${faker.number.int({min: 1, max: 12})} ${faker.word.noun()}`;
         }
@@ -53,7 +62,8 @@ const generateActivities = async () => {
             text,
             timestamp: faker.date.recent({ days: 7 }),
             userName: user.name,
-            userAvatar: user.avatarUrl || ''
+            userAvatar: user.avatarUrl || '',
+            target,
         });
     }
 

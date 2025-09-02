@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker';
-import type { SchoolClass, User } from '@/types';
+import type { SchoolClass, User, Department } from '@/types';
 import { getUsers } from './users';
 
 let mockClasses: SchoolClass[] = [];
@@ -10,15 +10,40 @@ const generateClasses = async () => {
     const users = await getUsers();
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
+    const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
 
-    for (let i = 0; i < 5; i++) {
-        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 5, max: 15 }));
-        mockClasses.push({
+    for (let i = 0; i < 10; i++) {
+        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 10, max: 20 }));
+        const gradeNumber = faker.number.int({ min: 1, max: 12 });
+        let department: Department;
+        if (gradeNumber <= 2) department = 'EYP';
+        else if (gradeNumber <= 5) department = 'PYP';
+        else if (gradeNumber <= 10) department = 'MYP';
+        else department = 'DP';
+
+        const newClass: SchoolClass = {
             id: faker.string.uuid(),
-            name: `${faker.lorem.word().charAt(0).toUpperCase() + faker.lorem.word().slice(1)} ${faker.number.int({ min: 1, max: 12 })}`,
+            name: `Grade ${gradeNumber} ${faker.word.words(1)}`,
             description: faker.lorem.sentence(),
             teacherId: faker.helpers.arrayElement(teachers).id,
             studentIds: classStudents.map(s => s.id),
+            grade: `Grade ${gradeNumber}`,
+            department: department,
+        };
+        mockClasses.push(newClass);
+
+        // Assign this class to the students and teacher
+        const teacher = users.find(u => u.id === newClass.teacherId);
+        if (teacher) {
+            if (!teacher.classIds) teacher.classIds = [];
+            teacher.classIds.push(newClass.id);
+        }
+        classStudents.forEach(student => {
+            const studentUser = users.find(u => u.id === student.id);
+            if (studentUser) {
+                if (!studentUser.classIds) studentUser.classIds = [];
+                studentUser.classIds.push(newClass.id);
+            }
         });
     }
 }
