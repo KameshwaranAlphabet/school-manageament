@@ -1,6 +1,4 @@
 import { getAnnouncements } from '@/lib/announcements';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Annoyed } from "lucide-react";
 import { AnnouncementsPageClient } from '@/components/announcements/announcements-page-client';
 
 export default async function AnnouncementsPage() {
