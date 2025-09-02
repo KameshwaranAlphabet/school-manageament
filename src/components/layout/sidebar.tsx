@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -18,11 +19,8 @@ import {
   LayoutDashboard,
   Calendar,
   Users,
-  Settings,
   BookOpen,
-  GraduationCap as StudentIcon,
-  Annoyed,
-  HeartHandshake,
+  Megaphone,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -42,7 +40,7 @@ const navItems: NavItem[] = [
   },
   {
     href: "/announcements",
-    icon: Annoyed,
+    icon: Megaphone,
     label: "Announcements",
     roles: ["admin", "staff", "student", "parent"],
   },
@@ -60,7 +58,7 @@ const navItems: NavItem[] = [
   },
   {
     href: "/users",
-    icon: Settings,
+    icon: Users,
     label: "School Setup",
     roles: ["admin"],
   },
