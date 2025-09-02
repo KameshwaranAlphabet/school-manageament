@@ -3,6 +3,7 @@
 import { SidebarTrigger } from "@/components/ui/sidebar"
 import { UserNav } from "@/components/layout/user-nav"
 import { ThemeToggle } from "@/components/theme-toggle"
+import { NotificationBell } from "./notification-bell"
 
 export function Header() {
   return (
@@ -12,6 +13,7 @@ export function Header() {
         </div>
         <div className="flex w-full items-center justify-end gap-4">
             <ThemeToggle />
+            <NotificationBell />
             <UserNav />
         </div>
     </header>
