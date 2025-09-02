@@ -1,0 +1,58 @@
+import { faker } from '@faker-js/faker';
+import type { SchoolEvent, EventCategory } from '@/types';
+import { addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
+
+let mockEvents: SchoolEvent[] = [];
+
+const generateEvents = () => {
+  if (mockEvents.length > 0) return mockEvents;
+
+  const events: SchoolEvent[] = [];
+  const today = new Date();
+  const monthStart = startOfMonth(today);
+
+  const categories: EventCategory[] = ['school', 'class', 'holiday', 'exam', 'other'];
+  const userIds = ['user-admin-01', 'user-staff-01'];
+
+  for (let i = 0; i < 50; i++) {
+    const startDate = faker.date.between({ from: addDays(monthStart, -30), to: addDays(monthStart, 60) });
+    const isAllDay = Math.random() > 0.5;
+    const endDate = isAllDay ? startDate : faker.date.between({ from: startDate, to: addDays(startDate, 0) });
+    
+    events.push({
+      id: faker.string.uuid(),
+      title: faker.lorem.sentence(3),
+      description: faker.lorem.paragraph(),
+      start: startDate,
+      end: endDate,
+      category: faker.helpers.arrayElement(categories),
+      createdBy: faker.helpers.arrayElement(userIds),
+    });
+  }
+  mockEvents = events;
+  return mockEvents;
+};
+
+// Initial generation
+generateEvents();
+
+export const getEvents = async (): Promise<SchoolEvent[]> => {
+  return Promise.resolve(mockEvents);
+};
+
+export const addEvent = async (event: Omit<SchoolEvent, 'id'>): Promise<SchoolEvent> => {
+  const newEvent: SchoolEvent = { ...event, id: faker.string.uuid() };
+  mockEvents.push(newEvent);
+  return Promise.resolve(newEvent);
+};
+
+export const updateEvent = async (updatedEvent: SchoolEvent): Promise<SchoolEvent> => {
+  mockEvents = mockEvents.map(event => event.id === updatedEvent.id ? updatedEvent : event);
+  return Promise.resolve(updatedEvent);
+};
+
+export const deleteEvent = async (eventId: string): Promise<{ success: boolean }> => {
+  const initialLength = mockEvents.length;
+  mockEvents = mockEvents.filter(event => event.id !== eventId);
+  return Promise.resolve({ success: mockEvents.length < initialLength });
+};

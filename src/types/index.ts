@@ -1,0 +1,38 @@
+export type Role = "admin" | "staff" | "student";
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  role: Role;
+  avatarUrl?: string;
+};
+
+export type EventCategory = "school" | "class" | "holiday" | "exam" | "other";
+
+export const eventColors: Record<EventCategory, string> = {
+    school: 'bg-event-blue',
+    class: 'bg-event-green',
+    holiday: 'bg-event-yellow',
+    exam: 'bg-event-red',
+    other: 'bg-event-purple',
+};
+
+export const eventColorNames: Record<EventCategory, string> = {
+    school: 'Blue',
+    class: 'Green',
+    holiday: 'Yellow',
+    exam: 'Red',
+    other: 'Purple',
+};
+
+
+export type SchoolEvent = {
+  id: string;
+  title: string;
+  description?: string;
+  start: Date;
+  end: Date;
+  category: EventCategory;
+  createdBy: string; // User ID
+};

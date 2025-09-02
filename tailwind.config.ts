@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Inter', 'sans-serif'],
-        headline: ['Inter', 'sans-serif'],
+        body: ['Poppins', 'sans-serif'],
+        headline: ['Poppins', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
@@ -65,6 +65,13 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
+        event: {
+          blue: 'hsl(var(--event-blue))',
+          green: 'hsl(var(--event-green))',
+          yellow: 'hsl(var(--event-yellow))',
+          red: 'hsl(var(--event-red))',
+          purple: 'hsl(var(--event-purple))',
+        }
       },
       borderRadius: {
         lg: 'var(--radius)',
