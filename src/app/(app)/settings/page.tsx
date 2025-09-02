@@ -1,14 +1,23 @@
 
 "use client";
 
-import { useTheme } from "next-themes";
+import { useTheme } from "@/components/theme-provider";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Moon, Sun, Monitor } from "lucide-react";
+import { Moon, Sun, Monitor, Palette } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+
+const themes = [
+  { name: 'Blue', class: 'theme-blue', color: 'bg-blue-500' },
+  { name: 'Green', class: 'theme-green', color: 'bg-green-500' },
+  { name: 'Orange', class: 'theme-orange', color: 'bg-orange-500' },
+  { name: 'Violet', class: 'theme-violet', color: 'bg-violet-500' },
+];
 
 export default function SettingsPage() {
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, color, setColor } = useTheme();
 
   return (
     <div className="p-4 md:p-8">
@@ -61,6 +70,28 @@ export default function SettingsPage() {
                 </Label>
               </div>
             </RadioGroup>
+          </div>
+           <div className="space-y-4">
+            <h3 className="text-lg font-medium flex items-center gap-2">
+                <Palette className="h-5 w-5" />
+                Color
+            </h3>
+            <p className="text-sm text-muted-foreground">
+                Select a color theme for the application.
+            </p>
+             <div className="flex flex-wrap gap-4">
+               {themes.map((t) => (
+                    <Button
+                        key={t.name}
+                        variant={color === t.class ? "default" : "outline"}
+                        onClick={() => setColor(t.class)}
+                        className="flex items-center gap-2"
+                    >
+                       <span className={cn("h-4 w-4 rounded-full", t.color)} />
+                       {t.name}
+                    </Button>
+                ))}
+            </div>
           </div>
         </CardContent>
       </Card>

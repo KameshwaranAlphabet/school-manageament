@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-poppins);
 }
 
 @layer base {
@@ -14,7 +14,7 @@ body {
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 210 90% 70%;
+    --primary: 222.2 47.4% 11.2%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -26,18 +26,18 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
-    --ring: 210 90% 70%;
+    --ring: 214.3 31.8% 91.4%;
     --radius: 0.5rem;
 
     /* Sidebar colors */
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222.2 84% 4.9%;
-    --sidebar-primary: 210 90% 70%;
+    --sidebar-primary: 222.2 47.4% 11.2%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 210 40% 96.1%;
     --sidebar-accent-foreground: 222.2 47.4% 11.2%;
     --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 210 90% 70%;
+    --sidebar-ring: 214.3 31.8% 91.4%;
 
     /* Event colors */
     --event-blue: 211 100% 90%;
@@ -54,8 +54,8 @@ body {
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 210 80% 80%;
-    --primary-foreground: 222.2 84% 4.9%;
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
     --muted: 217.2 32.6% 17.5%;
@@ -66,17 +66,17 @@ body {
     --destructive-foreground: 210 40% 98%;
     --border: 217.2 32.6% 17.5%;
     --input: 217.2 32.6% 17.5%;
-    --ring: 210 80% 80%;
+    --ring: 217.2 32.6% 17.5%;
 
     /* Sidebar colors */
     --sidebar-background: 222.2 84% 4.9%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 210 80% 80%;
-    --sidebar-primary-foreground: 222.2 84% 4.9%;
+    --sidebar-primary: 210 40% 98%;
+    --sidebar-primary-foreground: 222.2 47.4% 11.2%;
     --sidebar-accent: 217.2 32.6% 17.5%;
     --sidebar-accent-foreground: 210 40% 98%;
     --sidebar-border: 217.2 32.6% 17.5%;
-    --sidebar-ring: 210 80% 80%;
+    --sidebar-ring: 217.2 32.6% 17.5%;
     
     /* Event colors */
     --event-blue: 211 30% 25%;
@@ -84,6 +84,73 @@ body {
     --event-yellow: 50 30% 25%;
     --event-red: 0 30% 25%;
     --event-purple: 260 30% 25%;
+  }
+
+  .theme-blue {
+    --primary: 210 90% 50%;
+    --primary-foreground: 210 40% 98%;
+    --ring: 210 90% 50%;
+    --sidebar-primary: 210 90% 50%;
+    --sidebar-primary-foreground: 210 40% 98%;
+    --sidebar-ring: 210 90% 50%;
+  }
+
+  .dark.theme-blue {
+      --primary: 210 80% 60%;
+      --primary-foreground: 222.2 84% 4.9%;
+      --ring: 210 80% 60%;
+      --sidebar-primary: 210 80% 60%;
+      --sidebar-primary-foreground: 222.2 84% 4.9%;
+      --sidebar-ring: 210 80% 60%;
+  }
+
+  .theme-green {
+      --primary: 142.1 76.2% 36.3%;
+      --primary-foreground: 142.1 76.2% 96.3%;
+      --ring: 142.1 76.2% 36.3%;
+      --sidebar-primary: 142.1 76.2% 36.3%;
+      --sidebar-primary-foreground: 142.1 76.2% 96.3%;
+      --sidebar-ring: 142.1 76.2% 36.3%;
+  }
+  .dark.theme-green {
+      --primary: 142.1 76.2% 46.3%;
+      --primary-foreground: 142.1 76.2% 9.3%;
+      --ring: 142.1 76.2% 46.3%;
+      --sidebar-primary: 142.1 76.2% 46.3%;
+      --sidebar-primary-foreground: 142.1 76.2% 9.3%;
+      --sidebar-ring: 142.1 76.2% 46.3%;
+  }
+  .theme-violet {
+      --primary: 262.1 83.3% 57.8%;
+      --primary-foreground: 262.1 83.3% 97.8%;
+      --ring: 262.1 83.3% 57.8%;
+      --sidebar-primary: 262.1 83.3% 57.8%;
+      --sidebar-primary-foreground: 262.1 83.3% 97.8%;
+      --sidebar-ring: 262.1 83.3% 57.8%;
+  }
+  .dark.theme-violet {
+      --primary: 262.1 83.3% 67.8%;
+      --primary-foreground: 262.1 83.3% 7.8%;
+      --ring: 262.1 83.3% 67.8%;
+      --sidebar-primary: 262.1 83.3% 67.8%;
+      --sidebar-primary-foreground: 262.1 83.3% 7.8%;
+      --sidebar-ring: 262.1 83.3% 67.8%;
+  }
+  .theme-orange {
+      --primary: 24.6 95% 53.1%;
+      --primary-foreground: 24.6 95% 98.1%;
+      --ring: 24.6 95% 53.1%;
+      --sidebar-primary: 24.6 95% 53.1%;
+      --sidebar-primary-foreground: 24.6 95% 98.1%;
+      --sidebar-ring: 24.6 95% 53.1%;
+  }
+  .dark.theme-orange {
+      --primary: 24.6 95% 63.1%;
+      --primary-foreground: 24.6 95% 8.1%;
+      --ring: 24.6 95% 63.1%;
+      --sidebar-primary: 24.6 95% 63.1%;
+      --sidebar-primary-foreground: 24.6 95% 8.1%;
+      --sidebar-ring: 24.6 95% 63.1%;
   }
 }
 
