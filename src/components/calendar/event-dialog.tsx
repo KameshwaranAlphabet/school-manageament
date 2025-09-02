@@ -38,7 +38,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { SchoolEvent, EventCategory } from "@/types";
 import { cn } from "@/lib/utils";
-import { Calendar as CalendarIcon, Sparkles, Loader2 } from "lucide-react";
+import { Calendar as CalendarIcon, Sparkles, Loader2, Trash2 } from "lucide-react";
 import { format } from "date-fns";
 import { useAuth } from "@/hooks/use-auth";
 import { suggestEventDetails } from "@/ai/flows/smart-event-suggestions";
@@ -59,6 +59,7 @@ interface EventDialogProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (event: Omit<SchoolEvent, "id" | "createdBy">) => void;
+  onDelete: (eventId: string) => void;
   event?: SchoolEvent | null;
   selectedDate?: Date;
 }
@@ -67,6 +68,7 @@ export function EventDialog({
   isOpen,
   onClose,
   onSave,
+  onDelete,
   event,
   selectedDate,
 }: EventDialogProps) {
@@ -84,6 +86,8 @@ export function EventDialog({
       category: event?.category || "class",
     },
   });
+  
+  const canCreateEvent = user?.role === 'admin' || user?.role === 'staff';
 
   const onSubmit = (data: EventFormData) => {
     if (!user) return;
@@ -91,6 +95,13 @@ export function EventDialog({
     onClose();
   };
   
+  const handleDelete = () => {
+    if (event) {
+        onDelete(event.id);
+        onClose();
+    }
+  }
+
   const handleSuggestion = async () => {
     setIsSuggesting(true);
     try {
@@ -138,24 +149,26 @@ export function EventDialog({
                         <FormItem>
                           <FormLabel>Title</FormLabel>
                           <FormControl>
-                            <Input placeholder="e.g., Mid-term Exam" {...field} />
+                            <Input placeholder="e.g., Mid-term Exam" {...field} readOnly={!canCreateEvent}/>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                 </div>
-                <Button
-                    type="button"
-                    variant="outline"
-                    size="icon"
-                    onClick={handleSuggestion}
-                    disabled={isSuggesting}
-                    className="mt-8 flex-shrink-0"
-                    aria-label="Get AI Suggestions"
-                >
-                    {isSuggesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                </Button>
+                {canCreateEvent && (
+                    <Button
+                        type="button"
+                        variant="outline"
+                        size="icon"
+                        onClick={handleSuggestion}
+                        disabled={isSuggesting}
+                        className="mt-8 flex-shrink-0"
+                        aria-label="Get AI Suggestions"
+                    >
+                        {isSuggesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+                    </Button>
+                )}
             </div>
             <FormField
               control={form.control}
@@ -164,7 +177,7 @@ export function EventDialog({
                 <FormItem>
                   <FormLabel>Description</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Describe the event..." {...field} />
+                    <Textarea placeholder="Describe the event..." {...field} readOnly={!canCreateEvent} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -178,7 +191,7 @@ export function EventDialog({
                   <FormItem className="flex flex-col">
                     <FormLabel>Start Date</FormLabel>
                     <Popover>
-                      <PopoverTrigger asChild>
+                      <PopoverTrigger asChild disabled={!canCreateEvent}>
                         <FormControl>
                           <Button
                             variant={"outline"}
@@ -216,7 +229,7 @@ export function EventDialog({
                   <FormItem className="flex flex-col">
                     <FormLabel>End Date</FormLabel>
                     <Popover>
-                      <PopoverTrigger asChild>
+                      <PopoverTrigger asChild disabled={!canCreateEvent}>
                         <FormControl>
                           <Button
                             variant={"outline"}
@@ -254,7 +267,7 @@ export function EventDialog({
                 render={({ field }) => (
                 <FormItem>
                     <FormLabel>Category</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={!canCreateEvent}>
                     <FormControl>
                         <SelectTrigger>
                         <SelectValue placeholder="Select a category" />
@@ -276,11 +289,26 @@ export function EventDialog({
                 )}
             />
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit">Save Event</Button>
+            <DialogFooter className="sm:justify-between">
+                <div>
+                     {event && canCreateEvent && (
+                        <Button
+                            type="button"
+                            variant="destructive"
+                            onClick={handleDelete}
+                            className="mr-auto"
+                        >
+                            <Trash2 className="mr-2 h-4 w-4" />
+                            Delete
+                        </Button>
+                    )}
+                </div>
+                <div className="flex gap-2 justify-end">
+                    <Button type="button" variant="outline" onClick={onClose}>
+                        Cancel
+                    </Button>
+                    {canCreateEvent && <Button type="submit">Save Event</Button>}
+                </div>
             </DialogFooter>
           </form>
         </Form>

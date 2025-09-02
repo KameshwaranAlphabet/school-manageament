@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { addAnnouncement } from '@/lib/announcements';
 import { useAuth } from '@/hooks/use-auth';
 import { Loader2 } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 
 const announcementSchema = z.object({
     title: z.string().min(5, { message: "Title must be at least 5 characters." }),
@@ -24,7 +24,7 @@ interface PostAnnouncementFormProps {
     onAnnouncementPosted: () => void;
 }
 
-export function PostAnnouncementForm({ onAnnouncementPosted }: PostAnnouncementFormProps) {
+function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncementFormProps) {
     const { toast } = useToast();
     const { user } = useAuth();
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -99,3 +99,5 @@ export function PostAnnouncementForm({ onAnnouncementPosted }: PostAnnouncementF
         </Form>
     );
 }
+
+export const PostAnnouncementForm = memo(PostAnnouncementFormComponent);

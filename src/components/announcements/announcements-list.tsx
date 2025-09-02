@@ -5,13 +5,14 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/componen
 import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
+import { memo } from 'react';
 
 interface AnnouncementsListProps {
     announcements: Announcement[];
     loading?: boolean;
 }
 
-export function AnnouncementsList({ announcements, loading }: AnnouncementsListProps) {
+function AnnouncementsListComponent({ announcements, loading }: AnnouncementsListProps) {
 
     if (loading) {
         return (
@@ -80,3 +81,5 @@ export function AnnouncementsList({ announcements, loading }: AnnouncementsListP
         </div>
     );
 }
+
+export const AnnouncementsList = memo(AnnouncementsListComponent);
