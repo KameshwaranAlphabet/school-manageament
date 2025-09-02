@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import type { Announcement, SchoolClass } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
 import { deleteAnnouncement, getAnnouncements } from '@/lib/announcements';
@@ -27,13 +28,13 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
     const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
 
-    useState(() => {
+    useEffect(() => {
         const fetchClasses = async () => {
             const classes = await getClasses();
             setAllClasses(classes);
         }
         fetchClasses();
-    });
+    }, []);
 
     const filteredAnnouncements = useMemo(() => {
         if (!user || user.role === 'admin') {
