@@ -21,6 +21,7 @@ import {
   Settings,
   BookOpen,
   GraduationCap as StudentIcon,
+  Annoyed,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -36,6 +37,12 @@ const navItems: NavItem[] = [
     href: "/dashboard",
     icon: LayoutDashboard,
     label: "Dashboard",
+    roles: ["admin", "staff", "student"],
+  },
+  {
+    href: "/announcements",
+    icon: Annoyed,
+    label: "Announcements",
     roles: ["admin", "staff", "student"],
   },
   {

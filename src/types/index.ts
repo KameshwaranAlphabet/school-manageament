@@ -36,3 +36,11 @@ export type SchoolEvent = {
   category: EventCategory;
   createdBy: string; // User ID
 };
+
+export type Announcement = {
+  id: string;
+  title: string;
+  content: string;
+  author: string;
+  createdAt: Date;
+};
