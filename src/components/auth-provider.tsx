@@ -55,8 +55,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const storedUser = localStorage.getItem("user");
       if (storedUser) {
-        const parsedUser: User = JSON.parse(storedUser);
-        setUser(parsedUser);
+        setUser(JSON.parse(storedUser));
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error);
@@ -65,20 +64,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     }
   }, []);
-
-  const publicPages = ['/'];
-  const isPublicPage = publicPages.includes(pathname);
-
-  useEffect(() => {
-    if (loading) return;
-
-    if (!user && !isPublicPage) {
-      router.push("/");
-    } else if (user && isPublicPage) {
-      router.push("/dashboard");
-    }
-  }, [user, loading, isPublicPage, pathname, router]);
-
 
   const login = useCallback(
     (role: Role) => {
@@ -99,7 +84,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const value = { user, login, logout, loading };
-  
+
+  const isPublicPage = pathname === '/';
+
   if (loading) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
@@ -108,12 +95,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     );
   }
 
-  // If we are on a protected page and have no user, we show a loader until the redirect kicks in
   if (!user && !isPublicPage) {
+    router.push('/');
     return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
+         <div className="flex h-screen w-full items-center justify-center">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
+    );
+  }
+
+  if (user && isPublicPage) {
+    router.push('/dashboard');
+    return (
+         <div className="flex h-screen w-full items-center justify-center">
+            <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+        </div>
     );
   }
 
