@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import type { Announcement } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
-import { getAnnouncements } from '@/lib/announcements';
+import { deleteAnnouncement, getAnnouncements } from '@/lib/announcements';
 import { PostAnnouncementForm } from './post-announcement-form';
 import { AnnouncementsList } from './announcements-list';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { Plus } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
 import { AnnouncementDialog } from './announcement-dialog';
+import { useToast } from '@/hooks/use-toast';
 
 interface AnnouncementsPageClientProps {
     initialAnnouncements: Announcement[];
@@ -19,17 +20,20 @@ interface AnnouncementsPageClientProps {
 export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsPageClientProps) {
     const { user } = useAuth();
     const router = useRouter();
+    const { toast } = useToast();
     const [announcements, setAnnouncements] = useState(initialAnnouncements);
     const [isPostDialogOpen, setIsPostDialogOpen] = useState(false);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
 
-    const handleAnnouncementPosted = async () => {
-        setIsPostDialogOpen(false);
+    const refreshAnnouncements = async () => {
         const updatedAnnouncements = await getAnnouncements();
         setAnnouncements(updatedAnnouncements);
-        // This is a simple way to re-validate.
-        // For more complex scenarios, consider using React Query or SWR.
         router.refresh();
+    }
+
+    const handleAnnouncementPosted = async () => {
+        setIsPostDialogOpen(false);
+        await refreshAnnouncements();
     };
 
     const handleViewAnnouncement = (announcement: Announcement) => {
@@ -38,6 +42,24 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     
     const closeViewDialog = () => {
         setSelectedAnnouncement(null);
+    }
+
+    const handleDelete = async (announcementId: string) => {
+        try {
+            await deleteAnnouncement(announcementId);
+            await refreshAnnouncements();
+            closeViewDialog();
+            toast({
+                title: "Announcement Deleted",
+                description: "The announcement has been successfully removed.",
+            })
+        } catch (error) {
+             toast({
+                variant: "destructive",
+                title: "Delete Failed",
+                description: "Could not delete the announcement. Please try again.",
+            })
+        }
     }
 
 
@@ -71,6 +93,8 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
                     announcement={selectedAnnouncement}
                     isOpen={!!selectedAnnouncement}
                     onClose={closeViewDialog}
+                    onDelete={handleDelete}
+                    userRole={user?.role}
                 />
             )}
         </>

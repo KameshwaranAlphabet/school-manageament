@@ -34,3 +34,9 @@ export const addAnnouncement = async (announcement: Omit<Announcement, 'id' | 'c
     mockAnnouncements = [newAnnouncement, ...mockAnnouncements];
     return Promise.resolve(newAnnouncement);
 };
+
+export const deleteAnnouncement = async (announcementId: string): Promise<{ success: boolean }> => {
+    const initialLength = mockAnnouncements.length;
+    mockAnnouncements = mockAnnouncements.filter(a => a.id !== announcementId);
+    return Promise.resolve({ success: mockAnnouncements.length < initialLength });
+};
