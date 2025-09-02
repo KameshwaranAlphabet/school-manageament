@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -18,6 +19,7 @@ import {
   Calendar,
   Users,
   Megaphone,
+  PanelLeft,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -83,28 +85,7 @@ export function AppSidebar() {
         </Link>
 
         {/* Sidebar Toggle Button */}
-        <SidebarTrigger asChild>
-          <button
-            type="button"
-            className="inline-flex items-center justify-center rounded-md p-2 text-gray-500 hover:text-primary hover:bg-gray-100 transition"
-            aria-label="Toggle Sidebar"
-          >
-            {/* Hamburger Icon */}
-            <svg
-              className="h-5 w-5"
-              stroke="currentColor"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M4 6h16M4 12h16M4 18h16"
-              />
-            </svg>
-          </button>
-        </SidebarTrigger>
+        <SidebarTrigger />
       </SidebarHeader>
 
       {/* Sidebar Navigation */}
