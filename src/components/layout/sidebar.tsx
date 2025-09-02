@@ -23,6 +23,7 @@ import {
   Megaphone,
 } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 
 interface NavItem {
   href: string;
@@ -51,12 +52,6 @@ const navItems: NavItem[] = [
     roles: ["admin", "staff", "student", "parent"],
   },
   {
-    href: "/courses",
-    icon: BookOpen,
-    label: "Courses",
-    roles: ["staff", "student"],
-  },
-  {
     href: "/users",
     icon: Users,
     label: "School Setup",
@@ -76,9 +71,15 @@ export function AppSidebar() {
     <Sidebar>
       <SidebarHeader className="flex items-center justify-between p-4">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-          <Logo className="h-6 w-6 text-primary" />
+           <Image
+              src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png"
+              alt="MyaLphabet"
+              width={32}
+              height={32}
+              className="h-8 w-8 text-primary"
+            />
           <span className="font-headline text-lg group-data-[collapsible=icon]:hidden">
-            Alphabet Hub
+            MyaLphabet
           </span>
         </Link>
         <div className="hidden md:block">
@@ -88,17 +89,17 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarMenu>
           {accessibleNavItems.map((item) => (
-            <SidebarMenuItem key={item.href}>
-                <SidebarMenuButton
-                  asChild
-                  isActive={pathname.startsWith(item.href)}
-                  tooltip={item.label}
-                >
-                  <Link href={item.href}>
-                    <item.icon />
-                    <span>{item.label}</span>
-                  </Link>
-                </SidebarMenuButton>
+             <SidebarMenuItem key={item.href}>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith(item.href)}
+                tooltip={item.label}
+              >
+                <Link href={item.href}>
+                  <item.icon />
+                  <span>{item.label}</span>
+                </Link>
+              </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
