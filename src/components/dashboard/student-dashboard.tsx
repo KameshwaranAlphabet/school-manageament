@@ -9,7 +9,7 @@ export function StudentDashboard() {
     const { user } = useAuth();
   return (
     <div className="p-4 md:p-8">
-       <h1 className="mb-4 text-3xl font-bold tracking-tight">Hi, {user?.name.split(' ')[0]}!</h1>
+       <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Hi, {user?.name.split(' ')[0]}!</h1>
       <p className="mb-8 text-muted-foreground">Ready for a great day of learning?</p>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

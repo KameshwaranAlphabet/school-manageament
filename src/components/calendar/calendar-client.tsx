@@ -109,7 +109,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   return (
     <>
       <div className="flex flex-col h-full">
-        <header className="flex items-center justify-between border-b px-4 py-3 md:px-6">
+        <header className="flex flex-col md:flex-row items-center justify-between gap-4 border-b px-4 py-3 md:px-6">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={handlePrevMonth}>
               <ChevronLeft className="h-4 w-4" />
@@ -123,7 +123,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             {isPending && <Loader2 className="h-5 w-5 animate-spin" />}
           </div>
           {canCreateEvent && (
-            <Button onClick={() => handleOpenNewEventDialog(new Date())}>
+            <Button onClick={() => handleOpenNewEventDialog(new Date())} className="w-full md:w-auto">
               <Plus className="mr-2 h-4 w-4" />
               New Event
             </Button>
@@ -140,7 +140,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             </div>
           ))}
         </div>
-        <div className="flex-1 grid grid-cols-7 grid-rows-5">
+        <div className="flex-1 grid grid-cols-7 grid-rows-5 h-[calc(100vh_-_200px)]">
           {days.map((day) => (
             <div
               key={day.toString()}
@@ -153,7 +153,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             >
               <span
                 className={cn(
-                  "mb-1.5 flex h-7 w-7 items-center justify-center rounded-full text-sm",
+                  "mb-1.5 flex h-6 w-6 md:h-7 md:w-7 items-center justify-center rounded-full text-sm",
                   isToday(day) && "bg-primary text-primary-foreground"
                 )}
               >
@@ -169,7 +169,8 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                     )}
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                    {event.title}
+                   <span className="hidden md:inline">{event.title}</span>
+                   <span className="md:hidden">Event</span>
                   </div>
                 ))}
                 {(dayEvents.get(format(day, 'yyyy-MM-dd'))?.length || 0) > 3 && (

@@ -6,8 +6,8 @@ import Link from "next/link";
 export function AdminDashboard() {
   return (
     <div className="p-4 md:p-8">
-      <h1 className="mb-4 text-3xl font-bold tracking-tight">Admin Dashboard</h1>
-      <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+      <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+      <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">

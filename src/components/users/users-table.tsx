@@ -37,7 +37,7 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
             <TableHeader>
                 <TableRow>
                 <TableHead>User</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead className="hidden md:table-cell">Email</TableHead>
                 <TableHead>Role</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -51,10 +51,13 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
                                 <AvatarImage src={user.avatarUrl} alt={user.name} />
                                 <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                             </Avatar>
-                            <span className="font-medium">{user.name}</span>
+                           <div>
+                             <span className="font-medium">{user.name}</span>
+                             <div className="md:hidden text-sm text-muted-foreground">{user.email}</div>
+                           </div>
                         </div>
                     </TableCell>
-                    <TableCell>{user.email}</TableCell>
+                    <TableCell className="hidden md:table-cell">{user.email}</TableCell>
                     <TableCell>
                         <Badge variant={roleColors[user.role]}>{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</Badge>
                     </TableCell>

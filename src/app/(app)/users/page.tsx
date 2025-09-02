@@ -15,13 +15,13 @@ export default async function UsersPage() {
 
     return (
         <div className="p-4 md:p-8">
-            <h1 className="mb-4 text-3xl font-bold tracking-tight">School Setup</h1>
+            <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">School Setup</h1>
             <p className="mb-8 text-muted-foreground">
                 Manage users, classes, and parent-student relationships.
             </p>
 
             <Tabs defaultValue="users">
-                <TabsList className="grid w-full grid-cols-3 md:w-[400px]">
+                <TabsList className="grid w-full grid-cols-1 md:grid-cols-3 md:w-[400px]">
                     <TabsTrigger value="users"><Users className="mr-2 h-4 w-4" />Users</TabsTrigger>
                     <TabsTrigger value="classes"><Book className="mr-2 h-4 w-4" />Classes</TabsTrigger>
                     <TabsTrigger value="mapping"><Link2 className="mr-2 h-4 w-4" />Parent-Student</TabsTrigger>
