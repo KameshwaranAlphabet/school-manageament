@@ -81,7 +81,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   }
 
   const handleSaveEvent = async (data: Omit<SchoolEvent, "id" | "createdBy">) => {
-    if (!user) return;
+    if (!user || !canCreateEvent) return;
 
     if (selectedEvent) {
       await updateEvent({ ...data, id: selectedEvent.id, createdBy: selectedEvent.createdBy });
@@ -92,6 +92,7 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   };
   
   const handleDeleteEvent = async (eventId: string) => {
+      if (!canCreateEvent) return;
       await deleteEvent(eventId);
       refreshEvents();
   }
@@ -170,11 +171,11 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                     key={event.id}
                     className={cn(
                       "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-center gap-2",
-                      `bg-${eventColors[event.category]}/20`
+                      `bg-${eventColors[event.category]}`
                     )}
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className={cn("h-2 w-2 rounded-full", eventColors[event.category])} />
+                   <div className={cn("h-2 w-2 rounded-full", `bg-event-${event.category}`)} />
                    <span className="hidden md:inline truncate">{event.title}</span>
                    <span className="md:hidden sr-only">{event.title}</span>
                   </div>
