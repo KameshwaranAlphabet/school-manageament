@@ -66,14 +66,8 @@ const navItems: NavItem[] = [
   },
   {
     href: "/users",
-    icon: Users,
-    label: "User Management",
-    roles: ["admin"],
-  },
-  {
-    href: "/settings",
     icon: Settings,
-    label: "Settings",
+    label: "School Setup",
     roles: ["admin"],
   },
 ];
@@ -103,16 +97,16 @@ export function AppSidebar() {
         <SidebarMenu>
           {accessibleNavItems.map((item) => (
             <SidebarMenuItem key={item.href}>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith(item.href)}
-                tooltip={item.label}
-              >
-                <Link href={item.href}>
-                  <item.icon />
-                  <span>{item.label}</span>
-                </Link>
-              </SidebarMenuButton>
+                <SidebarMenuButton
+                  asChild
+                  isActive={pathname.startsWith(item.href)}
+                  tooltip={item.label}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
             </SidebarMenuItem>
           ))}
         </SidebarMenu>
