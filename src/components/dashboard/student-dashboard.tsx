@@ -15,7 +15,7 @@ import { getUsers } from '@/lib/users';
 import { Skeleton } from '../ui/skeleton';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { formatDistanceToNow } from 'date-fns';
-import { LeaderboardCard } from './leaderboard-card';
+import { HouseRaceCard } from './house-race-card';
 
 const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
@@ -78,7 +78,7 @@ export function StudentDashboard() {
           </CardContent>
         </Card>
         
-        <LeaderboardCard />
+        <HouseRaceCard />
         
         <div className="lg:col-span-1 space-y-6">
             <Card className="flex flex-col h-full">

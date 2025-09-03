@@ -14,6 +14,7 @@ import { getUsers } from "@/lib/users";
 import { Skeleton } from "../ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { formatDistanceToNow } from "date-fns";
+import { HouseRaceCard } from "./house-race-card";
 
 const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
@@ -119,7 +120,8 @@ export function ParentDashboard() {
         </Card>
       </div>
 
-       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-6 mt-8">
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <HouseRaceCard />
             <TodaysMenuCard />
        </div>
     </div>
