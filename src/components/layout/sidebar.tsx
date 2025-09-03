@@ -24,6 +24,7 @@ import {
   BookOpen,
   MessageSquare,
   Swords,
+  BookMarked,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -76,6 +77,12 @@ const navItems: NavItem[] = [
     href: "/houses",
     icon: Swords,
     label: "Houses",
+    roles: ["admin", "staff", "student", "parent"],
+  },
+  {
+    href: "/policies",
+    icon: BookMarked,
+    label: "School Policies",
     roles: ["admin", "staff", "student", "parent"],
   },
   {

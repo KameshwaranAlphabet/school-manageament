@@ -134,3 +134,14 @@ export type Conversation = {
   participantIds: string[];
   lastMessage: Message;
 };
+
+export type SchoolPolicy = {
+    id: string;
+    title: string;
+    category: string;
+    description: string;
+    iframeEmbedCode: string;
+    visible: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+};
