@@ -23,7 +23,7 @@ interface TeacherAttendanceViewProps {
     allUsers: User[];
 }
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 const statusIcons: Record<AttendanceStatus, React.ReactNode> = {
     present: <UserCheck className="h-5 w-5 text-green-500" />,

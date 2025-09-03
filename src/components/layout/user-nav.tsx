@@ -27,7 +27,7 @@ export function UserNav() {
     }
 
     const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('');
+        return name ? name.split(' ').map(n => n[0]).join('') : '';
     }
 
   return (

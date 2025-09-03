@@ -26,6 +26,10 @@ const categoryColors: Record<string, string> = {
 
 function AnnouncementsListComponent({ announcements, loading, onReadMore }: AnnouncementsListProps) {
 
+    const getInitials = (name: string) => {
+        return name.split(' ').map((n) => n[0]).join('');
+    };
+
     if (loading) {
         return (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -85,8 +89,8 @@ function AnnouncementsListComponent({ announcements, loading, onReadMore }: Anno
                     <CardFooter className="flex justify-between items-center">
                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Avatar className="h-8 w-8">
-                                <AvatarImage src="https://i.pravatar.cc/150?u=admin" />
-                                <AvatarFallback>AD</AvatarFallback>
+                                <AvatarImage src={announcement.authorAvatar} />
+                                <AvatarFallback>{getInitials(announcement.author)}</AvatarFallback>
                             </Avatar>
                             <div>
                                 <span className="font-semibold text-foreground">{announcement.author}</span>

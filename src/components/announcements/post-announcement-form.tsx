@@ -50,7 +50,8 @@ const targetTypes: { value: AnnouncementTargetType, label: string }[] = [
 ];
 
 const departments: { value: Department, label: string }[] = [
-    { value: 'EYP', label: 'EYP (Early Years Programme)' },
+    { value: 'EYP - PC', label: 'EYP (Early Years Programme)' },
+    { value: 'EYP - SMC', label: 'EYP (Primary Years Programme)' },
     { value: 'PYP', label: 'PYP (Primary Years Programme)' },
     { value: 'MYP', label: 'MYP (Middle Years Programme)' },
     { value: 'DP', label: 'DP (Diploma Programme)' },
@@ -90,6 +91,7 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                 title: data.title,
                 content: data.content,
                 author: user.name,
+                authorAvatar: user.avatarUrl,
                 targetType: data.targetType,
                 targetValues: (data.targetType === 'school' || data.targetType === 'staff') ? undefined : data.targetValues,
                 category: data.category,

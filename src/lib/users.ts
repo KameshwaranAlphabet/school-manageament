@@ -56,7 +56,7 @@ const generateUsers = () => {
         name: 'Admin User',
         email: 'admin@alphabet.school',
         role: 'admin',
-        avatarUrl: `https://i.pravatar.cc/150?u=admin`,
+        avatarUrl: `https://i.pravatar.cc/150?u=user-admin-01`,
         lastSeen: faker.date.recent({ days: 1 })
     });
 
@@ -126,12 +126,12 @@ export const getUsers = async (): Promise<User[]> => {
     return Promise.resolve(mockUsers);
 };
 
-export const addUser = async (user: Omit<User, 'id' | 'avatarUrl'>): Promise<User> => {
+export const addUser = async (user: Omit<User, 'id'>): Promise<User> => {
     const id = faker.string.uuid();
     const newUser: User = { 
         ...user, 
         id,
-        avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+        avatarUrl: user.avatarUrl || `https://i.pravatar.cc/150?u=${id}`,
         lastSeen: new Date(),
     };
     mockUsers = [newUser, ...mockUsers];

@@ -1,6 +1,7 @@
 
 import { faker } from '@faker-js/faker';
 import type { Announcement, AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
+import { getUsers } from './users';
 
 let mockAnnouncements: Announcement[] = [];
 
@@ -19,8 +20,11 @@ const sampleTitles = [
 
 const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General", "IT"];
 
-const generateAnnouncements = () => {
+const generateAnnouncements = async () => {
     if (mockAnnouncements.length > 0) return;
+
+    const users = await getUsers();
+    const adminUser = users.find(u => u.role === 'admin')!;
 
     const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department', 'staff'];
     const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
@@ -39,7 +43,8 @@ const generateAnnouncements = () => {
             id: faker.string.uuid(),
             title: faker.helpers.arrayElement(sampleTitles),
             content: faker.lorem.paragraphs({min: 2, max: 4}),
-            author: 'Admin User',
+            author: adminUser.name,
+            authorAvatar: adminUser.avatarUrl,
             createdAt: faker.date.recent(),
             targetType: targetType,
             targetValues: targetValues,
@@ -50,9 +55,11 @@ const generateAnnouncements = () => {
     mockAnnouncements.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 };
 
-generateAnnouncements();
 
 export const getAnnouncements = async (): Promise<Announcement[]> => {
+    if (mockAnnouncements.length === 0) {
+       await generateAnnouncements();
+    }
     return Promise.resolve(mockAnnouncements);
 };
 

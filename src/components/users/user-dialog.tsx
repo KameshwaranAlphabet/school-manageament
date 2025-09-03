@@ -33,7 +33,7 @@ import * as z from "zod";
 import type { User, Role } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2, KeyRound } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
@@ -72,6 +72,17 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
       avatarUrl: user?.avatarUrl || "",
     },
   });
+  
+  useEffect(() => {
+    form.reset({
+      name: user?.name || "",
+      email: user?.email || "",
+      role: user?.role || "student",
+      canPostAnnouncements: user?.canPostAnnouncements || false,
+      avatarUrl: user?.avatarUrl || "",
+    });
+  }, [user, form, isOpen]);
+
 
   const role = useWatch({ control: form.control, name: "role" });
   const avatarUrl = useWatch({ control: form.control, name: "avatarUrl" });

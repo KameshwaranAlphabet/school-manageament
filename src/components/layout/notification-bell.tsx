@@ -21,7 +21,7 @@ import { Badge } from '../ui/badge';
 import { useAuth } from '@/hooks/use-auth';
 
 const getInitials = (name: string) => {
-    return name.split(' ').map(n => n[0]).join('');
+    return name ? name.split(' ').map(n => n[0]).join('') : '';
 }
 
 

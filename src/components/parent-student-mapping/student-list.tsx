@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User } from '@/types';
@@ -13,7 +14,7 @@ interface StudentListProps {
 
 export function StudentList({ students, selectedStudentId, onSelectStudent }: StudentListProps) {
      const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('');
+        return name ? name.split(' ').map(n => n[0]).join('') : '';
     }
 
     return (

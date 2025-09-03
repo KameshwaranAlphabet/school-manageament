@@ -31,7 +31,7 @@ const roleColors: Record<Role, "default" | "secondary" | "destructive" | "outlin
 
 export function UsersTable({ users, onEditUser }: UsersTableProps) {
     const getInitials = (name: string) => {
-        return name.split(' ').map(n => n[0]).join('');
+        return name ? name.split(' ').map(n => n[0]).join('') : '';
     }
 
   return (

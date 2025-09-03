@@ -21,6 +21,10 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
     const handleDelete = () => {
         onDelete(announcement.id);
     }
+    
+    const getInitials = (name: string) => {
+        return name.split(' ').map((n) => n[0]).join('');
+    };
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -29,8 +33,8 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
                     <DialogTitle className="text-2xl">{announcement.title}</DialogTitle>
                     <div className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
                          <Avatar className="h-8 w-8">
-                            <AvatarImage src="https://i.pravatar.cc/150?u=admin" />
-                            <AvatarFallback>AD</AvatarFallback>
+                            <AvatarImage src={announcement.authorAvatar} />
+                            <AvatarFallback>{getInitials(announcement.author)}</AvatarFallback>
                         </Avatar>
                         <div>
                             <span className="font-semibold text-foreground">{announcement.author}</span>

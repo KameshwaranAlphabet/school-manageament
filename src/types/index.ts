@@ -1,9 +1,4 @@
 
-
-
-
-
-
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -87,6 +82,7 @@ export type Announcement = {
   title: string;
   content: string;
   author: string;
+  authorAvatar?: string;
   createdAt: Date;
   targetType: AnnouncementTargetType;
   targetValues?: string[]; // Grade levels or department names
@@ -116,7 +112,7 @@ export type Activity = {
     text: string;
     timestamp: Date;
     userName: string;
-    userAvatar: string;
+    userAvatar?: string;
     // For filtering
     target?: {
         type: AnnouncementTargetType;
