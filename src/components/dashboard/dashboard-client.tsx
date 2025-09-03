@@ -1,6 +1,7 @@
+
 "use client";
 
-import type { Activity } from "@/types";
+import type { Activity, Announcement, SchoolEvent } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
 import { AdminDashboard } from "@/components/dashboard/admin-dashboard";
 import { StaffDashboard } from "@/components/dashboard/staff-dashboard";
@@ -9,15 +10,23 @@ import { ParentDashboard } from "@/components/dashboard/parent-dashboard";
 
 interface DashboardClientProps {
   activities: Activity[];
+  announcements: Announcement[];
+  events: SchoolEvent[];
+  attendanceSummary: Record<string, number>;
 }
 
-export function DashboardClient({ activities }: DashboardClientProps) {
+export function DashboardClient({ activities, announcements, events, attendanceSummary }: DashboardClientProps) {
   const { user } = useAuth();
 
   const renderDashboard = () => {
     switch (user?.role) {
       case "admin":
-        return <AdminDashboard activities={activities} />;
+        return <AdminDashboard 
+          activities={activities} 
+          announcements={announcements}
+          events={events}
+          attendanceSummary={attendanceSummary}
+        />;
       case "staff":
         return <StaffDashboard />;
       case "student":
