@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -51,9 +52,8 @@ const prompt = ai.definePrompt({
   Class Details: {{{classDetails}}}
   Existing Events: {{{existingEvents}}}
 
-  Title: 
-  Description:
-  Category:
+  Provide a concise and relevant title, a clear and informative description, and an appropriate category for the event.
+  The suggestions should be creative and reflect a typical school environment.
   `,
 });
 

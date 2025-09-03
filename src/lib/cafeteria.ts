@@ -11,18 +11,22 @@ const mealIcons = [
     'soup', 'pizza-slice', 'cookie', 'milk-carton', 'juice-box'
 ];
 
+const sampleSnacks = ["Apple Slices & Crackers", "Yogurt with Berries", "Cheese Sticks and Grapes", "Pretzels with Hummus", "Fruit Salad Cup"];
+const sampleLunches = ["Pasta with Tomato Sauce & Side Salad", "Chicken Nuggets with Mashed Potatoes", "Vegetable Soup and Bread Roll", "Turkey and Cheese Sandwich", "Bean and Rice Bowl"];
+
+
 const generateMenuForDate = (date: Date): CafeteriaMenu => {
     return {
         date,
         meals: [
             {
                 type: 'Morning Snack',
-                description: faker.commerce.productName() + ' & ' + faker.commerce.productName(),
+                description: faker.helpers.arrayElement(sampleSnacks),
                 icon: faker.helpers.arrayElement(mealIcons),
             },
             {
                 type: 'Lunch',
-                description: faker.lorem.words(3) + ' with ' + faker.lorem.words(2),
+                description: faker.helpers.arrayElement(sampleLunches),
                 icon: faker.helpers.arrayElement(mealIcons),
             },
         ],

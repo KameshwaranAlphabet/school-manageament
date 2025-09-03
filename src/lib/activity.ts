@@ -1,3 +1,4 @@
+
 import { faker } from '@faker-js/faker';
 import type { Activity, ActivityType, AnnouncementTargetType, Department } from '@/types';
 import { getUsers } from './users';
@@ -34,6 +35,10 @@ const generateActivities = async () => {
             'updated student roster for: ',
         ]
     };
+    
+    const sampleEventTitles = ["School Science Fair", "Annual Sports Day", "Parent-Teacher Conference", "Book Fair", "Art Exhibition"];
+    const sampleClassSubjects = ["Mathematics", "Science", "History", "English", "Art", "Physical Education"];
+
 
     for (let i = 0; i < 20; i++) {
         const user = faker.helpers.arrayElement(users.filter(u => u.role === 'admin' || u.role === 'staff'));
@@ -45,7 +50,7 @@ const generateActivities = async () => {
         if (type === 'user') {
             text += faker.person.fullName();
         } else if (type === 'announcement' || type === 'event') {
-            text += faker.lorem.sentence(4) + '"';
+            text += faker.helpers.arrayElement(sampleEventTitles) + '"';
             const tt = faker.helpers.arrayElement(targetTypes);
             let tv: string | Department | undefined;
             if (tt === 'grade') tv = `Grade ${faker.number.int({ min: 1, max: 12 })}`;
@@ -53,7 +58,7 @@ const generateActivities = async () => {
             target = { type: tt, value: tv };
 
         } else if (type === 'class') {
-            text += `Grade ${faker.number.int({min: 1, max: 12})} ${faker.word.noun()}`;
+            text += `Grade ${faker.number.int({min: 1, max: 12})} ${faker.helpers.arrayElement(sampleClassSubjects)}`;
         }
 
         activities.push({

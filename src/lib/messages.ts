@@ -6,6 +6,19 @@ import { getUsers } from './users';
 let mockMessages: Message[] = [];
 let mockConversations: Conversation[] = [];
 
+const sampleMessages = [
+    "Can we reschedule the meeting for tomorrow?",
+    "I've submitted my assignment. Please check it.",
+    "What are the topics for the upcoming test?",
+    "I will be absent tomorrow due to a family emergency.",
+    "Could you please explain the concept of photosynthesis again?",
+    "Thank you for the feedback on my project.",
+    "The homework for today is on page 56, right?",
+    "Happy to help! Let me know if you have more questions.",
+    "Let's discuss this during the parent-teacher meeting.",
+    "The report is due this Friday. No extensions will be given."
+];
+
 const generateMessages = async () => {
     if (mockConversations.length > 0) return;
 
@@ -18,14 +31,14 @@ const generateMessages = async () => {
         const conversationId = faker.string.uuid();
         let lastMessage: Message | null = null;
         
-        const messageCount = faker.number.int({ min: 5, max: 20 });
+        const messageCount = faker.number.int({ min: 5, max: 15 });
         for (let j = 0; j < messageCount; j++) {
             const sender = faker.helpers.arrayElement([user1, user2]);
             const message: Message = {
                 id: faker.string.uuid(),
                 conversationId,
                 senderId: sender.id,
-                content: faker.lorem.sentence(),
+                content: faker.helpers.arrayElement(sampleMessages),
                 timestamp: faker.date.recent({ days: 30, refDate: new Date(Date.now() - (messageCount - j) * 60000 * 5) }),
                 isRead: Math.random() > 0.3,
             };
@@ -53,14 +66,26 @@ const generateMessages = async () => {
         const parentToMessage = faker.helpers.arrayElement(parents);
         createConversation(staffMember, parentToMessage);
     });
+
+    // Create conversations between students and teachers
+    students.forEach(student => {
+        const teacherToMessage = faker.helpers.arrayElement(staff);
+        // Avoid duplicate conversations
+        const existingConvo = mockConversations.find(c => c.participantIds.includes(student.id) && c.participantIds.includes(teacherToMessage.id));
+        if (!existingConvo) {
+            createConversation(student, teacherToMessage);
+        }
+    });
     
     // Ensure we have enough conversations
-    const totalConversations = staff.length * 2;
-    if (totalConversations < 15) {
-        for(let i = 0; i < (15 - totalConversations); i++) {
+    if (mockConversations.length < 15) {
+        for(let i = 0; i < (15 - mockConversations.length); i++) {
             const staffMember = faker.helpers.arrayElement(staff);
             const otherUser = faker.helpers.arrayElement([...students, ...parents]);
-            createConversation(staffMember, otherUser);
+             const existingConvo = mockConversations.find(c => c.participantIds.includes(staffMember.id) && c.participantIds.includes(otherUser.id));
+            if (!existingConvo) {
+                createConversation(staffMember, otherUser);
+            }
         }
     }
 

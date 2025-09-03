@@ -12,6 +12,8 @@ const generateClasses = async () => {
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
     const departments: Department[] = ['PYP', 'MYP', 'DP', 'EYP - PC', 'EYP - SMC'];
+    const subjects = ['Mathematics', 'English Language Arts', 'Science', 'History', 'Geography', 'Art', 'Music', 'Physical Education'];
+
 
     for (let i = 0; i < 10; i++) {
         const gradeNumber = faker.number.int({ min: 1, max: 12 });
@@ -19,8 +21,8 @@ const generateClasses = async () => {
 
         const newClass: SchoolClass = {
             id: faker.string.uuid(),
-            name: `Grade ${gradeNumber} ${faker.word.words(1)}`,
-            description: faker.lorem.sentence(),
+            name: `Grade ${gradeNumber} ${faker.helpers.arrayElement(subjects)}`,
+            description: `A standard curriculum for Grade ${gradeNumber} ${faker.helpers.arrayElement(subjects)}.`,
             teacherId: faker.helpers.arrayElement(teachers).id,
             studentIds: classStudents.map(s => s.id),
             grade: `Grade ${gradeNumber}`,

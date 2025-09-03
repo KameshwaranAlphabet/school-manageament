@@ -6,6 +6,20 @@ import { getEventCategories } from './event-categories';
 
 let mockEvents: SchoolEvent[] = [];
 
+const sampleEventTitles = [
+    "Mid-term Exam: Mathematics",
+    "Final Exam: English Literature",
+    "School Assembly",
+    "Guest Lecture on Environmental Science",
+    "Field Trip to the Museum",
+    "No School - Public Holiday",
+    "Staff Professional Development Day",
+    "Science Project Submissions Due",
+    "Charity Bake Sale",
+    "Poetry Reading Competition"
+];
+
+
 const generateEvents = async () => {
   if (mockEvents.length > 0) return;
 
@@ -23,7 +37,7 @@ const generateEvents = async () => {
     
     events.push({
       id: faker.string.uuid(),
-      title: faker.lorem.sentence(3),
+      title: faker.helpers.arrayElement(sampleEventTitles),
       description: faker.lorem.paragraph(),
       start: startDate,
       end: endDate,

@@ -1,7 +1,21 @@
+
 import { faker } from '@faker-js/faker';
 import type { Announcement, AnnouncementTargetType, Department } from '@/types';
 
 let mockAnnouncements: Announcement[] = [];
+
+const sampleTitles = [
+    "School Re-opening for the New Academic Year",
+    "Annual Sports Day Announcement",
+    "Parent-Teacher Meeting Schedule",
+    "Notice Regarding Mid-term Examinations",
+    "Library Books Return Reminder",
+    "Inter-School Debate Competition",
+    "Art & Craft Exhibition",
+    "Holiday Notification for Winter Break",
+    "Health and Safety Guidelines Update",
+    "Call for Volunteers: Annual School Fete"
+];
 
 const generateAnnouncements = () => {
     if (mockAnnouncements.length > 0) return;
@@ -21,8 +35,8 @@ const generateAnnouncements = () => {
 
         mockAnnouncements.push({
             id: faker.string.uuid(),
-            title: faker.lorem.sentence(),
-            content: faker.lorem.paragraphs(2),
+            title: faker.helpers.arrayElement(sampleTitles),
+            content: faker.lorem.paragraphs({min: 2, max: 4}),
             author: 'Admin User',
             createdAt: faker.date.recent(),
             targetType: targetType,
