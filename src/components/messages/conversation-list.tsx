@@ -83,7 +83,7 @@ export function ConversationList({
                                 <div className="flex justify-between items-center">
                                     <p className="font-semibold truncate">{otherParticipant.name}</p>
                                     <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
-                                </div>
+                                 </div>
                                  <p className={cn(
                                      "text-sm text-muted-foreground truncate",
                                      isUnread && "text-foreground font-medium"
