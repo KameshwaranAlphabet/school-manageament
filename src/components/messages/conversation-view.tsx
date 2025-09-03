@@ -33,13 +33,13 @@ export function ConversationView({
     onBack,
 }: ConversationViewProps) {
     const [newMessage, setNewMessage] = useState('');
-    const scrollAreaRef = useRef<HTMLDivElement>(null);
+    const scrollViewportRef = useRef<HTMLDivElement>(null);
 
     const otherParticipant = users.find(u => u.id === conversation.participantIds.find(id => id !== currentUser.id));
 
      useEffect(() => {
-        if (scrollAreaRef.current) {
-            scrollAreaRef.current.scrollTop = scrollAreaRef.current.scrollHeight;
+        if (scrollViewportRef.current) {
+            scrollViewportRef.current.scrollTop = scrollViewportRef.current.scrollHeight;
         }
     }, [messages]);
 
@@ -58,7 +58,7 @@ export function ConversationView({
 
     return (
         <div className="flex flex-col h-full">
-            <header className="flex items-center gap-4 p-4 border-b">
+            <header className="flex items-center gap-4 p-3 border-b">
                  <Button variant="ghost" size="icon" className="md:hidden" onClick={onBack}>
                     <ArrowLeft className="h-5 w-5" />
                 </Button>
@@ -68,9 +68,9 @@ export function ConversationView({
                 </Avatar>
                 <h2 className="text-lg font-semibold">{otherParticipant?.name}</h2>
             </header>
-            <main className="flex-1 overflow-y-auto p-4">
-                 <ScrollArea className="h-[calc(100vh_-_220px)]" ref={scrollAreaRef}>
-                     <div className="pr-4 space-y-4">
+            <main className="flex-1 overflow-y-auto p-4 bg-muted/20">
+                 <ScrollArea className="h-[calc(100vh_-_220px)]" viewportRef={scrollViewportRef}>
+                     <div className="px-4 space-y-4">
                         {isLoading ? (
                             <div className="flex justify-center items-center h-full">
                                 <Loader2 className="h-8 w-8 animate-spin" />
@@ -91,14 +91,14 @@ export function ConversationView({
                                             </Avatar>
                                         )}
                                         <div className={cn(
-                                            "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-lg",
+                                            "max-w-xs md:max-w-md lg:max-w-lg p-3 rounded-2xl",
                                             isCurrentUser 
-                                                ? "bg-primary text-primary-foreground rounded-br-none" 
-                                                : "bg-muted rounded-bl-none"
+                                                ? "bg-primary text-primary-foreground rounded-br-sm" 
+                                                : "bg-background border rounded-bl-sm"
                                         )}>
                                             <p className="text-sm">{message.content}</p>
                                             <p className={cn(
-                                                "text-xs mt-1",
+                                                "text-xs mt-1 text-right",
                                                 isCurrentUser ? "text-primary-foreground/70" : "text-muted-foreground"
                                                 )}>
                                                 {format(message.timestamp, 'p')}
@@ -111,7 +111,7 @@ export function ConversationView({
                      </div>
                 </ScrollArea>
             </main>
-            <footer className="p-4 border-t">
+            <footer className="p-4 border-t bg-background">
                 <div className="flex items-center gap-2">
                     <Input 
                         placeholder="Type a message..." 
@@ -119,8 +119,9 @@ export function ConversationView({
                         onChange={(e) => setNewMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
                         autoComplete="off"
+                        className="h-11 text-base md:text-sm"
                     />
-                    <Button onClick={handleSend}>
+                    <Button onClick={handleSend} size="lg" className="h-11">
                         <Send className="h-4 w-4" />
                         <span className="sr-only">Send</span>
                     </Button>

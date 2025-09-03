@@ -10,7 +10,7 @@ import { ConversationList } from './conversation-list';
 import { ConversationView } from './conversation-view';
 import { Skeleton } from '../ui/skeleton';
 import { cn } from '@/lib/utils';
-import { MessageSquare } from 'lucide-react';
+import { MessageSquare, PenSquare } from 'lucide-react';
 
 
 export function MessagesClient() {
@@ -56,6 +56,12 @@ export function MessagesClient() {
         setConversations(updatedConversations);
     };
 
+    const handleNewMessage = () => {
+        // In a real app, this would open a dialog to select a user to message.
+        // For now, it will just clear the selection.
+        setSelectedConversation(null);
+    }
+
     if (loadingConversations) {
         return (
             <div className="flex h-full border-t">
@@ -75,16 +81,17 @@ export function MessagesClient() {
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-full border-t">
-            <div className={cn("border-r", selectedConversation && "hidden md:block")}>
+            <aside className={cn("border-r", selectedConversation && "hidden md:block")}>
                  <ConversationList 
                     conversations={conversations}
                     users={users}
                     currentUser={user!}
                     onSelectConversation={handleSelectConversation}
                     selectedConversationId={selectedConversation?.id}
+                    onNewMessage={handleNewMessage}
                 />
-            </div>
-            <div className={cn("md:col-span-2 lg:col-span-3", !selectedConversation && "hidden md:flex")}>
+            </aside>
+            <section className={cn("md:col-span-2 lg:col-span-3", !selectedConversation && "hidden md:flex")}>
                 {selectedConversation ? (
                      <ConversationView 
                         conversation={selectedConversation}
@@ -96,13 +103,15 @@ export function MessagesClient() {
                         onBack={() => setSelectedConversation(null)}
                     />
                 ) : (
-                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex">
-                        <MessageSquare className="h-12 w-12 mb-4" />
-                        <h2 className="text-xl font-semibold">Select a conversation</h2>
-                        <p>Choose a conversation from the left to start chatting.</p>
+                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex p-8">
+                        <PenSquare className="h-16 w-16 mb-4 text-primary/20" />
+                        <h2 className="text-2xl font-bold">Select a conversation</h2>
+                        <p className="max-w-sm mx-auto mt-2">
+                            Choose a conversation from the list on the left to start chatting, or click the new message icon to start a fresh conversation.
+                        </p>
                     </div>
                 )}
-            </div>
+            </section>
         </div>
     );
 }

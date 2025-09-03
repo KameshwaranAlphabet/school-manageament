@@ -16,6 +16,7 @@ interface ConversationListProps {
     currentUser: User;
     selectedConversationId?: string | null;
     onSelectConversation: (conversation: Conversation) => void;
+    onNewMessage: () => void;
 }
 
 const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
@@ -31,21 +32,23 @@ export function ConversationList({
     users, 
     currentUser, 
     selectedConversationId, 
-    onSelectConversation 
+    onSelectConversation,
+    onNewMessage,
 }: ConversationListProps) {
     
     const getUserById = (id: string) => users.find(u => u.id === id);
 
     return (
-       <div className="flex flex-col h-full">
+       <div className="flex flex-col h-full bg-muted/20">
             <div className="p-4 border-b">
                 <div className="flex justify-between items-center mb-4">
                      <h2 className="text-xl font-bold">Messages</h2>
-                     <Button variant="ghost" size="icon">
-                        <MessageSquarePlus className="h-5 w-5" />
+                     <Button variant="ghost" size="icon" onClick={onNewMessage}>
+                        <MessageSquarePlus className="h-5 w-5 text-muted-foreground" />
+                        <span className="sr-only">New Message</span>
                      </Button>
                 </div>
-                <Input placeholder="Search messages..." />
+                <Input placeholder="Search..." />
             </div>
             <ScrollArea className="flex-1">
                 {conversations.map(convo => {
@@ -62,8 +65,8 @@ export function ConversationList({
                             key={convo.id}
                             onClick={() => onSelectConversation(convo)}
                             className={cn(
-                                "flex items-start gap-4 p-4 cursor-pointer hover:bg-muted",
-                                isSelected && "bg-muted"
+                                "flex items-start gap-3 p-4 cursor-pointer border-l-4",
+                                isSelected ? "bg-primary/10 border-primary" : "border-transparent hover:bg-muted/50"
                             )}
                         >
                             <Avatar className="h-12 w-12 border">
@@ -72,7 +75,10 @@ export function ConversationList({
                             </Avatar>
                             <div className="flex-1 truncate">
                                 <div className="flex justify-between items-center">
-                                    <p className={cn("font-semibold", isUnread && "text-primary")}>{otherParticipant.name}</p>
+                                    <div className="flex items-center gap-2">
+                                        <p className="font-semibold truncate">{otherParticipant.name}</p>
+                                         {isUnread && <span className="h-2 w-2 rounded-full bg-primary" />}
+                                    </div>
                                     <p className="text-xs text-muted-foreground">{formatTimestamp(convo.lastMessage.timestamp)}</p>
                                 </div>
                                  <p className={cn(
