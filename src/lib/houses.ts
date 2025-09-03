@@ -38,11 +38,13 @@ export const getHouses = async (): Promise<House[]> => {
     // Recalculate totals in case points were added
     const users = await getUsers();
     const students = users.filter(u => u.role === 'student');
+    const basePoints = 10000;
     
     mockHouses.forEach(house => {
-        house.totalPoints = students
+        const studentPoints = students
             .filter(s => s.houseId === house.id)
             .reduce((sum, s) => sum + (s.totalPoints || 0), 0);
+        house.totalPoints = basePoints + studentPoints;
     });
 
     return Promise.resolve(mockHouses.sort((a,b) => b.totalPoints - a.totalPoints));
