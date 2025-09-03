@@ -98,8 +98,8 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
     return (
         <div className="grid md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
             <aside className={cn(
-                "flex-col h-full",
-                selectedConversation ? "hidden md:flex" : "flex"
+                "h-full",
+                selectedConversation ? "hidden md:flex flex-col" : "flex flex-col"
             )}>
                  <ConversationList 
                     conversations={conversations}
@@ -111,8 +111,8 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
                 />
             </aside>
             <main className={cn(
-                "flex-col h-full",
-                !selectedConversation ? "hidden md:flex" : "flex"
+                "h-full",
+                !selectedConversation ? "hidden md:flex flex-col" : "flex flex-col"
             )}>
                 {selectedConversation ? (
                      <ConversationView 
