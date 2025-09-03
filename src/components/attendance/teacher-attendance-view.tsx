@@ -115,9 +115,9 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Student</TableHead>
-                                    <TableHead className="text-center">Status</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                                    <TableHead className="w-[40%] sm:w-[50%]">Student</TableHead>
+                                    <TableHead className="text-center w-[15%] sm:w-[10%]">Status</TableHead>
+                                    <TableHead className="text-right w-[45%] sm:w-[40%]">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -131,7 +131,7 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                                                 </Avatar>
                                                 <div>
                                                     <p className="font-medium">{student.name}</p>
-                                                    <p className="text-sm text-muted-foreground">{student.email}</p>
+                                                    <p className="text-sm text-muted-foreground hidden sm:block">{student.email}</p>
                                                 </div>
                                             </div>
                                         </TableCell>
@@ -140,18 +140,21 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                                                 statusIcons[attendanceRecords.get(student.id)!] : 
                                                 <span className="text-muted-foreground text-xs">Not Marked</span>}
                                         </TableCell>
-                                        <TableCell className="text-right space-x-1">
-                                            {statusButtons.map(({status, label}) => (
-                                                <Button 
-                                                    key={status}
-                                                    variant={attendanceRecords.get(student.id) === status ? 'default' : 'outline'}
-                                                    size="sm"
-                                                    onClick={() => handleStatusChange(student.id, status)}
-                                                    disabled={isPending}
-                                                >
-                                                    {label}
-                                                </Button>
-                                            ))}
+                                        <TableCell className="text-right">
+                                            <div className="flex flex-wrap items-center justify-end gap-1">
+                                                {statusButtons.map(({status, label}) => (
+                                                    <Button 
+                                                        key={status}
+                                                        variant={attendanceRecords.get(student.id) === status ? 'default' : 'outline'}
+                                                        size="sm"
+                                                        onClick={() => handleStatusChange(student.id, status)}
+                                                        disabled={isPending}
+                                                        className="flex-grow sm:flex-grow-0"
+                                                    >
+                                                        {label}
+                                                    </Button>
+                                                ))}
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))}
