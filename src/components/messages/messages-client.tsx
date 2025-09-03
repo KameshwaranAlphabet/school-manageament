@@ -90,7 +90,7 @@ export function MessagesClient() {
                     onNewMessage={handleNewMessage}
                 />
             </aside>
-            <section className={cn("md:col-span-2 lg:col-span-3", !selectedConversation && "hidden md:flex")}>
+            <section className={cn("md:col-span-2 lg:col-span-3", !selectedConversation ? "hidden md:flex" : "flex flex-col")}>
                 {selectedConversation ? (
                      <ConversationView 
                         conversation={selectedConversation}
