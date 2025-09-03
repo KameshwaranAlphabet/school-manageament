@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useTransition, useEffect } from "react";
@@ -30,6 +31,12 @@ interface CalendarClientProps {
     initialEvents: SchoolEvent[];
 }
 
+const audienceMapping: Record<EventAudience, { role: string; color: string; icon: React.ElementType }> = {
+  school: { role: 'Whole School', color: '#3b82f6', icon: Square },
+  staff: { role: 'Staff', color: '#8b5cf6', icon: Briefcase },
+  student_parent: { role: 'Students/Parents', color: '#22c55e', icon: GraduationCap },
+};
+
 export function CalendarClient({ initialEvents }: CalendarClientProps) {
   const { user } = useAuth();
   const router = useRouter();
@@ -40,6 +47,11 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
   const [selectedEvent, setSelectedEvent] = useState<SchoolEvent | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [categories, setCategories] = useState<EventCategory[]>([]);
+  const [audienceFilter, setAudienceFilter] = useState<EventAudience[]>([
+    'school',
+    'staff',
+    'student_parent',
+  ]);
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -109,17 +121,20 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
 
   const filteredEvents = useMemo(() => {
     if (!user) return [];
-    return events.filter(event => {
-        if (event.audience === 'school') return true;
-        if (user.role === 'admin' || user.role === 'staff') {
-            return event.audience === 'staff';
-        }
-        if (user.role === 'student' || user.role === 'parent') {
-            return event.audience === 'student_parent';
-        }
-        return false;
-    });
-  }, [events, user]);
+    
+    const userAudiences: EventAudience[] = ['school'];
+    if (user.role === 'admin' || user.role === 'staff') {
+        userAudiences.push('staff');
+    }
+    if (user.role === 'student' || user.role === 'parent') {
+        userAudiences.push('student_parent');
+    }
+
+    return events.filter(event => 
+        event.audience.some(audience => userAudiences.includes(audience)) &&
+        event.audience.some(audience => audienceFilter.includes(audience))
+    );
+  }, [events, user, audienceFilter]);
 
   const dayEvents = useMemo(() => {
     const eventMap = new Map<string, SchoolEvent[]>();
@@ -135,12 +150,15 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
       return categories.find(c => c.id === categoryId)?.color || '#94a3b8'; // Default to a slate color
   }
 
-  const audienceColors: Record<EventAudience, string> = {
-    school: getCategoryColor(categories.find(c=>c.name.toLowerCase() === 'school')?.id || ''),
-    staff: '#8b5cf6',
-    student_parent: '#22c55e',
-  };
-
+  const toggleAudienceFilter = (audience: EventAudience) => {
+      setAudienceFilter(prev => {
+          if (prev.includes(audience)) {
+              if (prev.length === 1) return prev; // Don't allow unselecting the last one
+              return prev.filter(a => a !== audience);
+          }
+          return [...prev, audience];
+      })
+  }
 
   return (
     <>
@@ -162,9 +180,21 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             {isPending && <Loader2 className="h-5 w-5 animate-spin" />}
           </div>
            <div className="flex items-center gap-4 text-sm">
-             <div className="flex items-center gap-2"><Square className="h-4 w-4" style={{color: audienceColors.school}}/> Whole School</div>
-             <div className="flex items-center gap-2"><Briefcase className="h-4 w-4" style={{color: audienceColors.staff}}/> Staff</div>
-             <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" style={{color: audienceColors.student_parent}}/> Students/Parents</div>
+             {Object.entries(audienceMapping).map(([key, { role, color, icon: Icon }]) => (
+                <Button 
+                    key={key} 
+                    variant={audienceFilter.includes(key as EventAudience) ? 'default' : 'outline'}
+                    size="sm"
+                    className="flex items-center gap-2"
+                    onClick={() => toggleAudienceFilter(key as EventAudience)}
+                    style={{
+                        '--primary-color': color,
+                        backgroundColor: audienceFilter.includes(key as EventAudience) ? color : 'transparent'
+                    } as React.CSSProperties}
+                >
+                    <Icon className="h-4 w-4" /> {role}
+                </Button>
+             ))}
            </div>
           {canCreateEvent && (
             <Button onClick={() => handleOpenNewEventDialog(new Date())} className="w-full md:w-auto mt-2 md:mt-0">
@@ -210,12 +240,19 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                    <div
                     key={event.id}
                     className={cn(
-                      "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-start gap-2"
+                      "rounded-md px-1.5 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-center gap-1"
                     )}
                     style={{ backgroundColor: getCategoryColor(event.categoryId) + '33' }} // Add opacity
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className="h-full w-1 rounded-full shrink-0" style={{ backgroundColor: audienceColors[event.audience] }} />
+                   <div className="flex shrink-0">
+                     {event.audience.map(aud => {
+                         const audInfo = audienceMapping[aud as EventAudience];
+                         if (!audInfo) return null;
+                         const Icon = audInfo.icon;
+                         return <Icon key={aud} className="h-3 w-3" style={{color: audInfo.color}} />
+                     })}
+                   </div>
                    <div className="flex-1 truncate">
                         {!event.allDay && <span className="font-semibold">{format(event.start, 'p')}</span>}
                         <span className={cn("ml-1", event.allDay && "font-semibold")}>{event.title}</span>

@@ -26,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -48,8 +47,12 @@ import { suggestEventDetails } from "@/ai/flows/smart-event-suggestions";
 import { useToast } from "@/hooks/use-toast";
 import { Badge } from "../ui/badge";
 import { Checkbox } from "../ui/checkbox";
-import { getEventCategories } from "@/lib/event-categories";
 
+const audienceItems: { id: EventAudience, label: string }[] = [
+    { id: 'school', label: 'Whole School' },
+    { id: 'staff', label: 'Staff Only' },
+    { id: 'student_parent', label: 'Students & Parents' },
+];
 
 const eventSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -58,7 +61,9 @@ const eventSchema = z.object({
   start: z.date({ required_error: "Start date is required" }),
   end: z.date({ required_error: "End date is required" }),
   categoryId: z.string({ required_error: "Category is required" }),
-  audience: z.custom<EventAudience>(),
+  audience: z.array(z.string()).refine((value) => value.some((item) => item), {
+    message: "You have to select at least one audience.",
+  }),
 }).refine(data => data.end >= data.start, {
     message: "End date cannot be before start date.",
     path: ["end"],
@@ -98,7 +103,7 @@ export function EventDialog({
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
       categoryId: event?.categoryId || (categories.length > 0 ? categories[0].id : ""),
-      audience: event?.audience || 'school',
+      audience: event?.audience || ['school'],
     },
   });
   
@@ -112,7 +117,7 @@ export function EventDialog({
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
       categoryId: event?.categoryId || (categories.length > 0 ? categories[0].id : ""),
-      audience: event?.audience || 'school',
+      audience: event?.audience || ['school'],
     });
   }, [isOpen, event, selectedDate, categories, form]);
 
@@ -127,7 +132,7 @@ export function EventDialog({
 
   const onSubmit = (data: EventFormData) => {
     if (!canCreateEvent) return;
-    onSave(data);
+    onSave(data as Omit<SchoolEvent, "id" | "createdBy">);
     onClose();
   };
   
@@ -232,35 +237,49 @@ export function EventDialog({
                  <FormField
                     control={form.control}
                     name="audience"
-                    render={({ field }) => (
-                        <FormItem className="space-y-3">
-                        <FormLabel>Target Audience</FormLabel>
-                        <FormControl>
-                            <RadioGroup
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                            className="flex flex-col sm:flex-row space-y-1 sm:space-y-0 sm:space-x-4"
-                            >
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl>
-                                <RadioGroupItem value="school" />
-                                </FormControl>
-                                <FormLabel className="font-normal">Whole School</FormLabel>
-                            </FormItem>
-                             <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl>
-                                <RadioGroupItem value="staff" />
-                                </FormControl>
-                                <FormLabel className="font-normal">Staff Only</FormLabel>
-                            </FormItem>
-                            <FormItem className="flex items-center space-x-2 space-y-0">
-                                <FormControl>
-                                <RadioGroupItem value="student_parent" />
-                                </FormControl>
-                                <FormLabel className="font-normal">Students & Parents</FormLabel>
-                            </FormItem>
-                            </RadioGroup>
-                        </FormControl>
+                    render={() => (
+                        <FormItem>
+                        <div className="mb-4">
+                            <FormLabel className="text-base">Target Audience</FormLabel>
+                            <p className="text-sm text-muted-foreground">
+                                Select who should see this event.
+                            </p>
+                        </div>
+                        <div className="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4">
+                            {audienceItems.map((item) => (
+                                <FormField
+                                key={item.id}
+                                control={form.control}
+                                name="audience"
+                                render={({ field }) => {
+                                    return (
+                                    <FormItem
+                                        key={item.id}
+                                        className="flex flex-row items-start space-x-3 space-y-0"
+                                    >
+                                        <FormControl>
+                                        <Checkbox
+                                            checked={field.value?.includes(item.id)}
+                                            onCheckedChange={(checked) => {
+                                            return checked
+                                                ? field.onChange([...field.value, item.id])
+                                                : field.onChange(
+                                                    field.value?.filter(
+                                                    (value) => value !== item.id
+                                                    )
+                                                )
+                                            }}
+                                        />
+                                        </FormControl>
+                                        <FormLabel className="font-normal">
+                                            {item.label}
+                                        </FormLabel>
+                                    </FormItem>
+                                    )
+                                }}
+                                />
+                            ))}
+                        </div>
                         <FormMessage />
                         </FormItem>
                     )}

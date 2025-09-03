@@ -71,7 +71,7 @@ export type SchoolEvent = {
   allDay?: boolean;
   categoryId: string;
   createdBy: string; // User ID
-  audience: EventAudience;
+  audience: EventAudience[];
 };
 
 export type AnnouncementTargetType = "school" | "grade" | "department";

@@ -1,4 +1,5 @@
 
+
 import { faker } from '@faker-js/faker';
 import type { SchoolEvent, EventCategory, EventAudience } from '@/types';
 import { addDays, startOfMonth, endOfMonth, startOfWeek, endOfWeek } from 'date-fns';
@@ -36,6 +37,9 @@ const generateEvents = async () => {
     const allDay = Math.random() > 0.5;
     const endDate = allDay ? startDate : faker.date.between({ from: startDate, to: addDays(startDate, 0) });
     
+    // Ensure there's at least one audience
+    const eventAudiences = faker.helpers.arrayElements(audiences, { min: 1, max: 3 });
+
     events.push({
       id: faker.string.uuid(),
       title: faker.helpers.arrayElement(sampleEventTitles),
@@ -45,7 +49,7 @@ const generateEvents = async () => {
       allDay: allDay,
       categoryId: faker.helpers.arrayElement(categories).id,
       createdBy: faker.helpers.arrayElement(userIds),
-      audience: faker.helpers.arrayElement(audiences),
+      audience: eventAudiences,
     });
   }
   mockEvents = events;
