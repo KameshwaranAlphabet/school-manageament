@@ -67,7 +67,7 @@ export function AppSidebar() {
     : [];
 
   return (
-    <Sidebar className="bg-white border-r border-gray-200 shadow-sm transition-all duration-300 w-64 data-[collapsible=icon]:w-16">
+    <Sidebar>
       {/* Header with Logo & Toggle */}
       <SidebarHeader className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
         <Link href="/dashboard" className="flex items-center gap-2">
