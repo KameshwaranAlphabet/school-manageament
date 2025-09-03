@@ -88,6 +88,9 @@ export const getStudentLeaderboard = async (limit = 10): Promise<User[]> => {
 };
 
 export const awardPoints = async (studentId: string, criteriaId: string, assignedById: string): Promise<PointEvent> => {
+    if (!areEventsGenerated) {
+        await generateInitialEvents();
+    }
     const criterion = mockCriteria.find(c => c.id === criteriaId);
     if (!criterion) throw new Error("Criterion not found");
 
