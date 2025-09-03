@@ -17,7 +17,7 @@ const sampleTitles = [
     "Call for Volunteers: Annual School Fete"
 ];
 
-const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
+const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General", "IT"];
 
 const generateAnnouncements = () => {
     if (mockAnnouncements.length > 0) return;

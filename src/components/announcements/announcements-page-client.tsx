@@ -21,7 +21,7 @@ interface AnnouncementsPageClientProps {
     initialAnnouncements: Announcement[];
 }
 
-const CATEGORIES: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
+const CATEGORIES: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General", "IT"];
 
 
 export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsPageClientProps) {
@@ -114,7 +114,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     return (
         <>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
-                <div className="flex items-center gap-2 p-1 rounded-full bg-muted border">
+                <div className="flex items-center gap-2 p-1 rounded-full bg-muted border flex-wrap">
                      <Button 
                         variant={selectedCategory === 'All' ? 'primary' : 'ghost'}
                         onClick={() => setSelectedCategory('All')}

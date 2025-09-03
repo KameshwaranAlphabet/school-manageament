@@ -21,6 +21,7 @@ const categoryColors: Record<string, string> = {
     Sports: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-700',
     Events: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/50 dark:text-purple-200 dark:border-purple-700',
     General: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700/50 dark:text-gray-200 dark:border-gray-600',
+    IT: 'bg-orange-100 text-orange-800 border-orange-200 dark:bg-orange-900/50 dark:text-orange-200 dark:border-orange-700',
 }
 
 function AnnouncementsListComponent({ announcements, loading, onReadMore }: AnnouncementsListProps) {

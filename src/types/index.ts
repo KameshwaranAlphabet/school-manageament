@@ -2,6 +2,7 @@
 
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -78,7 +79,7 @@ export type SchoolEvent = {
 
 export type AnnouncementTargetType = "school" | "grade" | "department";
 export type Department = "EYP - PC" | "EYP - SMC" | "PYP" | "MYP" | "DP";
-export type AnnouncementCategory = "Academics" | "Sports" | "Events" | "General";
+export type AnnouncementCategory = "Academics" | "Sports" | "Events" | "General" | "IT";
 
 export type Announcement = {
   id:string;

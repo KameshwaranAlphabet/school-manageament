@@ -43,7 +43,7 @@ const departments: { value: Department, label: string }[] = [
     { value: 'DP', label: 'DP (Diploma Programme)' },
 ];
 
-const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
+const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General", "IT"];
 
 const grades = Array.from({ length: 12 }, (_, i) => ({ value: `Grade ${i + 1}`, label: `Grade ${i + 1}` }));
 
