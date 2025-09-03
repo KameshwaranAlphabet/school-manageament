@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -63,14 +62,14 @@ export function MessagesClient() {
 
     if (loadingConversations) {
         return (
-            <div className="flex h-full border-t">
-                <div className="w-full md:w-1/3 lg:w-1/4 border-r p-4 space-y-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-full border-t">
+                <div className="w-full md:w-1/3 lg:w-1/4 border-r p-4 space-y-2 hidden md:block">
                     <Skeleton className="h-8 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                 </div>
-                <div className="hidden md:flex flex-1 flex-col items-center justify-center">
+                <div className="col-span-1 md:col-span-2 lg:col-span-3 flex-1 flex flex-col items-center justify-center">
                     <Skeleton className="h-64 w-full max-w-md" />
                 </div>
             </div>
@@ -80,7 +79,10 @@ export function MessagesClient() {
 
     return (
         <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-full border-t">
-            <aside className={cn("border-r", selectedConversation && "hidden md:block")}>
+            <aside className={cn(
+                "border-r md:col-span-1",
+                selectedConversation && "hidden md:block"
+            )}>
                  <ConversationList 
                     conversations={conversations}
                     users={users}
@@ -90,7 +92,10 @@ export function MessagesClient() {
                     onNewMessage={handleNewMessage}
                 />
             </aside>
-            <section className={cn("md:col-span-2 lg:col-span-3", !selectedConversation ? "hidden md:flex" : "flex flex-col")}>
+            <section className={cn(
+                "md:col-span-2 lg:col-span-3", 
+                !selectedConversation ? "hidden md:flex" : "flex flex-col"
+            )}>
                 {selectedConversation ? (
                      <ConversationView 
                         conversation={selectedConversation}

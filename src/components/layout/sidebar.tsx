@@ -69,7 +69,7 @@ const navItems: NavItem[] = [
     href: "/my-classes",
     icon: BookOpen,
     label: "My Classes",
-    roles: ["staff"],
+    roles: ["staff", "student"],
   },
   {
     href: "/users",

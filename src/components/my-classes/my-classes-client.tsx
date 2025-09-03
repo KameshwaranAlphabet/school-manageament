@@ -14,7 +14,7 @@ interface MyClassesClientProps {
     initialUsers: User[];
 }
 
-const getInitials = (name: string) => name.split(' ').map(n => n[0]).join('');
+const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClientProps) {
     const { user } = useAuth();
@@ -23,7 +23,11 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
 
     useEffect(() => {
         if (user) {
-            const userClasses = initialClasses.filter(c => c.teacherId === user.id);
+            const userClasses = initialClasses.filter(c => {
+                if (user.role === 'staff') return c.teacherId === user.id;
+                if (user.role === 'student') return c.studentIds.includes(user.id);
+                return false;
+            });
             setMyClasses(userClasses);
         }
         setLoading(false);
