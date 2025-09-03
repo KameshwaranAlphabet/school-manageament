@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -77,8 +78,9 @@ export default function LoginPage() {
         </CardContent>
       </Card>
       <footer className="absolute bottom-4 text-sm text-muted-foreground">
-        Built by Firebase Studio.
+        © aLphabet international schooL All the right reserved and all
       </footer>
     </main>
   );
 }
+
