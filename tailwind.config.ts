@@ -64,13 +64,6 @@ export default {
           border: 'hsl(var(--sidebar-border))',
           ring: 'hsl(var(--sidebar-ring))',
         },
-        event: {
-          blue: 'hsl(var(--event-blue))',
-          green: 'hsl(var(--event-green))',
-          yellow: 'hsl(var(--event-yellow))',
-          red: 'hsl(var(--event-red))',
-          purple: 'hsl(var(--event-purple))',
-        }
       },
       borderRadius: {
         lg: 'var(--radius)',
