@@ -4,8 +4,6 @@ import { faker } from '@faker-js/faker';
 import type { Subject } from '@/types';
 
 let mockSubjects: Subject[] = [
-    { id: 'sub-break', name: 'Snack Break' },
-    { id: 'sub-lunch', name: 'Lunch Break' },
     { id: 'sub-1', name: 'Mathematics' },
     { id: 'sub-2', name: 'English' },
     { id: 'sub-3', name: 'Science' },

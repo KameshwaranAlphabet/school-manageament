@@ -22,9 +22,14 @@ interface TimetableViewProps {
 }
 
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const periods = Array.from({ length: 10 }, (_, i) => i + 1);
-const BREAK_SUBJECT_ID = 'sub-break';
-const LUNCH_SUBJECT_ID = 'sub-lunch';
+const periods = Array.from({ length: 8 }, (_, i) => i + 1);
+
+const BreakColumn = ({ title, icon: Icon }: { title: string, icon: React.ElementType }) => (
+    <div className="flex flex-col items-center justify-center h-full text-muted-foreground bg-muted/30 p-1">
+        <Icon className="w-5 h-5" />
+        <span className="text-xs font-medium mt-1 [writing-mode:vertical-lr] rotate-180">{title}</span>
+    </div>
+);
 
 export function TimetableView({ 
     timetable, 
@@ -48,23 +53,6 @@ export function TimetableView({
     const getClassName = (id?: string) => id ? (allClasses.find(c => c.id === id)?.name || 'Unknown') : 'Select Class';
 
     const renderCellContent = (entry: TimetableEntry) => {
-        if (entry.subjectId === BREAK_SUBJECT_ID) {
-            return (
-                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                    <Coffee className="w-5 h-5" />
-                    <span className="text-xs font-medium mt-1">Snack Break</span>
-                </div>
-            )
-        }
-        if (entry.subjectId === LUNCH_SUBJECT_ID) {
-             return (
-                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
-                    <Sandwich className="w-5 h-5" />
-                    <span className="text-xs font-medium mt-1">Lunch Break</span>
-                </div>
-            )
-        }
-
         let mainText = '';
         let subText1 = '';
         let subText2 = '';
@@ -108,6 +96,8 @@ export function TimetableView({
         )
     }
 
+    const gridCols = `grid-cols-[auto_repeat(2,1fr)_auto_repeat(2,1fr)_auto_repeat(4,1fr)]`;
+
     return (
         <Card className="relative">
              {isLoading && (
@@ -116,15 +106,19 @@ export function TimetableView({
                 </div>
             )}
             <CardContent className="p-2">
-                <div className="grid grid-cols-[auto_repeat(10,1fr)] grid-rows-[auto_repeat(5,1fr)] gap-px bg-border rounded-lg overflow-hidden">
+                <div className={cn("grid grid-rows-[auto_repeat(5,1fr)] gap-px bg-border rounded-lg overflow-hidden", gridCols)}>
                     {/* Header corner */}
                     <div className="p-2 bg-card"></div>
                     
                     {/* Period headers */}
                     {periods.map(period => (
-                        <div key={`period-${period}`} className="p-2 text-center font-semibold bg-card">
-                            Period {period}
-                        </div>
+                        <React.Fragment key={`period-header-${period}`}>
+                            <div className="p-2 text-center font-semibold bg-card min-w-[100px]">
+                                Period {period}
+                            </div>
+                            {period === 2 && <div className="p-1 text-center font-semibold bg-card row-span-1"></div>}
+                            {period === 4 && <div className="p-1 text-center font-semibold bg-card row-span-1"></div>}
+                        </React.Fragment>
                     ))}
 
                     {/* Day headers and cells */}
@@ -135,28 +129,29 @@ export function TimetableView({
                             </div>
                             {periods.map(period => {
                                 const entry = getEntryForCell(day, period);
-                                const isBreak = entry?.subjectId === BREAK_SUBJECT_ID || entry?.subjectId === LUNCH_SUBJECT_ID;
-                                
                                 return (
-                                    <div key={`${day}-${period}`} className={cn(
-                                        "bg-card min-h-[90px] transition-colors",
-                                        isEditMode && !isBreak && "p-1",
-                                        isBreak && "bg-muted/30",
-                                        !entry && "flex items-center justify-center text-muted-foreground/50",
-                                        !isEditMode && "hover:bg-muted/50 p-0"
-                                    )}>
-                                        {isEditMode && !isBreak ? (
-                                            <EditableTimetableCell 
-                                                entry={entry}
-                                                viewType={viewType}
-                                                allSubjects={allSubjects}
-                                                allTeachers={allUsers.filter(u => u.role === 'staff')}
-                                                allRooms={allRooms}
-                                                allClasses={allClasses}
-                                                onUpdate={(fields) => onUpdateEntry(day, period, fields)}
-                                            />
-                                        ) : entry ? renderCellContent(entry) : "-"}
-                                    </div>
+                                     <React.Fragment key={`${day}-period-${period}`}>
+                                        <div className={cn(
+                                            "bg-card min-h-[90px] transition-colors",
+                                            isEditMode && "p-1",
+                                            !entry && "flex items-center justify-center text-muted-foreground/50",
+                                            !isEditMode && "hover:bg-muted/50 p-0"
+                                        )}>
+                                            {isEditMode ? (
+                                                <EditableTimetableCell 
+                                                    entry={entry}
+                                                    viewType={viewType}
+                                                    allSubjects={allSubjects}
+                                                    allTeachers={allUsers.filter(u => u.role === 'staff')}
+                                                    allRooms={allRooms}
+                                                    allClasses={allClasses}
+                                                    onUpdate={(fields) => onUpdateEntry(day, period, fields)}
+                                                />
+                                            ) : entry ? renderCellContent(entry) : "-"}
+                                        </div>
+                                         {period === 2 && <div className="row-span-1 bg-card"><BreakColumn title="Snack Break" icon={Coffee} /></div>}
+                                         {period === 4 && <div className="row-span-1 bg-card"><BreakColumn title="Lunch Break" icon={Sandwich} /></div>}
+                                     </React.Fragment>
                                 )
                             })}
                         </React.Fragment>
@@ -166,5 +161,3 @@ export function TimetableView({
         </Card>
     );
 }
-
-

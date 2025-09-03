@@ -11,8 +11,6 @@ let mockTimetables: Timetable[] = [];
 let areTimetablesGenerated = false;
 
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const BREAK_SUBJECT_ID = 'sub-break';
-const LUNCH_SUBJECT_ID = 'sub-lunch';
 
 const generateTimetables = async () => {
     if (areTimetablesGenerated) return;
@@ -33,22 +31,12 @@ const generateTimetables = async () => {
     for (const schoolClass of classes) {
         const entries: TimetableEntry[] = [];
         const classSubjects = faker.helpers.arrayElements(subjects, 5); // Each class has 5 subjects for simplicity
-        const totalPeriods = schoolClass.name.includes("Grade 11") || schoolClass.name.includes("Grade 12") ? 10 : 8;
+        const totalPeriods = 8; // Standard 8 periods
 
         for (const day of daysOfWeek) {
             const dailySchedule = new Set<string>(); // Used to track teacher/room usage for the day
             
-            // Add breaks
-            entries.push({
-                id: faker.string.uuid(), day, period: 3, subjectId: BREAK_SUBJECT_ID, teacherId: '', roomId: '', classId: schoolClass.id
-            });
-             entries.push({
-                id: faker.string.uuid(), day, period: 5, subjectId: LUNCH_SUBJECT_ID, teacherId: '', roomId: '', classId: schoolClass.id
-            });
-
             for (let period = 1; period <= totalPeriods; period++) {
-                if (period === 3 || period === 5) continue; // Skip break periods
-
                 if (Math.random() > 0.85) continue; // 15% chance of a free period
 
                 let assignedTeacher: User | undefined;
@@ -72,7 +60,7 @@ const generateTimetables = async () => {
                      }
                 }
                 
-                if (assignedTeacher && assignedRoom && assignedSubject && assignedSubject.id !== BREAK_SUBJECT_ID && assignedSubject.id !== LUNCH_SUBJECT_ID) {
+                if (assignedTeacher && assignedRoom && assignedSubject) {
                     entries.push({
                         id: faker.string.uuid(),
                         day,
