@@ -1,6 +1,7 @@
 
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -77,6 +78,7 @@ export type SchoolEvent = {
 
 export type AnnouncementTargetType = "school" | "grade" | "department";
 export type Department = "EYP - PC" | "EYP - SMC" | "PYP" | "MYP" | "DP";
+export type AnnouncementCategory = "Academics" | "Sports" | "Events" | "General";
 
 export type Announcement = {
   id:string;
@@ -86,6 +88,7 @@ export type Announcement = {
   createdAt: Date;
   targetType: AnnouncementTargetType;
   targetValue?: string | Department; // Grade level or department name
+  category: AnnouncementCategory;
 };
 
 export type ParentStudentMapping = {

@@ -13,7 +13,7 @@ import { addAnnouncement } from '@/lib/announcements';
 import { useAuth } from '@/hooks/use-auth';
 import { Loader2 } from 'lucide-react';
 import { memo, useState } from 'react';
-import type { AnnouncementTargetType, Department } from '@/types';
+import type { AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
 const announcementSchema = z.object({
@@ -21,6 +21,7 @@ const announcementSchema = z.object({
     content: z.string().min(10, { message: "Content must be at least 10 characters." }),
     targetType: z.custom<AnnouncementTargetType>(),
     targetValue: z.string().optional(),
+    category: z.custom<AnnouncementCategory>(),
 });
 
 type AnnouncementFormData = z.infer<typeof announcementSchema>;
@@ -42,6 +43,8 @@ const departments: { value: Department, label: string }[] = [
     { value: 'DP', label: 'DP (Diploma Programme)' },
 ];
 
+const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
+
 const grades = Array.from({ length: 12 }, (_, i) => ({ value: `Grade ${i + 1}`, label: `Grade ${i + 1}` }));
 
 
@@ -57,6 +60,7 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
             content: "",
             targetType: "school",
             targetValue: "",
+            category: "General",
         },
     });
 
@@ -75,6 +79,7 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                 author: user.name,
                 targetType: data.targetType,
                 targetValue: data.targetType === 'school' ? undefined : data.targetValue,
+                category: data.category,
             };
 
             await addAnnouncement(announcementData);
@@ -165,6 +170,22 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                         />
                     )}
                 </div>
+                 <FormField
+                        control={form.control}
+                        name="category"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Category</FormLabel>
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                    <FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl>
+                                    <SelectContent>
+                                        {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
                 <FormField
                     control={form.control}
                     name="content"

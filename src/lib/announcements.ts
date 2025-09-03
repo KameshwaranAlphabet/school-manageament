@@ -1,6 +1,6 @@
 
 import { faker } from '@faker-js/faker';
-import type { Announcement, AnnouncementTargetType, Department } from '@/types';
+import type { Announcement, AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
 
 let mockAnnouncements: Announcement[] = [];
 
@@ -16,6 +16,8 @@ const sampleTitles = [
     "Health and Safety Guidelines Update",
     "Call for Volunteers: Annual School Fete"
 ];
+
+const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
 
 const generateAnnouncements = () => {
     if (mockAnnouncements.length > 0) return;
@@ -41,6 +43,7 @@ const generateAnnouncements = () => {
             createdAt: faker.date.recent(),
             targetType: targetType,
             targetValue: targetValue,
+            category: faker.helpers.arrayElement(categories),
         });
     }
     // Sort by most recent

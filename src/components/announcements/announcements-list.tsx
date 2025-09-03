@@ -8,11 +8,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Skeleton } from '../ui/skeleton';
 import { memo } from 'react';
 import { Button } from '../ui/button';
+import { Badge } from '../ui/badge';
 
 interface AnnouncementsListProps {
     announcements: Announcement[];
     loading?: boolean;
     onReadMore: (announcement: Announcement) => void;
+}
+
+const categoryColors: Record<string, string> = {
+    Academics: 'bg-blue-100 text-blue-800 border-blue-200 dark:bg-blue-900/50 dark:text-blue-200 dark:border-blue-700',
+    Sports: 'bg-green-100 text-green-800 border-green-200 dark:bg-green-900/50 dark:text-green-200 dark:border-green-700',
+    Events: 'bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-900/50 dark:text-purple-200 dark:border-purple-700',
+    General: 'bg-gray-100 text-gray-800 border-gray-200 dark:bg-gray-700/50 dark:text-gray-200 dark:border-gray-600',
 }
 
 function AnnouncementsListComponent({ announcements, loading, onReadMore }: AnnouncementsListProps) {
@@ -52,7 +60,7 @@ function AnnouncementsListComponent({ announcements, loading, onReadMore }: Anno
         return (
              <Card className="text-center col-span-full">
                 <CardContent className="p-8">
-                    <p className="text-muted-foreground">There are no announcements yet.</p>
+                    <p className="text-muted-foreground">There are no announcements for this category.</p>
                 </CardContent>
             </Card>
         );
@@ -63,7 +71,12 @@ function AnnouncementsListComponent({ announcements, loading, onReadMore }: Anno
             {announcements.map((announcement) => (
                 <Card key={announcement.id} className="flex flex-col">
                     <CardHeader>
-                        <CardTitle className="line-clamp-2">{announcement.title}</CardTitle>
+                        <div className="flex justify-between items-start">
+                            <CardTitle className="line-clamp-2 text-xl">{announcement.title}</CardTitle>
+                            <Badge variant="outline" className={categoryColors[announcement.category]}>
+                                {announcement.category}
+                            </Badge>
+                        </div>
                     </CardHeader>
                     <CardContent className="flex-grow">
                         <p className="line-clamp-3 text-sm text-muted-foreground">{announcement.content}</p>
@@ -75,7 +88,7 @@ function AnnouncementsListComponent({ announcements, loading, onReadMore }: Anno
                                 <AvatarFallback>AD</AvatarFallback>
                             </Avatar>
                             <div>
-                                <span className="font-semibold">{announcement.author}</span>
+                                <span className="font-semibold text-foreground">{announcement.author}</span>
                                 <p>{formatDistanceToNow(announcement.createdAt, { addSuffix: true })}</p>
                             </div>
                         </div>

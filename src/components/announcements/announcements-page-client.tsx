@@ -3,7 +3,7 @@
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
-import type { Announcement, SchoolClass } from '@/types';
+import type { Announcement, SchoolClass, AnnouncementCategory } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
 import { deleteAnnouncement, getAnnouncements } from '@/lib/announcements';
 import { getClasses } from '@/lib/classes';
@@ -15,10 +15,14 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { useRouter } from 'next/navigation';
 import { AnnouncementDialog } from './announcement-dialog';
 import { useToast } from '@/hooks/use-toast';
+import { cn } from '@/lib/utils';
 
 interface AnnouncementsPageClientProps {
     initialAnnouncements: Announcement[];
 }
+
+const CATEGORIES: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General"];
+
 
 export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsPageClientProps) {
     const { user } = useAuth();
@@ -28,6 +32,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const [isPostDialogOpen, setIsPostDialogOpen] = useState(false);
     const [selectedAnnouncement, setSelectedAnnouncement] = useState<Announcement | null>(null);
     const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
+    const [selectedCategory, setSelectedCategory] = useState<AnnouncementCategory | 'All'>('All');
 
     useEffect(() => {
         const fetchClasses = async () => {
@@ -45,23 +50,28 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     }, [user]);
 
     const filteredAnnouncements = useMemo(() => {
-        if (!user || user.role === 'admin') {
-            return announcements;
+        let roleFiltered = announcements;
+        if (user && user.role !== 'admin') {
+            const userClassIds = user.classIds || [];
+            const userClasses = allClasses.filter(c => userClassIds.includes(c.id));
+            const userGrades = userClasses.map(c => c.grade).filter(Boolean) as string[];
+            const userDepartments = userClasses.map(c => c.department).filter(Boolean);
+
+            roleFiltered = announcements.filter(ann => {
+                if (ann.targetType === 'school') return true;
+                if (ann.targetType === 'grade' && ann.targetValue && userGrades.includes(ann.targetValue)) return true;
+                if (ann.targetType === 'department' && ann.targetValue && userDepartments.includes(ann.targetValue)) return true;
+                return false;
+            });
+        }
+        
+        if (selectedCategory === 'All') {
+            return roleFiltered;
         }
 
-        const userClassIds = user.classIds || [];
-        const userClasses = allClasses.filter(c => userClassIds.includes(c.id));
-        const userGrades = userClasses.map(c => c.grade).filter(Boolean) as string[];
-        const userDepartments = userClasses.map(c => c.department).filter(Boolean);
+        return roleFiltered.filter(ann => ann.category === selectedCategory);
 
-        return announcements.filter(ann => {
-            if (ann.targetType === 'school') return true;
-            if (ann.targetType === 'grade' && ann.targetValue && userGrades.includes(ann.targetValue)) return true;
-            if (ann.targetType === 'department' && ann.targetValue && userDepartments.includes(ann.targetValue)) return true;
-            return false;
-        });
-
-    }, [announcements, user, allClasses]);
+    }, [announcements, user, allClasses, selectedCategory]);
 
     const refreshAnnouncements = async () => {
         const updatedAnnouncements = await getAnnouncements();
@@ -103,7 +113,33 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
 
     return (
         <>
-            <div className="flex justify-end mb-4">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
+                <div className="flex items-center gap-2 p-1 rounded-full bg-muted border">
+                     <Button 
+                        variant={selectedCategory === 'All' ? 'primary' : 'ghost'}
+                        onClick={() => setSelectedCategory('All')}
+                        className={cn(
+                            "rounded-full h-8 px-4 text-sm",
+                             selectedCategory === 'All' && "bg-primary text-primary-foreground hover:bg-primary/90"
+                        )}
+                    >
+                        All
+                    </Button>
+                    {CATEGORIES.map(category => (
+                        <Button 
+                            key={category}
+                            variant={selectedCategory === category ? 'primary' : 'ghost'}
+                            onClick={() => setSelectedCategory(category)}
+                             className={cn(
+                                "rounded-full h-8 px-4 text-sm",
+                                selectedCategory === category && "bg-primary text-primary-foreground hover:bg-primary/90"
+                            )}
+                        >
+                            {category}
+                        </Button>
+                    ))}
+                </div>
+
                 {canPostAnnouncement && (
                      <Dialog open={isPostDialogOpen} onOpenChange={setIsPostDialogOpen}>
                         <DialogTrigger asChild>
@@ -116,7 +152,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
                             <DialogHeader>
                                 <DialogTitle>Post a New Announcement</DialogTitle>
                                 <DialogDescription>
-                                    This will be visible to all students and staff.
+                                    Select the audience and category for your announcement.
                                 </DialogDescription>
                             </DialogHeader>
                             <PostAnnouncementForm onAnnouncementPosted={handleAnnouncementPosted} />
