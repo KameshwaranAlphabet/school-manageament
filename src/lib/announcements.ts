@@ -22,17 +22,17 @@ const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "Ge
 const generateAnnouncements = () => {
     if (mockAnnouncements.length > 0) return;
 
-    const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department'];
+    const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department', 'staff'];
     const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
 
     for (let i = 0; i < 15; i++) {
         const targetType = faker.helpers.arrayElement(targetTypes);
-        let targetValue: string | Department | undefined;
+        let targetValues: string[] | undefined;
 
         if (targetType === 'grade') {
-            targetValue = `Grade ${faker.number.int({ min: 1, max: 12 })}`;
+            targetValues = faker.helpers.arrayElements(Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`), { min: 1, max: 3 });
         } else if (targetType === 'department') {
-            targetValue = faker.helpers.arrayElement(departments);
+            targetValues = faker.helpers.arrayElements(departments, { min: 1, max: 2 });
         }
 
         mockAnnouncements.push({
@@ -42,7 +42,7 @@ const generateAnnouncements = () => {
             author: 'Admin User',
             createdAt: faker.date.recent(),
             targetType: targetType,
-            targetValue: targetValue,
+            targetValues: targetValues,
             category: faker.helpers.arrayElement(categories),
         });
     }

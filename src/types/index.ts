@@ -3,6 +3,7 @@
 
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -77,7 +78,7 @@ export type SchoolEvent = {
   audience: EventAudience;
 };
 
-export type AnnouncementTargetType = "school" | "grade" | "department";
+export type AnnouncementTargetType = "school" | "grade" | "department" | "staff";
 export type Department = "EYP - PC" | "EYP - SMC" | "PYP" | "MYP" | "DP";
 export type AnnouncementCategory = "Academics" | "Sports" | "Events" | "General" | "IT";
 
@@ -88,7 +89,7 @@ export type Announcement = {
   author: string;
   createdAt: Date;
   targetType: AnnouncementTargetType;
-  targetValue?: string | Department; // Grade level or department name
+  targetValues?: string[]; // Grade levels or department names
   category: AnnouncementCategory;
 };
 

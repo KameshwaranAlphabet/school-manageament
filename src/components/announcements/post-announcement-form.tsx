@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Button } from '@/components/ui/button';
@@ -15,14 +15,26 @@ import { Loader2 } from 'lucide-react';
 import { memo, useState } from 'react';
 import type { AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Checkbox } from '../ui/checkbox';
+import { Label } from '../ui/label';
+import { ScrollArea } from '../ui/scroll-area';
 
 const announcementSchema = z.object({
     title: z.string().min(5, { message: "Title must be at least 5 characters." }),
     content: z.string().min(10, { message: "Content must be at least 10 characters." }),
     targetType: z.custom<AnnouncementTargetType>(),
-    targetValue: z.string().optional(),
+    targetValues: z.array(z.string()).optional(),
     category: z.custom<AnnouncementCategory>(),
+}).refine(data => {
+    if (data.targetType === 'grade' || data.targetType === 'department') {
+        return Array.isArray(data.targetValues) && data.targetValues.length > 0;
+    }
+    return true;
+}, {
+    message: "Please select at least one option for the target audience.",
+    path: ["targetValues"],
 });
+
 
 type AnnouncementFormData = z.infer<typeof announcementSchema>;
 
@@ -32,8 +44,9 @@ interface PostAnnouncementFormProps {
 
 const targetTypes: { value: AnnouncementTargetType, label: string }[] = [
     { value: 'school', label: 'School-wide' },
-    { value: 'grade', label: 'Grade' },
-    { value: 'department', label: 'Department' },
+    { value: 'staff', label: 'Staff Only' },
+    { value: 'grade', label: 'Specific Grade(s)' },
+    { value: 'department', label: 'Specific Department(s)' },
 ];
 
 const departments: { value: Department, label: string }[] = [
@@ -59,7 +72,7 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
             title: "",
             content: "",
             targetType: "school",
-            targetValue: "",
+            targetValues: [],
             category: "General",
         },
     });
@@ -78,14 +91,14 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                 content: data.content,
                 author: user.name,
                 targetType: data.targetType,
-                targetValue: data.targetType === 'school' ? undefined : data.targetValue,
+                targetValues: (data.targetType === 'school' || data.targetType === 'staff') ? undefined : data.targetValues,
                 category: data.category,
             };
 
             await addAnnouncement(announcementData);
             toast({
                 title: 'Announcement Posted!',
-                description: 'Your announcement is now live for everyone to see.',
+                description: 'Your announcement is now live for the selected audience.',
             });
             form.reset();
             onAnnouncementPosted();
@@ -116,76 +129,78 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                         </FormItem>
                     )}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <FormField
-                        control={form.control}
-                        name="targetType"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Target Audience</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select audience" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {targetTypes.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    {targetType === 'grade' && (
-                        <FormField
-                            control={form.control}
-                            name="targetValue"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Grade</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl><SelectTrigger><SelectValue placeholder="Select grade" /></SelectTrigger></FormControl>
-                                        <SelectContent>
-                                            {grades.map(g => <SelectItem key={g.value} value={g.value}>{g.label}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )}
-                    {targetType === 'department' && (
-                         <FormField
-                            control={form.control}
-                            name="targetValue"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Department</FormLabel>
-                                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                        <FormControl><SelectTrigger><SelectValue placeholder="Select department" /></SelectTrigger></FormControl>
-                                        <SelectContent>
-                                            {departments.map(d => <SelectItem key={d.value} value={d.value}>{d.label}</SelectItem>)}
-                                        </SelectContent>
-                                    </Select>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    )}
-                </div>
                  <FormField
+                    control={form.control}
+                    name="targetType"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Target Audience</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select audience" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {targetTypes.map(t => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                
+                {(targetType === 'grade' || targetType === 'department') && (
+                     <FormField
                         control={form.control}
-                        name="category"
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel>Category</FormLabel>
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                    <FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl>
-                                    <SelectContent>
-                                        {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                                    </SelectContent>
-                                </Select>
+                        name="targetValues"
+                        render={() => (
+                             <FormItem>
+                                 <FormLabel>{targetType === 'grade' ? 'Select Grade(s)' : 'Select Department(s)'}</FormLabel>
+                                 <ScrollArea className="h-40 w-full rounded-md border p-4">
+                                     <div className="space-y-2">
+                                        {(targetType === 'grade' ? grades : departments).map((item) => (
+                                            <FormField
+                                                key={item.value}
+                                                control={form.control}
+                                                name="targetValues"
+                                                render={({ field }) => (
+                                                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                                                         <FormControl>
+                                                            <Checkbox
+                                                                checked={field.value?.includes(item.value)}
+                                                                onCheckedChange={(checked) => {
+                                                                    return checked
+                                                                        ? field.onChange([...(field.value || []), item.value])
+                                                                        : field.onChange(field.value?.filter(v => v !== item.value))
+                                                                }}
+                                                            />
+                                                         </FormControl>
+                                                         <FormLabel className="font-normal">{item.label}</FormLabel>
+                                                    </FormItem>
+                                                )}
+                                            />
+                                        ))}
+                                     </div>
+                                 </ScrollArea>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
+                )}
+
+                 <FormField
+                    control={form.control}
+                    name="category"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Category</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl><SelectTrigger><SelectValue placeholder="Select category" /></SelectTrigger></FormControl>
+                                <SelectContent>
+                                    {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                                </SelectContent>
+                            </Select>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <FormField
                     control={form.control}
                     name="content"

@@ -50,20 +50,32 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     }, [user]);
 
     const filteredAnnouncements = useMemo(() => {
-        let roleFiltered = announcements;
-        if (user && user.role !== 'admin') {
-            const userClassIds = user.classIds || [];
-            const userClasses = allClasses.filter(c => userClassIds.includes(c.id));
-            const userGrades = userClasses.map(c => c.grade).filter(Boolean) as string[];
-            const userDepartments = userClasses.map(c => c.department).filter(Boolean);
+        if (!user) return [];
 
-            roleFiltered = announcements.filter(ann => {
-                if (ann.targetType === 'school') return true;
-                if (ann.targetType === 'grade' && ann.targetValue && userGrades.includes(ann.targetValue)) return true;
-                if (ann.targetType === 'department' && ann.targetValue && userDepartments.includes(ann.targetValue)) return true;
-                return false;
-            });
-        }
+        let roleFiltered = announcements.filter(ann => {
+            if (user.role === 'admin') return true;
+            
+            switch (ann.targetType) {
+                case 'school':
+                    return true;
+                case 'staff':
+                    return user.role === 'staff';
+                case 'grade':
+                    const userGrades = allClasses
+                        .filter(c => (user.classIds || []).includes(c.id))
+                        .map(c => c.grade)
+                        .filter(Boolean) as string[];
+                    return ann.targetValues?.some(val => userGrades.includes(val));
+                case 'department':
+                    const userDepartments = allClasses
+                        .filter(c => (user.classIds || []).includes(c.id))
+                        .map(c => c.department)
+                        .filter(Boolean);
+                    return ann.targetValues?.some(val => userDepartments.includes(val));
+                default:
+                    return false;
+            }
+        });
         
         if (selectedCategory === 'All') {
             return roleFiltered;
