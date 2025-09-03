@@ -1,8 +1,4 @@
 
-
-
-
-
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -93,4 +89,19 @@ export type Meal = {
 export type CafeteriaMenu = {
     date: Date;
     meals: Meal[];
+};
+
+export type Message = {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  content: string;
+  timestamp: Date;
+  isRead: boolean;
+};
+
+export type Conversation = {
+  id: string;
+  participantIds: string[];
+  lastMessage: Message;
 };
