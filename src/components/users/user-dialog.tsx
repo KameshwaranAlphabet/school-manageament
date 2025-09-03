@@ -115,7 +115,7 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[480px]">
+      <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{user ? "Edit User" : "Create New User"}</DialogTitle>
           <DialogDescription>
