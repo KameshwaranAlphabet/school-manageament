@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import type { Conversation, Message, User, SchoolClass } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
 import { getConversationsForUser, getMessagesForConversation, sendMessage, createConversation } from '@/lib/messages';
@@ -9,7 +9,7 @@ import { ConversationList } from './conversation-list';
 import { ConversationView } from './conversation-view';
 import { Skeleton } from '../ui/skeleton';
 import { cn } from '@/lib/utils';
-import { PenSquare } from 'lucide-react';
+import { MessageSquare } from 'lucide-react';
 import { NewConversationDialog } from './new-conversation-dialog';
 
 interface MessagesClientProps {
@@ -81,24 +81,24 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
 
     if (loadingConversations) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full border-t">
+            <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
                 <div className="border-r p-4 space-y-2 hidden md:block">
-                    <Skeleton className="h-8 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
-                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-20 w-full" />
                 </div>
-                <div className="flex flex-col items-center justify-center p-8">
-                    <Skeleton className="h-64 w-full max-w-md" />
+                <div className="hidden md:flex flex-col items-center justify-center p-8">
+                     <Skeleton className="h-96 w-full max-w-xl" />
                 </div>
             </div>
         )
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full border-t">
+        <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
             <aside className={cn(
-                "border-r flex-col",
+                "flex-col",
                 selectedConversation ? "hidden md:flex" : "flex"
             )}>
                  <ConversationList 
@@ -125,11 +125,11 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
                         onBack={() => setSelectedConversation(null)}
                     />
                 ) : (
-                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex p-8">
-                        <PenSquare className="h-16 w-16 mb-4 text-primary/20" />
+                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex p-8 bg-muted/20">
+                        <MessageSquare className="h-20 w-20 mb-4 text-primary/10" strokeWidth={1} />
                         <h2 className="text-2xl font-bold">Select a conversation</h2>
                         <p className="max-w-sm mx-auto mt-2">
-                            Choose from the list on the left to start chatting, or click the new message icon to start a fresh conversation.
+                           Choose a conversation from the list on the left to start chatting, or write a new message.
                         </p>
                     </div>
                 )}

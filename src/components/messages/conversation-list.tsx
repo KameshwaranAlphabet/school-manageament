@@ -7,7 +7,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { format, isToday, isYesterday } from 'date-fns';
 import { Input } from '../ui/input';
-import { MessageSquarePlus } from 'lucide-react';
+import { PenSquare } from 'lucide-react';
 import { Button } from '../ui/button';
 
 interface ConversationListProps {
@@ -39,16 +39,19 @@ export function ConversationList({
     const getUserById = (id: string) => users.find(u => u.id === id);
 
     return (
-       <div className="flex flex-col h-full bg-card">
+       <div className="flex flex-col h-full bg-card border-r">
             <div className="p-4 border-b">
-                <div className="flex justify-between items-center mb-4">
-                     <h2 className="text-xl font-bold">Messages</h2>
-                     <Button variant="ghost" size="icon" onClick={onNewMessage}>
-                        <MessageSquarePlus className="h-5 w-5" />
+                 <div className="flex items-center justify-between">
+                    <h2 className="text-xl font-bold">Inbox</h2>
+                    <Button variant="ghost" size="icon" onClick={onNewMessage}>
+                        <PenSquare className="h-5 w-5" />
                         <span className="sr-only">New Message</span>
-                     </Button>
+                    </Button>
                 </div>
-                <Input placeholder="Search conversations..." />
+                 <div className="relative mt-4">
+                    <Input placeholder="Search messages..." className="pl-8" />
+                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                 </div>
             </div>
             <ScrollArea className="flex-1">
                 {conversations.map(convo => {
@@ -65,21 +68,21 @@ export function ConversationList({
                             key={convo.id}
                             onClick={() => onSelectConversation(convo)}
                             className={cn(
-                                "flex items-start gap-4 p-4 cursor-pointer border-l-4",
-                                isSelected ? "bg-primary/10 border-primary" : "border-transparent hover:bg-muted"
+                                "flex items-start gap-3 p-4 cursor-pointer border-l-4 transition-colors",
+                                isSelected ? "bg-muted border-primary" : "border-transparent hover:bg-muted/50"
                             )}
                         >
-                            <Avatar className="h-12 w-12 border">
-                                <AvatarImage src={otherParticipant.avatarUrl} />
-                                <AvatarFallback>{getInitials(otherParticipant.name)}</AvatarFallback>
-                            </Avatar>
+                            <div className="relative">
+                                <Avatar className="h-12 w-12 border">
+                                    <AvatarImage src={otherParticipant.avatarUrl} />
+                                    <AvatarFallback>{getInitials(otherParticipant.name)}</AvatarFallback>
+                                </Avatar>
+                                {isUnread && <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-primary ring-2 ring-card" />}
+                            </div>
                             <div className="flex-1 truncate">
-                                <div className="flex justify-between items-center">
-                                    <div className="flex items-center gap-2">
-                                        <p className="font-semibold truncate">{otherParticipant.name}</p>
-                                         {isUnread && <span className="h-2.5 w-2.5 rounded-full bg-primary" />}
-                                    </div>
-                                    <p className="text-xs text-muted-foreground">{formatTimestamp(convo.lastMessage.timestamp)}</p>
+                                <div className="flex justify-between items-baseline">
+                                    <p className="font-semibold truncate">{otherParticipant.name}</p>
+                                    <p className="text-xs text-muted-foreground whitespace-nowrap">{formatTimestamp(convo.lastMessage.timestamp)}</p>
                                 </div>
                                  <p className={cn(
                                      "text-sm text-muted-foreground truncate",
