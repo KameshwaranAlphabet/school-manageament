@@ -44,54 +44,56 @@ export function StaffDashboard({ announcements, events }: StaffDashboardProps) {
       <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Welcome, {user?.name.split(' ')[0]}!</h1>
       <p className="mb-8 text-muted-foreground">Here's what's happening today.</p>
 
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left column */}
         <div className="lg:col-span-2 space-y-6">
-            <UpcomingEventsCard events={events} />
-            <Card className="flex flex-col">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-xl">
-                  <BookOpen className="h-5 w-5 text-primary" />
-                  Your Classes
-                </CardTitle>
-                <CardDescription>An overview of the classes you teach.</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                {loading ? (
-                    <div className="space-y-2">
-                        <Skeleton className="h-8 w-full" />
-                        <Skeleton className="h-8 w-full" />
-                        <Skeleton className="h-8 w-full" />
-                    </div>
-                ) : (
-                    <ul className="space-y-2">
-                        {classes.slice(0, 3).map(cls => (
-                            <li key={cls.id} className="flex justify-between items-center p-2 rounded-md hover:bg-muted">
-                                <span>{cls.name}</span> 
-                                <Button variant="outline" size="sm" asChild>
-                                    <Link href={`/my-classes?classId=${cls.id}`}>View</Link>
-                                </Button>
-                            </li>
-                        ))}
-                        {classes.length === 0 && <p className="text-sm text-muted-foreground">You are not assigned to any classes.</p>}
-                    </ul>
-                )}
-                
-              </CardContent>
-              <CardFooter className="pt-6">
-                <Button className="w-full" asChild>
-                    <Link href="/my-classes">Manage Classes</Link>
-                </Button>
-                </CardFooter>
-            </Card>
+          <UpcomingEventsCard events={events} />
+          <Card className="flex flex-col">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-xl">
+                <BookOpen className="h-5 w-5 text-primary" />
+                Your Classes
+              </CardTitle>
+              <CardDescription>An overview of the classes you teach.</CardDescription>
+            </CardHeader>
+            <CardContent className="flex-grow">
+              {loading ? (
+                  <div className="space-y-2">
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
+                      <Skeleton className="h-8 w-full" />
+                  </div>
+              ) : (
+                  <ul className="space-y-2">
+                      {classes.slice(0, 3).map(cls => (
+                          <li key={cls.id} className="flex justify-between items-center p-2 rounded-md hover:bg-muted">
+                              <span>{cls.name}</span> 
+                              <Button variant="outline" size="sm" asChild>
+                                  <Link href={`/my-classes?classId=${cls.id}`}>View</Link>
+                              </Button>
+                          </li>
+                      ))}
+                      {classes.length === 0 && <p className="text-sm text-muted-foreground">You are not assigned to any classes.</p>}
+                  </ul>
+              )}
+            </CardContent>
+            <CardFooter className="pt-6">
+              <Button className="w-full" asChild>
+                  <Link href="/my-classes">Manage Classes</Link>
+              </Button>
+            </CardFooter>
+          </Card>
         </div>
         
-        <div className="space-y-6">
+        {/* Right column */}
+        <div className="lg:col-span-1 space-y-6">
             <AnnouncementsCard announcements={announcements} />
             <MessagesCard />
         </div>
       </div>
 
-       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+      {/* Bottom row */}
+       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
             <HouseRaceCard />
             <LeaderboardCard />
             <TodaysMenuCard />
