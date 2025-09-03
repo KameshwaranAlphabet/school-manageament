@@ -127,7 +127,7 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
             
              <div className="flex flex-col sm:flex-row items-center gap-4">
                 <Avatar className="h-16 w-16 shrink-0">
-                    <AvatarImage src={avatarUrl} alt={name} />
+                    <AvatarImage src={avatarUrl || undefined} alt={name} />
                     <AvatarFallback className="text-xl">{getInitials(name)}</AvatarFallback>
                 </Avatar>
                 <div className="w-full">
