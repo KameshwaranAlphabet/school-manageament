@@ -1,4 +1,3 @@
-
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -163,8 +162,7 @@ export function AppSidebar() {
       {/* Footer */}
       <SidebarFooter className="px-4 py-3 border-t">
         <div className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          MyaLphabet is the application designed and developed by the aLphabet
-          internationaL schooL. All rights reserved.
+          Connecting our school community, one click at a time.
         </div>
       </SidebarFooter>
     </Sidebar>
