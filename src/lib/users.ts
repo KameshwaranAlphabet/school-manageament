@@ -1,3 +1,4 @@
+
 import { faker } from '@faker-js/faker';
 import type { User, Role } from '@/types';
 
@@ -8,7 +9,7 @@ const generateUsers = () => {
 
     mockUsers = [
         { id: 'user-admin-01', name: 'Admin User', email: 'admin@alphabetschool.edu', role: 'admin', avatarUrl: `https://i.pravatar.cc/150?u=admin` },
-        { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff` },
+        { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff`, canPostAnnouncements: true },
         { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student`, parentIds: ['user-parent-01'] },
         { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent`, childrenIds: ['user-student-01'] },
     ];
@@ -19,6 +20,8 @@ const generateUsers = () => {
         const lastName = faker.person.lastName();
         const email = faker.internet.email({ firstName, lastName }).toLowerCase();
         const id = faker.string.uuid();
+        const isStaff = role === 'staff';
+
         mockUsers.push({
             id,
             name: `${firstName} ${lastName}`,
@@ -26,6 +29,7 @@ const generateUsers = () => {
             role,
             avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
             classIds: [],
+            canPostAnnouncements: isStaff ? faker.datatype.boolean() : undefined,
         });
     }
 };

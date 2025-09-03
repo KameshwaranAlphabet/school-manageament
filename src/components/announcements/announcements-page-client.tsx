@@ -35,6 +35,13 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
         }
         fetchClasses();
     }, []);
+    
+    const canPostAnnouncement = useMemo(() => {
+        if (!user) return false;
+        if (user.role === 'admin') return true;
+        if (user.role === 'staff' && user.canPostAnnouncements) return true;
+        return false;
+    }, [user]);
 
     const filteredAnnouncements = useMemo(() => {
         if (!user || user.role === 'admin') {
@@ -96,7 +103,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     return (
         <>
             <div className="flex justify-end mb-4">
-                {user?.role === 'admin' && (
+                {canPostAnnouncement && (
                      <Dialog open={isPostDialogOpen} onOpenChange={setIsPostDialogOpen}>
                         <DialogTrigger asChild>
                             <Button>

@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -25,18 +26,20 @@ import {
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { User, Role } from "@/types";
 import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { Checkbox } from "../ui/checkbox";
 
 const userSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   email: z.string().email("Please enter a valid email"),
   role: z.custom<Role>(),
+  canPostAnnouncements: z.boolean().optional(),
 });
 
 type UserFormData = z.infer<typeof userSchema>;
@@ -60,13 +63,20 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
       name: user?.name || "",
       email: user?.email || "",
       role: user?.role || "student",
+      canPostAnnouncements: user?.canPostAnnouncements || false,
     },
   });
+
+  const role = useWatch({ control: form.control, name: "role" });
 
   const onSubmit = async (data: UserFormData) => {
     setIsSaving(true);
     try {
-      await onSave(data);
+      const finalData = {
+        ...data,
+        canPostAnnouncements: role === 'staff' ? data.canPostAnnouncements : undefined
+      }
+      await onSave(finalData);
       toast({
         title: user ? "User updated!" : "User created!",
         description: `The user details have been saved successfully.`,
@@ -144,6 +154,29 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
                 </FormItem>
               )}
             />
+            
+            {role === 'staff' && (
+              <FormField
+                control={form.control}
+                name="canPostAnnouncements"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                        <FormLabel>Permissions</FormLabel>
+                        <p className="text-sm text-muted-foreground">
+                            Allow this staff member to post announcements.
+                        </p>
+                    </div>
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            )}
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>

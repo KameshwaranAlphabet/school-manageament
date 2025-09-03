@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User, Role } from "@/types";
@@ -12,7 +13,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Edit } from "lucide-react";
+import { Edit, Megaphone } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 
 interface UsersTableProps {
   users: User[];
@@ -33,44 +35,59 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
 
   return (
     <div className="rounded-md border">
-        <Table>
-            <TableHeader>
-                <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead className="hidden md:table-cell">Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {users.map((user) => (
-                <TableRow key={user.id}>
-                    <TableCell>
-                        <div className="flex items-center gap-3">
-                            <Avatar>
-                                <AvatarImage src={user.avatarUrl} alt={user.name} />
-                                <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
-                            </Avatar>
-                           <div>
-                             <span className="font-medium">{user.name}</span>
-                             <div className="md:hidden text-sm text-muted-foreground">{user.email}</div>
-                           </div>
-                        </div>
-                    </TableCell>
-                    <TableCell className="hidden md:table-cell">{user.email}</TableCell>
-                    <TableCell>
-                        <Badge variant={roleColors[user.role]}>{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</Badge>
-                    </TableCell>
-                    <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" onClick={() => onEditUser(user)}>
-                            <Edit className="h-4 w-4" />
-                            <span className="sr-only">Edit user</span>
-                        </Button>
-                    </TableCell>
-                </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+        <TooltipProvider>
+            <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead className="hidden md:table-cell">Email</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Permissions</TableHead>
+                    <TableHead className="text-right">Actions</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                    {users.map((user) => (
+                    <TableRow key={user.id}>
+                        <TableCell>
+                            <div className="flex items-center gap-3">
+                                <Avatar>
+                                    <AvatarImage src={user.avatarUrl} alt={user.name} />
+                                    <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                                </Avatar>
+                            <div>
+                                <span className="font-medium">{user.name}</span>
+                                <div className="md:hidden text-sm text-muted-foreground">{user.email}</div>
+                            </div>
+                            </div>
+                        </TableCell>
+                        <TableCell className="hidden md:table-cell">{user.email}</TableCell>
+                        <TableCell>
+                            <Badge variant={roleColors[user.role]}>{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</Badge>
+                        </TableCell>
+                        <TableCell>
+                           {user.role === 'staff' && user.canPostAnnouncements && (
+                                <Tooltip>
+                                    <TooltipTrigger>
+                                        <Megaphone className="h-5 w-5 text-primary" />
+                                    </TooltipTrigger>
+                                    <TooltipContent>
+                                        <p>Can post announcements</p>
+                                    </TooltipContent>
+                                </Tooltip>
+                            )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                            <Button variant="ghost" size="icon" onClick={() => onEditUser(user)}>
+                                <Edit className="h-4 w-4" />
+                                <span className="sr-only">Edit user</span>
+                            </Button>
+                        </TableCell>
+                    </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+        </TooltipProvider>
     </div>
   );
 }

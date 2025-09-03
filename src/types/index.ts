@@ -2,6 +2,7 @@
 
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -16,6 +17,8 @@ export type User = {
   parentIds?: string[];
   // For students and staff, their assigned classes
   classIds?: string[];
+  // For staff, if they can post announcements
+  canPostAnnouncements?: boolean;
 };
 
 export type EventCategory = {
@@ -91,4 +94,3 @@ export type CafeteriaMenu = {
     date: Date;
     meals: Meal[];
 };
-
