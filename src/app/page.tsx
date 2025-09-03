@@ -2,7 +2,6 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import type { Role } from "@/types";
@@ -18,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import { Logo } from "@/components/logo";
 import { Shield, User, GraduationCap, HeartHandshake } from "lucide-react";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -27,42 +27,19 @@ export default function LoginPage() {
     login(role);
   };
 
-  const roleIcons: Record<Role, React.ReactNode> = {
-    admin: <Shield className="mr-2 h-4 w-4" />,
-    staff: <User className="mr-2 h-4 w-4" />,
-    student: <GraduationCap className="mr-2 h-4 w-4" />,
-    parent: <HeartHandshake className="mr-2 h-4 w-4" />,
-  };
-
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
-      <div className="relative hidden h-full bg-muted lg:block">
-         <Image
-          src="https://picsum.photos/1200/1800"
-          alt="Image"
-          width="1200"
-          height="1800"
-          className="h-full w-full object-cover"
-          data-ai-hint="school building"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-background to-background/30" />
-        <div className="absolute bottom-8 left-8 z-10">
-          <div className="flex items-center gap-2 text-primary-foreground">
-            <Logo className="h-8 w-8" />
-            <h1 className="text-2xl font-bold">aLphabet International School</h1>
-          </div>
-          <p className="mt-2 text-primary-foreground/80">The future of education, today.</p>
-        </div>
-      </div>
-      <div className="flex items-center justify-center py-12">
-        <div className="mx-auto grid w-[350px] gap-6">
-          <div className="grid gap-2 text-center">
-            <h1 className="text-3xl font-bold">Welcome Back</h1>
-            <p className="text-balance text-muted-foreground">
-              Select a role and sign in to continue
-            </p>
-          </div>
-          <div className="grid gap-4">
+    <main className="relative flex min-h-screen flex-col items-center justify-center bg-background p-4">
+      <div className="absolute inset-0 -z-10 h-full w-full bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] dark:bg-[radial-gradient(#ffffff20_1px,transparent_1px)]"></div>
+        
+      <Card className="w-full max-w-sm">
+         <CardHeader className="text-center">
+            <div className="mb-4 flex justify-center">
+                <Logo className="h-10 w-10 text-primary" />
+            </div>
+            <CardTitle className="text-2xl">Welcome Back</CardTitle>
+            <CardDescription>Select a role and sign in to continue.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="email">Email</Label>
               <Input
@@ -110,12 +87,13 @@ export default function LoginPage() {
             <Button type="submit" className="w-full" onClick={handleLogin}>
               Sign In
             </Button>
-          </div>
-           <div className="mt-4 text-center text-xs">
-              © aLphabet international schooL. All the right reserved and all
-          </div>
-        </div>
-      </div>
-    </div>
+        </CardContent>
+        <CardFooter>
+            <p className="w-full text-center text-xs text-muted-foreground">
+                © aLphabet international schooL. All the right reserved and all
+            </p>
+        </CardFooter>
+      </Card>
+    </main>
   );
 }
