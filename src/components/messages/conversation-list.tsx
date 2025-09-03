@@ -44,7 +44,7 @@ export function ConversationList({
                 <div className="flex justify-between items-center mb-4">
                      <h2 className="text-xl font-bold">Messages</h2>
                      <Button variant="ghost" size="icon" onClick={onNewMessage}>
-                        <MessageSquarePlus className="h-5 w-5 text-muted-foreground" />
+                        <MessageSquarePlus className="h-5 w-5" />
                         <span className="sr-only">New Message</span>
                      </Button>
                 </div>
@@ -95,6 +95,7 @@ export function ConversationList({
                  {conversations.length === 0 && (
                     <div className="text-center text-muted-foreground p-8">
                         <p>No conversations yet.</p>
+                        <Button variant="link" onClick={onNewMessage}>Start a new one</Button>
                     </div>
                 )}
             </ScrollArea>

@@ -1,3 +1,4 @@
+
 import { getUsers } from './users';
 import type { ParentStudentMapping, User } from '@/types';
 
@@ -47,7 +48,9 @@ export const updateParentStudentMapping = async (studentId: string, parentIds: s
             if (!parent.childrenIds) {
                 parent.childrenIds = [];
             }
-            parent.childrenIds.push(studentId);
+            if (!parent.childrenIds.includes(studentId)) {
+                 parent.childrenIds.push(studentId);
+            }
         }
     });
 

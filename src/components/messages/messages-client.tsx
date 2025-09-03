@@ -1,37 +1,37 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
-import type { Conversation, Message, User } from '@/types';
+import { useState, useEffect, useMemo } from 'react';
+import type { Conversation, Message, User, SchoolClass } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
-import { getConversationsForUser, getMessagesForConversation, sendMessage } from '@/lib/messages';
-import { getUsers } from '@/lib/users';
+import { getConversationsForUser, getMessagesForConversation, sendMessage, createConversation } from '@/lib/messages';
 import { ConversationList } from './conversation-list';
 import { ConversationView } from './conversation-view';
 import { Skeleton } from '../ui/skeleton';
 import { cn } from '@/lib/utils';
 import { PenSquare } from 'lucide-react';
+import { NewConversationDialog } from './new-conversation-dialog';
 
+interface MessagesClientProps {
+    allUsers: User[];
+    allClasses: SchoolClass[];
+}
 
-export function MessagesClient() {
+export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
     const { user } = useAuth();
     const [conversations, setConversations] = useState<Conversation[]>([]);
-    const [users, setUsers] = useState<User[]>([]);
     const [selectedConversation, setSelectedConversation] = useState<Conversation | null>(null);
     const [messages, setMessages] = useState<Message[]>([]);
     const [loadingConversations, setLoadingConversations] = useState(true);
     const [loadingMessages, setLoadingMessages] = useState(false);
+    const [isNewConvoDialogOpen, setIsNewConvoDialogOpen] = useState(false);
 
     useEffect(() => {
         const fetchData = async () => {
             if (!user) return;
             setLoadingConversations(true);
-            const [fetchedConversations, fetchedUsers] = await Promise.all([
-                getConversationsForUser(user.id),
-                getUsers()
-            ]);
+            const fetchedConversations = await getConversationsForUser(user.id);
             setConversations(fetchedConversations);
-            setUsers(fetchedUsers);
             setLoadingConversations(false);
         };
         fetchData();
@@ -56,52 +56,70 @@ export function MessagesClient() {
         setConversations(updatedConversations);
     };
 
-    const handleNewMessage = () => {
-        setSelectedConversation(null);
+    const handleStartNewConversation = async (recipient: User) => {
+        if (!user) return;
+
+        // Check if a conversation already exists
+        const existingConversation = conversations.find(c => c.participantIds.includes(recipient.id));
+        if (existingConversation) {
+            handleSelectConversation(existingConversation);
+            return;
+        }
+
+        // Create a new one
+        const newConversation = await createConversation(user.id, recipient.id);
+        if (newConversation) {
+            const updatedConversations = await getConversationsForUser(user.id);
+            setConversations(updatedConversations);
+            handleSelectConversation(newConversation);
+        }
+    }
+
+    if (!user) {
+        return null;
     }
 
     if (loadingConversations) {
         return (
-            <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-full border-t">
-                <div className="w-full md:w-1/3 lg:w-1/4 border-r p-4 space-y-2 hidden md:block">
+            <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full border-t">
+                <div className="border-r p-4 space-y-2 hidden md:block">
                     <Skeleton className="h-8 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                     <Skeleton className="h-16 w-full" />
                 </div>
-                <div className="col-span-1 md:col-span-2 lg:col-span-3 flex-1 flex flex-col items-center justify-center">
+                <div className="flex flex-col items-center justify-center p-8">
                     <Skeleton className="h-64 w-full max-w-md" />
                 </div>
             </div>
         )
     }
 
-
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 h-full border-t">
+        <div className="grid grid-cols-1 md:grid-cols-[300px_1fr] lg:grid-cols-[350px_1fr] h-full border-t">
             <aside className={cn(
-                "border-r md:col-span-1",
-                selectedConversation && "hidden md:block"
+                "border-r",
+                selectedConversation && "hidden md:flex flex-col"
             )}>
                  <ConversationList 
                     conversations={conversations}
-                    users={users}
-                    currentUser={user!}
+                    users={allUsers}
+                    currentUser={user}
                     onSelectConversation={handleSelectConversation}
                     selectedConversationId={selectedConversation?.id}
-                    onNewMessage={handleNewMessage}
+                    onNewMessage={() => setIsNewConvoDialogOpen(true)}
                 />
             </aside>
-            <section className={cn(
-                "md:col-span-2 lg:col-span-3", 
-                !selectedConversation ? "hidden md:flex" : "flex flex-col"
+            <main className={cn(
+                "flex-col",
+                !selectedConversation ? "hidden md:flex" : "flex"
             )}>
                 {selectedConversation ? (
                      <ConversationView 
                         conversation={selectedConversation}
                         messages={messages}
-                        users={users}
-                        currentUser={user!}
+                        users={allUsers}
+                        currentUser={user}
                         onSendMessage={handleSendMessage}
                         isLoading={loadingMessages}
                         onBack={() => setSelectedConversation(null)}
@@ -111,11 +129,23 @@ export function MessagesClient() {
                         <PenSquare className="h-16 w-16 mb-4 text-primary/20" />
                         <h2 className="text-2xl font-bold">Select a conversation</h2>
                         <p className="max-w-sm mx-auto mt-2">
-                            Choose a conversation from the list on the left to start chatting, or click the new message icon to start a fresh conversation.
+                            Choose from the list on the left to start chatting, or click the new message icon to start a fresh conversation.
                         </p>
                     </div>
                 )}
-            </section>
+            </main>
+
+            <NewConversationDialog
+                isOpen={isNewConvoDialogOpen}
+                onClose={() => setIsNewConvoDialogOpen(false)}
+                currentUser={user}
+                allUsers={allUsers}
+                allClasses={allClasses}
+                onSelectRecipient={(recipient) => {
+                    setIsNewConvoDialogOpen(false);
+                    handleStartNewConversation(recipient);
+                }}
+            />
         </div>
     );
 }

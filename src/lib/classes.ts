@@ -14,10 +14,11 @@ const generateClasses = async () => {
     const departments: Department[] = ['PYP', 'MYP', 'DP', 'EYP - PC', 'EYP - SMC'];
     const subjects = ['Mathematics', 'English Language Arts', 'Science', 'History', 'Geography', 'Art', 'Music', 'Physical Education'];
 
+    if (teachers.length === 0) return;
 
     for (let i = 0; i < 10; i++) {
         const gradeNumber = faker.number.int({ min: 1, max: 12 });
-        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 10, max: 20 }));
+        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 5, max: 15 }));
 
         const newClass: SchoolClass = {
             id: faker.string.uuid(),
