@@ -15,6 +15,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { getAttendanceForClass, markAttendance, clearAttendance } from '@/lib/attendance';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import { ScrollArea } from '../ui/scroll-area';
 
 interface TeacherAttendanceViewProps {
     teacher: User;
@@ -139,55 +140,59 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                                     <TableHead className="text-right w-[45%] sm:w-[40%]">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
-                            <TableBody>
-                                {students.map(student => (
-                                    <TableRow key={student.id}>
-                                        <TableCell>
-                                            <div className="flex items-center gap-3">
-                                                <Avatar className="h-9 w-9">
-                                                    <AvatarImage src={student.avatarUrl} />
-                                                    <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
-                                                </Avatar>
-                                                <div>
-                                                    <p className="font-medium">{student.name}</p>
-                                                    <p className="text-sm text-muted-foreground hidden sm:block">{student.email}</p>
-                                                </div>
-                                            </div>
-                                        </TableCell>
-                                        <TableCell className="text-center">
-                                            {attendanceRecords.has(student.id) ? 
-                                                statusIcons[attendanceRecords.get(student.id)!] : 
-                                                <span className="text-muted-foreground text-xs">Not Marked</span>}
-                                        </TableCell>
-                                        <TableCell className="text-right">
-                                            <div className="flex flex-wrap items-center justify-end gap-1">
-                                                {statusButtons.map(({status, label}) => (
-                                                    <Button 
-                                                        key={status}
-                                                        variant={attendanceRecords.get(student.id) === status ? 'default' : 'outline'}
-                                                        size="sm"
-                                                        onClick={() => handleStatusChange(student.id, status)}
-                                                        disabled={isPending}
-                                                        className="flex-grow sm:flex-grow-0"
-                                                    >
-                                                        {label}
-                                                    </Button>
-                                                ))}
-                                                 <Button 
-                                                    variant={'ghost'}
-                                                    size="icon"
-                                                    onClick={() => handleClearAttendance(student.id)}
-                                                    disabled={isPending || !attendanceRecords.has(student.id)}
-                                                    className="sm:ml-2 text-muted-foreground hover:text-destructive"
-                                                >
-                                                    <Trash2 className="h-4 w-4" />
-                                                </Button>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
                         </Table>
+                         <ScrollArea className="h-[calc(100vh-500px)]">
+                            <Table>
+                                <TableBody>
+                                    {students.map(student => (
+                                        <TableRow key={student.id}>
+                                            <TableCell className="w-[40%] sm:w-[50%]">
+                                                <div className="flex items-center gap-3">
+                                                    <Avatar className="h-9 w-9">
+                                                        <AvatarImage src={student.avatarUrl} />
+                                                        <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                                    </Avatar>
+                                                    <div>
+                                                        <p className="font-medium">{student.name}</p>
+                                                        <p className="text-sm text-muted-foreground hidden sm:block">{student.email}</p>
+                                                    </div>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell className="text-center w-[15%] sm:w-[10%]">
+                                                {attendanceRecords.has(student.id) ? 
+                                                    statusIcons[attendanceRecords.get(student.id)!] : 
+                                                    <span className="text-muted-foreground text-xs">Not Marked</span>}
+                                            </TableCell>
+                                            <TableCell className="text-right w-[45%] sm:w-[40%]">
+                                                <div className="flex flex-wrap items-center justify-end gap-1">
+                                                    {statusButtons.map(({status, label}) => (
+                                                        <Button 
+                                                            key={status}
+                                                            variant={attendanceRecords.get(student.id) === status ? 'default' : 'outline'}
+                                                            size="sm"
+                                                            onClick={() => handleStatusChange(student.id, status)}
+                                                            disabled={isPending}
+                                                            className="flex-grow sm:flex-grow-0"
+                                                        >
+                                                            {label}
+                                                        </Button>
+                                                    ))}
+                                                    <Button 
+                                                        variant={'ghost'}
+                                                        size="icon"
+                                                        onClick={() => handleClearAttendance(student.id)}
+                                                        disabled={isPending || !attendanceRecords.has(student.id)}
+                                                        className="sm:ml-2 text-muted-foreground hover:text-destructive"
+                                                    >
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </div>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </ScrollArea>
                     </div>
                 ) : (
                     <div className="text-center py-10 text-muted-foreground">
