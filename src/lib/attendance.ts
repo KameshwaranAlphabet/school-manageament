@@ -1,7 +1,9 @@
 
+"use client";
+
 import { faker } from '@faker-js/faker';
 import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, AttendanceDispute } from '@/types';
-import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, differenceInDays } from 'date-fns';
+import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, endOfWeek, differenceInDays } from 'date-fns';
 import { getUsers } from './users';
 import { getClasses } from './classes';
 
@@ -22,7 +24,7 @@ const generateMockData = async () => {
     const today = new Date();
     const monthStart = startOfMonth(today);
     const monthEnd = endOfMonth(today);
-    const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
+    const daysInMonth = eachDayOfInterval({ start: monthStart, end: today });
 
     // Generate some holidays
     mockHolidays.push({ date: new Date(today.getFullYear(), today.getMonth(), 15), title: 'Mid-Month Holiday', type: 'holiday' });
@@ -158,15 +160,8 @@ export const getAttendanceSummary = async (startDate: Date, endDate: Date): Prom
         early_exit: 0,
     };
     
-    // Use a Set to count unique student attendances per day
-    const dailyUnique = new Set<string>();
-
     records.forEach(record => {
-        const key = `${format(record.date, 'yyyy-MM-dd')}-${record.studentId}`;
-        if (!dailyUnique.has(key)) {
-            summary[record.status]++;
-            dailyUnique.add(key);
-        }
+        summary[record.status]++;
     });
 
     return summary;
