@@ -48,11 +48,11 @@ export default function LoginPage() {
       }
     };
     
-    document.addEventListener('mousemove', handleMouseMove);
+    card.addEventListener('mousemove', handleMouseMove);
     card.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
+      card.removeEventListener('mousemove', handleMouseMove);
       card.removeEventListener('mouseleave', handleMouseLeave);
     };
   }, []);
