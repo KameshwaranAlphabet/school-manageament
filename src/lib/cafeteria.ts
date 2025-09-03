@@ -1,11 +1,15 @@
 
 import { faker } from '@faker-js/faker';
-import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay } from 'date-fns';
-import type { CafeteriaMenu, Meal, MealType } from '@/types';
+import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay, parse } from 'date-fns';
+import type { CafeteriaMenu, Meal } from '@/types';
 
-let mockWeeklyMenu: CafeteriaMenu[] = [];
+// In-memory cache for generated weekly menus
+const menuCache = new Map<string, CafeteriaMenu[]>();
 
-const mealTypes: MealType[] = ['Morning Snack', 'Lunch'];
+const mealIcons = [
+    'croissant', 'lunch-box', 'apple', 'sandwich', 'salad', 
+    'soup', 'pizza-slice', 'cookie', 'milk-carton', 'juice-box'
+];
 
 const generateMenuForDate = (date: Date): CafeteriaMenu => {
     return {
@@ -14,64 +18,83 @@ const generateMenuForDate = (date: Date): CafeteriaMenu => {
             {
                 type: 'Morning Snack',
                 description: faker.commerce.productName() + ' & ' + faker.commerce.productName(),
+                icon: faker.helpers.arrayElement(mealIcons),
             },
             {
                 type: 'Lunch',
                 description: faker.lorem.words(3) + ' with ' + faker.lorem.words(2),
+                icon: faker.helpers.arrayElement(mealIcons),
             },
         ],
     };
 };
 
-const initializeWeekMenu = (date: Date) => {
-    if (mockWeeklyMenu.length > 0) return;
-
+const getOrGenerateWeekMenu = (date: Date): CafeteriaMenu[] => {
     const start = startOfWeek(date, { weekStartsOn: 1 }); // Monday
+    const weekKey = format(start, 'yyyy-MM-dd');
+
+    if (menuCache.has(weekKey)) {
+        return menuCache.get(weekKey)!;
+    }
+
     const end = endOfWeek(date, { weekStartsOn: 1 });
     const weekDays = eachDayOfInterval({ start, end }).slice(0, 5); // Mon-Fri
 
-    mockWeeklyMenu = weekDays.map(day => generateMenuForDate(day));
+    const newWeekMenu = weekDays.map(day => {
+        // Only generate menu if one doesn't exist from a previous update
+         const existingMenu = [...menuCache.values()].flat().find(m => isSameDay(m.date, day));
+         return existingMenu || generateMenuForDate(day);
+    });
+
+    menuCache.set(weekKey, newWeekMenu);
+    return newWeekMenu;
 };
 
-initializeWeekMenu(new Date());
-
 export const getWeekMenu = async (date: Date): Promise<CafeteriaMenu[]> => {
-    // In a real app, you would fetch based on the week of the given date.
-    // For this mock, we'll just return the initialized week.
-    return Promise.resolve(mockWeeklyMenu);
+    const weekMenu = getOrGenerateWeekMenu(date);
+    return Promise.resolve(weekMenu);
 };
 
 export const getTodaysMenu = async (): Promise<CafeteriaMenu | null> => {
     const today = new Date();
-    const todayMenu = mockWeeklyMenu.find(menu => isSameDay(menu.date, today));
+    const weekMenu = getOrGenerateWeekMenu(today);
+    const todayMenu = weekMenu.find(menu => isSameDay(menu.date, today));
     return Promise.resolve(todayMenu || null);
 };
 
 export const updateMenu = async (date: Date, meals: Meal[]): Promise<CafeteriaMenu> => {
-    const dateString = format(date, 'yyyy-MM-dd');
-    let menuExists = false;
+    const start = startOfWeek(date, { weekStartsOn: 1 });
+    const weekKey = format(start, 'yyyy-MM-dd');
+    
+    let weekMenu = getOrGenerateWeekMenu(date);
+    let menuForDay = weekMenu.find(m => isSameDay(m.date, date));
 
-    const updatedMenu = mockWeeklyMenu.map(menu => {
-        if (format(menu.date, 'yyyy-MM-dd') === dateString) {
-            menuExists = true;
-            return { ...menu, meals };
-        }
-        return menu;
-    });
-
-    if (!menuExists) {
-        updatedMenu.push({ date, meals });
+    if (menuForDay) {
+        menuForDay.meals = meals;
+    } else {
+        menuForDay = { date, meals };
+        weekMenu.push(menuForDay);
+        weekMenu.sort((a,b) => a.date.getTime() - b.date.getTime());
     }
 
-    mockWeeklyMenu = updatedMenu.sort((a,b) => a.date.getTime() - b.date.getTime());
+    menuCache.set(weekKey, weekMenu);
     
-    const newMenu = mockWeeklyMenu.find(m => format(m.date, 'yyyy-MM-dd') === dateString);
-    return Promise.resolve(newMenu!);
+    return Promise.resolve(menuForDay);
 };
 
-export const deleteMenu = async(date: Date): Promise<{ success: boolean }> => {
-    const dateString = format(date, 'yyyy-MM-dd');
-    const initialLength = mockWeeklyMenu.length;
-    mockWeeklyMenu = mockWeeklyMenu.filter(menu => format(menu.date, 'yyyy-MM-dd') !== dateString);
-    return Promise.resolve({ success: mockWeeklyMenu.length < initialLength });
-}
+export const deleteMenu = async (date: Date): Promise<{ success: boolean }> => {
+    const start = startOfWeek(date, { weekStartsOn: 1 });
+    const weekKey = format(start, 'yyyy-MM-dd');
+    
+    if (menuCache.has(weekKey)) {
+        let weekMenu = menuCache.get(weekKey)!;
+        const menuForDay = weekMenu.find(m => isSameDay(m.date, date));
+        if (menuForDay) {
+            // Instead of deleting, just clear the meals
+            menuForDay.meals = [];
+            menuCache.set(weekKey, weekMenu);
+            return Promise.resolve({ success: true });
+        }
+    }
+    return Promise.resolve({ success: false });
+};

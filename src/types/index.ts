@@ -1,6 +1,7 @@
 
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -83,9 +84,11 @@ export type MealType = "Morning Snack" | "Lunch";
 export type Meal = {
     type: MealType;
     description: string;
+    icon: string;
 };
 
 export type CafeteriaMenu = {
     date: Date;
     meals: Meal[];
 };
+

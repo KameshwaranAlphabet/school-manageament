@@ -12,10 +12,14 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { format } from 'date-fns';
 import { Loader2 } from 'lucide-react';
+import { IconPicker } from './icon-picker';
+import Image from 'next/image';
 
 const menuSchema = z.object({
-  morningSnack: z.string().min(1, 'Morning snack description is required.'),
-  lunch: z.string().min(1, 'Lunch description is required.'),
+  morningSnackDesc: z.string().min(1, 'Morning snack description is required.'),
+  morningSnackIcon: z.string(),
+  lunchDesc: z.string().min(1, 'Lunch description is required.'),
+  lunchIcon: z.string(),
 });
 
 type MenuFormData = z.infer<typeof menuSchema>;
@@ -23,38 +27,42 @@ type MenuFormData = z.infer<typeof menuSchema>;
 interface MenuDialogProps {
     isOpen: boolean;
     onClose: () => void;
-    onSave: (date: Date, meals: Meal[]) => void;
+    onSave: (date: Date, meals: Omit<Meal, 'type'>[]) => void;
     date: Date;
     menu?: CafeteriaMenu;
+    isSaving?: boolean;
 }
 
-export function MenuDialog({ isOpen, onClose, onSave, date, menu }: MenuDialogProps) {
-    const [isSaving, setIsSaving] = useState(false);
-
+export function MenuDialog({ isOpen, onClose, onSave, date, menu, isSaving }: MenuDialogProps) {
     const form = useForm<MenuFormData>({
         resolver: zodResolver(menuSchema),
         defaultValues: {
-            morningSnack: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
-            lunch: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
+            morningSnackDesc: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
+            morningSnackIcon: menu?.meals.find(m => m.type === 'Morning Snack')?.icon || "croissant",
+            lunchDesc: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
+            lunchIcon: menu?.meals.find(m => m.type === 'Lunch')?.icon || "lunch-box",
         },
     });
 
      useEffect(() => {
         form.reset({
-            morningSnack: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
-            lunch: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
+            morningSnackDesc: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
+            morningSnackIcon: menu?.meals.find(m => m.type === 'Morning Snack')?.icon || "croissant",
+            lunchDesc: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
+            lunchIcon: menu?.meals.find(m => m.type === 'Lunch')?.icon || "lunch-box",
         });
-    }, [menu, form]);
+    }, [menu, form, isOpen]);
 
     const onSubmit = (data: MenuFormData) => {
-        setIsSaving(true);
-        const meals: Meal[] = [
-            { type: 'Morning Snack', description: data.morningSnack },
-            { type: 'Lunch', description: data.lunch },
+        const meals = [
+            { type: 'Morning Snack', description: data.morningSnackDesc, icon: data.morningSnackIcon },
+            { type: 'Lunch', description: data.lunchDesc, icon: data.lunchIcon },
         ];
         onSave(date, meals);
-        // isSaving will be set to false in parent component
     };
+
+    const morningSnackIcon = form.watch('morningSnackIcon');
+    const lunchIcon = form.watch('lunchIcon');
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -66,33 +74,64 @@ export function MenuDialog({ isOpen, onClose, onSave, date, menu }: MenuDialogPr
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                        <FormField
-                            control={form.control}
-                            name="morningSnack"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Morning Snack</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder="e.g., Apple slices and crackers" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="lunch"
-                            render={({ field }) => (
-                                <FormItem>
-                                    <FormLabel>Lunch</FormLabel>
-                                    <FormControl>
-                                        <Textarea placeholder="e.g., Pasta with tomato sauce and a side salad" {...field} />
-                                    </FormControl>
-                                    <FormMessage />
-                                </FormItem>
-                            )}
-                        />
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                        <div className="space-y-4 rounded-md border p-4">
+                             <h4 className="font-medium">Morning Snack</h4>
+                             <FormField
+                                control={form.control}
+                                name="morningSnackIcon"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Icon</FormLabel>
+                                        <FormControl>
+                                            <IconPicker selectedIcon={field.value} onSelect={field.onChange} />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="morningSnackDesc"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Description</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="e.g., Apple slices and crackers" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                           
+                        </div>
+                         <div className="space-y-4 rounded-md border p-4">
+                             <h4 className="font-medium">Lunch</h4>
+                              <FormField
+                                control={form.control}
+                                name="lunchIcon"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Icon</FormLabel>
+                                        <FormControl>
+                                            <IconPicker selectedIcon={field.value} onSelect={field.onChange} />
+                                        </FormControl>
+                                    </FormItem>
+                                )}
+                            />
+                            <FormField
+                                control={form.control}
+                                name="lunchDesc"
+                                render={({ field }) => (
+                                    <FormItem>
+                                        <FormLabel>Description</FormLabel>
+                                        <FormControl>
+                                            <Textarea placeholder="e.g., Pasta with tomato sauce and a side salad" {...field} />
+                                        </FormControl>
+                                        <FormMessage />
+                                    </FormItem>
+                                )}
+                            />
+                        </div>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
                                 Cancel
