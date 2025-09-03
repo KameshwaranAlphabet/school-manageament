@@ -1,10 +1,11 @@
+
 "use client";
 
 import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
-import { updateUser as updateMockUser } from "@/lib/users";
+import { updateUser as updateMockUser, getUsers } from "@/lib/users";
 
 
 interface AuthContextType {
@@ -17,35 +18,11 @@ interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
-const MOCK_USERS: Record<Role, User> = {
-  admin: {
-    id: "user-admin-01",
-    name: "Admin User",
-    email: "admin@alphabetschool.edu",
-    role: "admin",
-    avatarUrl: "https://i.pravatar.cc/150?u=admin",
-  },
-  staff: {
-    id: "user-staff-01",
-    name: "Teacher Jane",
-    email: "jane.doe@alphabetschool.edu",
-    role: "staff",
-    avatarUrl: "https://i.pravatar.cc/150?u=staff",
-  },
-  student: {
-    id: "user-student-01",
-    name: "Student Sam",
-    email: "sam.smith@alphabetschool.edu",
-    role: "student",
-    avatarUrl: "https://i.pravatar.cc/150?u=student",
-  },
-  parent: {
-    id: "user-parent-01",
-    name: "Parent Pat",
-    email: "pat.jones@example.com",
-    role: "parent",
-    avatarUrl: "https://i.pravatar.cc/150?u=parent",
-  },
+const MOCK_USER_IDS: Record<Role, string> = {
+  admin: "user-admin-01",
+  staff: "user-staff-01",
+  student: "user-student-01",
+  parent: "user-parent-01",
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -69,8 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    (role: Role) => {
-      const mockUser = MOCK_USERS[role];
+    async (role: Role) => {
+      const allUsers = await getUsers();
+      const mockUser = allUsers.find(u => u.id === MOCK_USER_IDS[role]);
       if (mockUser) {
         setUser(mockUser);
         localStorage.setItem("user", JSON.stringify(mockUser));

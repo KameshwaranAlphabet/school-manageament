@@ -37,6 +37,11 @@ const generateUsers = () => {
 generateUsers();
 
 export const getUsers = async (): Promise<User[]> => {
+    // This is to ensure that subsequent calls to getUsers() don't re-generate users
+    // and wipe out changes made by other functions like updateUser.
+    if(mockUsers.length === 0) {
+        generateUsers();
+    }
     return Promise.resolve(mockUsers);
 };
 
