@@ -154,9 +154,9 @@ export const getDailyAttendanceSummary = async (date: Date): Promise<Record<Atte
     return summary;
 };
 
-export const getWeeklyAttendanceTrend = async (date: Date): Promise<{date: string, present: number, absent: number}[]> => {
+export const getWeeklyAttendanceTrend = async (date: Date): Promise<{date: string, present: number, absent: number, late: number, early_exit: number}[]> => {
     if (!areRecordsGenerated) await generateMockData();
-    const weekData: {date: string, present: number, absent: number}[] = [];
+    const weekData: {date: string, present: number, absent: number, late: number, early_exit: number}[] = [];
     
     for (let i = 6; i >= 0; i--) {
         const day = subDays(date, i);
@@ -164,12 +164,16 @@ export const getWeeklyAttendanceTrend = async (date: Date): Promise<{date: strin
         const records = mockAttendanceRecords.filter(r => format(r.date, 'yyyy-MM-dd') === dateStr);
         
         const present = records.filter(r => r.status === 'present').length;
-        const absent = records.filter(r => r.status === 'absent' || r.status === 'late' || r.status === 'early_exit').length;
+        const absent = records.filter(r => r.status === 'absent').length;
+        const late = records.filter(r => r.status === 'late').length;
+        const early_exit = records.filter(r => r.status === 'early_exit').length;
         
         weekData.push({
             date: format(day, 'MMM d'),
             present,
             absent,
+            late,
+            early_exit,
         });
     }
 
@@ -200,4 +204,3 @@ export const resolveDispute = async (disputeId: string, newStatus: 'approved' | 
     
     return dispute;
 };
-

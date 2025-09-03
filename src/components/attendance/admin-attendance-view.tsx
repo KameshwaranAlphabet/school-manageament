@@ -18,7 +18,7 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [summary, setSummary] = useState<Record<string, number>>({});
-    const [trend, setTrend] = useState<{ date: string, present: number, absent: number }[]>([]);
+    const [trend, setTrend] = useState<{ date: string, present: number, absent: number, late: number, early_exit: number }[]>([]);
     const [disputes, setDisputes] = useState<AttendanceDispute[]>([]);
     const [loading, setLoading] = useState(true);
 

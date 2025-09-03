@@ -6,7 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Skeleton } from '../ui/skeleton';
 
 interface AttendanceTrendChartProps {
-    trendData: { date: string, present: number, absent: number }[];
+    trendData: { date: string, present: number, absent: number, late: number, early_exit: number }[];
     loading: boolean;
 }
 
@@ -29,7 +29,7 @@ export function AttendanceTrendChart({ trendData, loading }: AttendanceTrendChar
         <Card>
             <CardHeader>
                 <CardTitle>Weekly Attendance Trend</CardTitle>
-                <CardDescription>Present vs. Absent students over the last 7 days.</CardDescription>
+                <CardDescription>A summary of attendance records over the last 7 days.</CardDescription>
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={350}>
@@ -45,8 +45,10 @@ export function AttendanceTrendChart({ trendData, loading }: AttendanceTrendChar
                             }} 
                         />
                         <Legend iconType="circle" />
-                        <Bar dataKey="present" fill="hsl(var(--chart-1))" radius={[4, 4, 0, 0]} />
-                        <Bar dataKey="absent" fill="hsl(var(--chart-2))" radius={[4, 4, 0, 0]} />
+                        <Bar dataKey="present" stackId="a" fill="hsl(var(--chart-1))" name="Present" />
+                        <Bar dataKey="late" stackId="a" fill="hsl(var(--chart-3))" name="Late" />
+                        <Bar dataKey="early_exit" stackId="a" fill="hsl(var(--chart-4))" name="Early Exit" />
+                        <Bar dataKey="absent" stackId="a" fill="hsl(var(--chart-2))" name="Absent" radius={[4, 4, 0, 0]} />
                     </BarChart>
                 </ResponsiveContainer>
             </CardContent>
