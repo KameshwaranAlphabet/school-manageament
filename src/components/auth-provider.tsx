@@ -32,17 +32,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    try {
-      const storedUser = localStorage.getItem("user");
-      if (storedUser) {
-        setUser(JSON.parse(storedUser));
-      }
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem("user");
-    } finally {
-      setLoading(false);
+    let isMounted = true;
+    const checkUser = async () => {
+        try {
+            const storedUser = localStorage.getItem("user");
+            if (storedUser) {
+                if(isMounted) setUser(JSON.parse(storedUser));
+            }
+        } catch (error) {
+            console.error("Failed to parse user from localStorage", error);
+            localStorage.removeItem("user");
+        } finally {
+            if(isMounted) setLoading(false);
+        }
     }
+    checkUser();
+    return () => { isMounted = false; }
   }, []);
 
   const login = useCallback(
@@ -87,23 +92,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, loading, pathname, router]);
 
   const value = { user, login, logout, updateUser, loading };
-
-  if (loading) {
-    return (
-      <div className="flex h-screen w-full items-center justify-center">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
-  }
-
+  
   const isPublicPage = pathname === '/';
-  if (!loading && !user && !isPublicPage) {
-    return (
-       <div className="flex h-screen w-full items-center justify-center">
-          <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
-      </div>
-    );
+  if (loading && !isPublicPage) {
+      return (
+          <div className="flex h-screen w-full items-center justify-center">
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          </div>
+      );
   }
+
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
