@@ -163,7 +163,7 @@ export function AppSidebar() {
       {/* Footer */}
       <SidebarFooter className="px-4 py-3 border-t">
         <div className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          Your daily portal to learning and discovery.
+          © 2024 aLphabet International School.
         </div>
       </SidebarFooter>
     </Sidebar>
