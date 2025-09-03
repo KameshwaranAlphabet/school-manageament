@@ -1,13 +1,35 @@
 
+"use client";
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BookOpen, Calendar, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { TodaysMenuCard } from "./todays-menu-card";
+import type { SchoolClass } from '@/types';
+import { getClasses } from '@/lib/classes';
+import { Skeleton } from '../ui/skeleton';
 
 export function StaffDashboard() {
     const { user } = useAuth();
+    const [classes, setClasses] = useState<SchoolClass[]>([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        const fetchClasses = async () => {
+            if (!user) return;
+            setLoading(true);
+            const allclasses = await getClasses();
+            const userClasses = allclasses.filter(c => c.teacherId === user.id);
+            setClasses(userClasses);
+            setLoading(false);
+        };
+        fetchClasses();
+    }, [user]);
+
+
   return (
     <div className="p-4 md:p-8">
       <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Welcome, {user?.name.split(' ')[0]}!</h1>
@@ -20,15 +42,31 @@ export function StaffDashboard() {
               <BookOpen className="h-5 w-5 text-primary" />
               Your Classes
             </CardTitle>
-            <CardDescription>View and manage your classes.</CardDescription>
+            <CardDescription>An overview of the classes you teach.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ul className="space-y-2">
-                <li className="flex justify-between items-center"><span>Grade 10 - Math</span> <Button variant="outline" size="sm">View</Button></li>
-                <li className="flex justify-between items-center"><span>Grade 8 - Science</span> <Button variant="outline" size="sm">View</Button></li>
-                <li className="flex justify-between items-center"><span>Grade 12 - History</span> <Button variant="outline" size="sm">View</Button></li>
-            </ul>
-             <Button className="mt-4 w-full">Manage Classes</Button>
+            {loading ? (
+                 <div className="space-y-2">
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                    <Skeleton className="h-8 w-full" />
+                </div>
+            ) : (
+                <ul className="space-y-2">
+                    {classes.slice(0, 3).map(cls => (
+                         <li key={cls.id} className="flex justify-between items-center">
+                            <span>{cls.name}</span> 
+                             <Button variant="outline" size="sm" asChild>
+                                <Link href={`/my-classes?classId=${cls.id}`}>View</Link>
+                            </Button>
+                        </li>
+                    ))}
+                    {classes.length === 0 && <p className="text-sm text-muted-foreground">You are not assigned to any classes.</p>}
+                </ul>
+            )}
+             <Button className="mt-4 w-full" asChild>
+                <Link href="/my-classes">Manage Classes</Link>
+             </Button>
           </CardContent>
         </Card>
 

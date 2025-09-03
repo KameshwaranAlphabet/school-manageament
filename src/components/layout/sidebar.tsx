@@ -21,6 +21,7 @@ import {
   Megaphone,
   PanelLeft,
   Salad,
+  BookOpen,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -56,6 +57,12 @@ const navItems: NavItem[] = [
     icon: Salad,
     label: "Cafeteria",
     roles: ["admin", "staff", "student", "parent"],
+  },
+  {
+    href: "/my-classes",
+    icon: BookOpen,
+    label: "My Classes",
+    roles: ["staff"],
   },
   {
     href: "/users",
