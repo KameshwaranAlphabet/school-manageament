@@ -25,6 +25,7 @@ import {
   BookMarked,
   CheckSquare,
   HardHat,
+  Clock,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -59,6 +60,12 @@ const navItems: NavItem[] = [
     href: "/attendance",
     icon: CheckSquare,
     label: "Attendance",
+    roles: ["admin", "staff", "student", "parent"],
+  },
+  {
+    href: "/timetable",
+    icon: Clock,
+    label: "Timetable",
     roles: ["admin", "staff", "student", "parent"],
   },
   {

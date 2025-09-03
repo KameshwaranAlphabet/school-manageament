@@ -191,3 +191,34 @@ export type SchoolHoliday = {
     title: string;
     type: 'holiday' | 'no-school' | 'exam';
 };
+
+// Timetable Module Types
+export type Subject = {
+    id: string;
+    name: string;
+};
+
+export type Room = {
+    id: string;
+    name: string; // e.g., "Classroom 1A", "Chemistry Lab"
+};
+
+export type TimetableViewType = 'class' | 'teacher' | 'room';
+
+export type TimetableEntry = {
+    id: string;
+    day: 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday';
+    period: number; // e.g., 1 to 8
+    subjectId: string;
+    teacherId: string;
+    roomId: string;
+    classId: string; // The class this entry belongs to (for teacher/room views)
+    duration?: number; // For double/triple periods
+};
+
+export type Timetable = {
+    id: string;
+    type: TimetableViewType;
+    refId: string; // e.g., classId, teacherId, or roomId
+    entries: TimetableEntry[];
+};

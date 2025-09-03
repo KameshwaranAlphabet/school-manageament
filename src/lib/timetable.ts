@@ -1,0 +1,128 @@
+
+import { faker } from '@faker-js/faker';
+import type { Timetable, TimetableEntry, Subject, Room, User, SchoolClass, TimetableViewType } from '@/types';
+import { getSubjects } from './subjects';
+import { getRooms } from './rooms';
+import { getUsers } from './users';
+import { getClasses } from './classes';
+
+let mockTimetables: Timetable[] = [];
+let areTimetablesGenerated = false;
+
+const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+const generateTimetables = async () => {
+    if (areTimetablesGenerated) return;
+
+    const subjects = await getSubjects();
+    const rooms = await getRooms();
+    const allUsers = await getUsers();
+    const teachers = allUsers.filter(u => u.role === 'staff');
+    const classes = await getClasses();
+
+    if (!subjects.length || !rooms.length || !teachers.length || !classes.length) {
+        console.error("Missing base data to generate timetables.");
+        return;
+    }
+
+    const classTimetables: Timetable[] = [];
+
+    for (const schoolClass of classes) {
+        const entries: TimetableEntry[] = [];
+        const classSubjects = faker.helpers.arrayElements(subjects, 5); // Each class has 5 subjects for simplicity
+
+        for (const day of daysOfWeek) {
+            const dailySchedule = new Set<string>(); // Used to track teacher/room usage for the day
+            for (let period = 1; period <= 8; period++) {
+                if (Math.random() > 0.85) continue; // 15% chance of a free period
+
+                // Find an available teacher and room
+                let assignedTeacher: User | undefined;
+                let assignedRoom: Room | undefined;
+                let assignedSubject: Subject | undefined;
+
+                // Simple greedy assignment - not guaranteed to be conflict-free in a real scenario
+                for (const subject of faker.helpers.shuffle(classSubjects)) {
+                     const teacher = faker.helpers.arrayElement(teachers);
+                     const room = faker.helpers.arrayElement(rooms);
+                     
+                     const teacherKey = `${day}-${period}-${teacher.id}`;
+                     const roomKey = `${day}-${period}-${room.id}`;
+
+                     if (!dailySchedule.has(teacherKey) && !dailySchedule.has(roomKey)) {
+                         assignedTeacher = teacher;
+                         assignedRoom = room;
+                         assignedSubject = subject;
+                         dailySchedule.add(teacherKey);
+                         dailySchedule.add(roomKey);
+                         break;
+                     }
+                }
+                
+                if (assignedTeacher && assignedRoom && assignedSubject) {
+                    entries.push({
+                        id: faker.string.uuid(),
+                        day,
+                        period,
+                        subjectId: assignedSubject.id,
+                        teacherId: assignedTeacher.id,
+                        roomId: assignedRoom.id,
+                        classId: schoolClass.id
+                    });
+                }
+            }
+        }
+        
+        classTimetables.push({
+            id: faker.string.uuid(),
+            type: 'class',
+            refId: schoolClass.id,
+            entries
+        });
+    }
+
+    // Now, derive teacher and room timetables from class timetables
+    const teacherTimetables = new Map<string, Timetable>();
+    const roomTimetables = new Map<string, Timetable>();
+
+    classTimetables.forEach(classTt => {
+        classTt.entries.forEach(entry => {
+            // Teacher timetable
+            if (!teacherTimetables.has(entry.teacherId)) {
+                teacherTimetables.set(entry.teacherId, {
+                    id: faker.string.uuid(),
+                    type: 'teacher',
+                    refId: entry.teacherId,
+                    entries: []
+                });
+            }
+            teacherTimetables.get(entry.teacherId)!.entries.push(entry);
+
+            // Room timetable
+             if (!roomTimetables.has(entry.roomId)) {
+                roomTimetables.set(entry.roomId, {
+                    id: faker.string.uuid(),
+                    type: 'room',
+                    refId: entry.roomId,
+                    entries: []
+                });
+            }
+            roomTimetables.get(entry.roomId)!.entries.push(entry);
+        });
+    });
+
+    mockTimetables = [
+        ...classTimetables,
+        ...Array.from(teacherTimetables.values()),
+        ...Array.from(roomTimetables.values())
+    ];
+
+    areTimetablesGenerated = true;
+};
+
+export const getTimetables = async (): Promise<Timetable[]> => {
+    if (!areTimetablesGenerated) {
+        await generateTimetables();
+    }
+    return Promise.resolve(mockTimetables);
+};
