@@ -221,24 +221,24 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
               />
             )}
 
-            <DialogFooter className="sm:justify-between pt-4">
-              <div>
-                {user && (
-                  <Button type="button" variant="secondary" onClick={handleGenerateTempPassword}>
-                    <KeyRound className="mr-2 h-4 w-4" />
-                    Generate Temporary Password
+            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
+                <div>
+                  {user && (
+                    <Button type="button" variant="secondary" onClick={handleGenerateTempPassword} className="w-full sm:w-auto">
+                      <KeyRound className="mr-2 h-4 w-4" />
+                      Generate Temporary Password
+                    </Button>
+                  )}
+                </div>
+                <div className="flex justify-end gap-2">
+                  <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+                    Cancel
                   </Button>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
-                  Cancel
-                </Button>
-                <Button type="submit" disabled={isSaving}>
-                  {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {user ? "Save Changes" : "Create User"}
-                </Button>
-              </div>
+                  <Button type="submit" disabled={isSaving}>
+                    {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {user ? "Save Changes" : "Create User"}
+                  </Button>
+                </div>
             </DialogFooter>
           </form>
         </Form>
