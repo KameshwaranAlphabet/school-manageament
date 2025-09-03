@@ -118,7 +118,15 @@ export function AppSidebar() {
               alt="MyaLphabet"
               width={213}
               height={53}
-              className="object-contain w-full h-auto"
+              className="object-contain w-full h-auto dark:hidden"
+              priority
+            />
+            <Image
+              src="https://www.myalphabet.school/static/media/alphabet-logo-white.450314fd7272c6a47d50.png"
+              alt="MyaLphabet"
+              width={213}
+              height={53}
+              className="object-contain w-full h-auto hidden dark:block"
               priority
             />
           </div>
