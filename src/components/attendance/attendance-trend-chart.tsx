@@ -5,12 +5,21 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip, Legend, Responsive
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
 import { Skeleton } from '../ui/skeleton';
 
+type TimeRange = 'today' | 'week' | 'month';
+
 interface AttendanceTrendChartProps {
     trendData: { date: string, present: number, absent: number, late: number, early_exit: number }[];
     loading: boolean;
+    timeRange: TimeRange;
 }
 
-export function AttendanceTrendChart({ trendData, loading }: AttendanceTrendChartProps) {
+const titles: Record<TimeRange, { title: string, description: string }> = {
+    today: { title: "Today's Attendance", description: "Hourly breakdown of attendance today." },
+    week: { title: "Weekly Attendance Trend", description: "A summary of attendance over the last 7 days." },
+    month: { title: "Monthly Attendance Trend", description: "A summary of attendance records this month." },
+}
+
+export function AttendanceTrendChart({ trendData, loading, timeRange }: AttendanceTrendChartProps) {
     if (loading) {
         return (
             <Card>
@@ -28,8 +37,8 @@ export function AttendanceTrendChart({ trendData, loading }: AttendanceTrendChar
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Weekly Attendance Trend</CardTitle>
-                <CardDescription>A summary of attendance records over the last 7 days.</CardDescription>
+                <CardTitle>{titles[timeRange].title}</CardTitle>
+                <CardDescription>{titles[timeRange].description}</CardDescription>
             </CardHeader>
             <CardContent>
                 <ResponsiveContainer width="100%" height={350}>

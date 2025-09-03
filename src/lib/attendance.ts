@@ -1,7 +1,7 @@
 
 import { faker } from '@faker-js/faker';
 import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, AttendanceDispute } from '@/types';
-import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays } from 'date-fns';
+import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, differenceInDays } from 'date-fns';
 import { getUsers } from './users';
 import { getClasses } from './classes';
 
@@ -62,20 +62,22 @@ const generateMockData = async () => {
 
     // Generate some disputes for absent/late records
     const disputableRecords = mockAttendanceRecords.filter(r => r.status === 'absent' || r.status === 'late');
-    const disputeReasons = [
-        "I was present in class, there must be a mistake.",
-        "I had a doctor's appointment and submitted a note.",
-        "I was marked late but I arrived on time.",
-        "My bus was delayed, which caused me to be late."
-    ];
     for (let i = 0; i < 5; i++) {
         const record = faker.helpers.arrayElement(disputableRecords);
         if(!record) continue;
+        const existingDispute = mockDisputes.find(d => d.attendanceRecordId === record.id);
+        if(existingDispute) continue;
+        
         mockDisputes.push({
             id: faker.string.uuid(),
             studentId: record.studentId,
             attendanceRecordId: record.id,
-            reason: faker.helpers.arrayElement(disputeReasons),
+            reason: faker.helpers.arrayElement([
+                "I was present in class, there must be a mistake.",
+                "I had a doctor's appointment and submitted a note.",
+                "I was marked late but I arrived on time.",
+                "My bus was delayed, which caused me to be late."
+            ]),
             submittedAt: new Date(record.date.getTime() + 24 * 60 * 60 * 1000), // Submitted next day
             status: 'pending'
         })
@@ -145,10 +147,9 @@ export const clearAttendance = async (classId: string, studentId: string, date: 
     return { success: initialLength > mockAttendanceRecords.length };
 };
 
-export const getDailyAttendanceSummary = async (date: Date): Promise<Record<AttendanceStatus, number>> => {
+export const getAttendanceSummary = async (startDate: Date, endDate: Date): Promise<Record<string, number>> => {
     if (!areRecordsGenerated) await generateMockData();
-    const dateStr = format(date, 'yyyy-MM-dd');
-    const records = mockAttendanceRecords.filter(r => format(r.date, 'yyyy-MM-dd') === dateStr);
+    const records = mockAttendanceRecords.filter(r => r.date >= startDate && r.date <= endDate);
     
     const summary: Record<AttendanceStatus, number> = {
         present: 0,
@@ -157,37 +158,56 @@ export const getDailyAttendanceSummary = async (date: Date): Promise<Record<Atte
         early_exit: 0,
     };
     
+    // Use a Set to count unique student attendances per day
+    const dailyUnique = new Set<string>();
+
     records.forEach(record => {
-        summary[record.status]++;
+        const key = `${format(record.date, 'yyyy-MM-dd')}-${record.studentId}`;
+        if (!dailyUnique.has(key)) {
+            summary[record.status]++;
+            dailyUnique.add(key);
+        }
     });
 
     return summary;
 };
 
-export const getWeeklyAttendanceTrend = async (date: Date): Promise<{date: string, present: number, absent: number, late: number, early_exit: number}[]> => {
+export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promise<{date: string, present: number, absent: number, late: number, early_exit: number}[]> => {
     if (!areRecordsGenerated) await generateMockData();
-    const weekData: {date: string, present: number, absent: number, late: number, early_exit: number}[] = [];
+    const trendData: {date: string, present: number, absent: number, late: number, early_exit: number}[] = [];
     
-    for (let i = 6; i >= 0; i--) {
-        const day = subDays(date, i);
-        const dateStr = format(day, 'yyyy-MM-dd');
-        const records = mockAttendanceRecords.filter(r => format(r.date, 'yyyy-MM-dd') === dateStr);
-        
-        const present = records.filter(r => r.status === 'present').length;
-        const absent = records.filter(r => r.status === 'absent').length;
-        const late = records.filter(r => r.status === 'late').length;
-        const early_exit = records.filter(r => r.status === 'early_exit').length;
-        
-        weekData.push({
-            date: format(day, 'MMM d'),
-            present,
-            absent,
-            late,
-            early_exit,
-        });
+    const days = eachDayOfInterval({ start: startDate, end: endDate });
+
+    if (differenceInDays(endDate, startDate) <= 8) { // Daily trend for a week or less
+        for (const day of days) {
+            const records = mockAttendanceRecords.filter(r => isSameDay(r.date, day));
+            
+            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
+            records.forEach(r => summary[r.status]++);
+
+            trendData.push({
+                date: format(day, 'MMM d'),
+                ...summary,
+            });
+        }
+    } else { // Weekly trend for a month
+        let currentWeekStart = startOfWeek(startDate, { weekStartsOn: 1 });
+        while(currentWeekStart <= endDate) {
+            const currentWeekEnd = endOfWeek(currentWeekStart, { weekStartsOn: 1 });
+            const weekRecords = mockAttendanceRecords.filter(r => r.date >= currentWeekStart && r.date <= currentWeekEnd);
+            
+            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
+            weekRecords.forEach(r => summary[r.status]++);
+
+            trendData.push({
+                date: `Wk ${format(currentWeekStart, 'w')}`,
+                ...summary,
+            });
+            currentWeekStart = addDays(currentWeekStart, 7);
+        }
     }
 
-    return weekData;
+    return trendData;
 };
 
 export const getAttendanceDisputes = async (): Promise<AttendanceDispute[]> => {
