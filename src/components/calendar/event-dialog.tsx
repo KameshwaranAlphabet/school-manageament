@@ -119,6 +119,7 @@ export function EventDialog({
   };
   
   const canCreateEvent = user?.role === 'admin' || user?.role === 'staff';
+  const canDeleteEvent = user?.role === 'admin';
 
   const onSubmit = (data: EventFormData) => {
     if (!canCreateEvent) return;
@@ -127,7 +128,7 @@ export function EventDialog({
   };
   
   const handleDelete = () => {
-    if (event && canCreateEvent) {
+    if (event && canDeleteEvent) {
         onDelete(event.id);
         onClose();
     }
@@ -255,14 +256,14 @@ export function EventDialog({
                     )}
                 />
 
-                <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                      <FormField
                         control={form.control}
                         name="start"
                         render={({ field }) => (
                         <FormItem>
                             <FormLabel>Start Date & Time</FormLabel>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 gap-2">
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <FormControl>
@@ -294,7 +295,7 @@ export function EventDialog({
                         render={({ field }) => (
                          <FormItem>
                             <FormLabel>End Date & Time</FormLabel>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            <div className="grid grid-cols-1 gap-2">
                                 <Popover>
                                     <PopoverTrigger asChild>
                                         <FormControl>
@@ -352,7 +353,7 @@ export function EventDialog({
 
                 <DialogFooter className="sm:justify-between pt-4">
                     <div>
-                        {event && (
+                        {event && canDeleteEvent && (
                             <Button
                                 type="button"
                                 variant="destructive"
