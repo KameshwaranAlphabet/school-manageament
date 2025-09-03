@@ -10,8 +10,6 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarFooter,
-  SidebarTrigger,
-  SidebarRail,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import type { Role } from "@/types";
@@ -20,7 +18,6 @@ import {
   Calendar,
   Users,
   Megaphone,
-  PanelLeft,
   Salad,
   BookOpen,
   MessageSquare,
@@ -111,17 +108,16 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarRail />
       {/* Header with Logo */}
       <SidebarHeader className="flex items-center justify-between px-4 py-3 border-b">
         <Link href="/dashboard" className="flex items-center gap-2">
           {/* Logo image only (4:1 ratio logo) */}
-          <div className="w-[120px] group-data-[collapsible=icon]:w-10 transition-all duration-300">
+          <div className="w-[160px] group-data-[collapsible=icon]:w-10 transition-all duration-300">
             <Image
               src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png"
               alt="MyaLphabet"
-              width={120}
-              height={30}
+              width={160}
+              height={40}
               className="object-contain w-full h-auto"
               priority
             />
