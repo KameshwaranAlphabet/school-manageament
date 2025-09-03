@@ -2,6 +2,7 @@
 import { faker } from '@faker-js/faker';
 import type { PointCriterion, PointEvent, User } from '@/types';
 import { getUsers } from './users';
+import { getHouses } from './houses';
 
 let mockCriteria: PointCriterion[] = [
     // Positive
@@ -113,4 +114,43 @@ export const awardPoints = async (studentId: string, criteriaId: string, assigne
     student.totalPoints += newEvent.points;
 
     return Promise.resolve(newEvent);
+};
+
+export const awardPointsToHouse = async (houseId: string, points: number, reason: string, assignedById: string) => {
+    if (!areEventsGenerated) {
+        await generateInitialEvents();
+    }
+    
+    // Create a new criterion for this bulk award
+    const criterion: PointCriterion = {
+        id: faker.string.uuid(),
+        name: `Admin Award: ${reason}`,
+        points,
+        active: false, // This is a one-off criterion
+        createdBy: assignedById,
+    };
+    mockCriteria.push(criterion);
+
+    const allUsers = await getUsers();
+    const studentsInHouse = allUsers.filter(u => u.role === 'student' && u.houseId === houseId);
+
+    const events: PointEvent[] = [];
+    studentsInHouse.forEach(student => {
+        const newEvent: PointEvent = {
+            id: faker.string.uuid(),
+            studentId: student.id,
+            points: criterion.points,
+            criteriaId: criterion.id,
+            assignedBy: assignedById,
+            timestamp: new Date(),
+        };
+        events.push(newEvent);
+
+        if (!student.totalPoints) student.totalPoints = 0;
+        student.totalPoints += newEvent.points;
+    });
+
+    mockPointEvents.unshift(...events);
+
+    return { success: true, count: studentsInHouse.length };
 };

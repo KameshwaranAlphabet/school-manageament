@@ -14,8 +14,11 @@ import { getUsers } from "@/lib/users";
 import { AwardPointsDialog } from "@/components/houses/award-points-dialog";
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/hooks/use-auth';
+import { BulkAwardDialog } from '@/components/houses/bulk-award-dialog';
 
 export default function HousesPage() {
+    const { user } = useAuth();
     const [houses, setHouses] = useState<House[]>([]);
     const [recentEvents, setRecentEvents] = useState<PointEvent[]>([]);
     const [studentLeaderboard, setStudentLeaderboard] = useState<User[]>([]);
@@ -58,7 +61,12 @@ export default function HousesPage() {
                         Fostering community and positive behavior through healthy competition.
                     </p>
                 </div>
-                <AwardPointsDialog onPointsAwarded={handlePointsAwarded} />
+                <div className="flex items-center gap-2">
+                    {user?.role === 'admin' && (
+                        <BulkAwardDialog onPointsAwarded={handlePointsAwarded} houses={houses} />
+                    )}
+                    <AwardPointsDialog onPointsAwarded={handlePointsAwarded} />
+                </div>
             </div>
 
             <div className="space-y-8">
