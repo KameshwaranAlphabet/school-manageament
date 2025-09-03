@@ -61,8 +61,8 @@ const generateUsers = () => {
     });
 
     // Teachers
-    teacherNames.forEach(name => {
-        const id = faker.string.uuid();
+    teacherNames.forEach((name, index) => {
+        const id = `user-staff-${String(index + 1).padStart(2, '0')}`;
         mockUsers.push({
             id,
             name,
@@ -80,8 +80,8 @@ const generateUsers = () => {
 
     // Students and Parents
     studentNames.forEach((name, index) => {
-        const studentId = faker.string.uuid();
-        const parentId = faker.string.uuid();
+        const studentId = `user-student-${String(index + 1).padStart(2, '0')}`;
+        const parentId = `user-parent-${String(index + 1).padStart(2, '0')}`;
         const studentLastName = name.split(' ').slice(1).join(' ') || name.split(' ')[0];
 
         const student: User = {
@@ -119,10 +119,8 @@ const generateUsers = () => {
     mockUsers.push(...students, ...parents);
 };
 
-generateUsers();
-
 export const getUsers = async (): Promise<User[]> => {
-    if(mockUsers.length <= 1) { // Only admin
+    if(mockUsers.length === 0) {
         generateUsers();
     }
     return Promise.resolve(mockUsers);
