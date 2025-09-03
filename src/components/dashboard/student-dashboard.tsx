@@ -9,8 +9,17 @@ import { useAuth } from "@/hooks/use-auth";
 import { TodaysMenuCard } from "./todays-menu-card";
 import { HouseRaceCard } from "./house-race-card";
 import { MessagesCard } from "./messages-card";
+import { AnnouncementsCard } from "./announcements-card";
+import type { Announcement, SchoolEvent } from "@/types";
+import { LeaderboardCard } from "./leaderboard-card";
+import { UpcomingEventsCard } from "./upcoming-events-card";
 
-export function StudentDashboard() {
+interface StudentDashboardProps {
+  announcements: Announcement[];
+  events: SchoolEvent[];
+}
+
+export function StudentDashboard({ announcements, events }: StudentDashboardProps) {
     const { user } = useAuth();
 
   return (
@@ -19,42 +28,20 @@ export function StudentDashboard() {
       <p className="mb-8 text-muted-foreground">Ready for a great day of learning?</p>
 
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-xl">
-              <Calendar className="h-5 w-5 text-primary" />
-              Today's Schedule
-            </CardTitle>
-            <CardDescription>Your classes and events for today.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-3">
-                <li className="flex items-start gap-3">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-green-500" />
-                    <div>
-                        <p className="font-medium">Math Class</p>
-                        <p className="text-sm text-muted-foreground">9:00 AM - 10:00 AM</p>
-                    </div>
-                </li>
-                 <li className="flex items-start gap-3">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-blue-500" />
-                    <div>
-                        <p className="font-medium">School Assembly</p>
-                        <p className="text-sm text-muted-foreground">10:15 AM - 10:45 AM</p>
-                    </div>
-                </li>
-            </ul>
-            <Button asChild className="mt-4 w-full"><Link href="/calendar">View Full Calendar</Link></Button>
-          </CardContent>
-        </Card>
-        
-        <HouseRaceCard />
+        <div className="lg:col-span-2 space-y-6">
+            <UpcomingEventsCard events={events} />
+            <LeaderboardCard />
+        </div>
         
         <div className="lg:col-span-1 space-y-6">
+            <AnnouncementsCard announcements={announcements} />
             <MessagesCard />
-            <TodaysMenuCard />
         </div>
       </div>
+       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <HouseRaceCard />
+            <TodaysMenuCard />
+       </div>
     </div>
   );
 }
