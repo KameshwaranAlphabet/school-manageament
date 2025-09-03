@@ -111,7 +111,7 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
                 />
             </aside>
             <main className={cn(
-                "flex-col",
+                "flex flex-col",
                 !selectedConversation ? "hidden md:flex" : "flex"
             )}>
                 {selectedConversation ? (

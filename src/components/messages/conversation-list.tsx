@@ -48,7 +48,7 @@ export function ConversationList({
                         <span className="sr-only">New Message</span>
                      </Button>
                 </div>
-                <Input placeholder="Search..." />
+                <Input placeholder="Search conversations..." />
             </div>
             <ScrollArea className="flex-1">
                 {conversations.map(convo => {
