@@ -24,8 +24,8 @@ interface TimetableViewProps {
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const periods = Array.from({ length: 8 }, (_, i) => i + 1);
 
-const BreakColumn = ({ title, icon: Icon }: { title: string, icon: React.ElementType }) => (
-    <div className="flex flex-col items-center justify-center h-full text-muted-foreground bg-muted/30 p-1">
+const BreakColumn = ({ title, icon: Icon, className }: { title: string, icon: React.ElementType, className?: string }) => (
+    <div className={cn("flex flex-col items-center justify-center h-full text-muted-foreground bg-muted/30 p-1", className)}>
         <Icon className="w-5 h-5" />
         <span className="text-xs font-medium mt-1 [writing-mode:vertical-lr] rotate-180">{title}</span>
     </div>
@@ -111,15 +111,12 @@ export function TimetableView({
                     <div className="p-2 bg-card"></div>
                     
                     {/* Period headers */}
-                    {periods.map(period => (
-                        <React.Fragment key={`period-header-${period}`}>
-                            <div className="p-2 text-center font-semibold bg-card min-w-[100px]">
-                                Period {period}
-                            </div>
-                            {period === 2 && <div className="p-1 text-center font-semibold bg-card row-span-1"></div>}
-                            {period === 4 && <div className="p-1 text-center font-semibold bg-card row-span-1"></div>}
-                        </React.Fragment>
-                    ))}
+                    {periods.slice(0, 2).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
+                    <BreakColumn title="Snack Break" icon={Coffee} className="row-span-1 bg-card" />
+                    {periods.slice(2, 4).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
+                    <BreakColumn title="Lunch Break" icon={Sandwich} className="row-span-1 bg-card" />
+                    {periods.slice(4).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
+
 
                     {/* Day headers and cells */}
                     {daysOfWeek.map(day => (
