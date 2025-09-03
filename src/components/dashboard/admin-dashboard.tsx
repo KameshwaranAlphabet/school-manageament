@@ -4,17 +4,20 @@ import { Calendar, Annoyed, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ActivityFeed } from "./activity-feed";
-import type { Activity } from "@/types";
+import type { Activity, User } from "@/types";
 import { TodaysMenuCard } from "./todays-menu-card";
+import { useAuth } from "@/hooks/use-auth";
 
 interface AdminDashboardProps {
   activities: Activity[];
 }
 
 export function AdminDashboard({ activities }: AdminDashboardProps) {
+  const { user } = useAuth();
   return (
     <div className="p-4 md:p-8">
-      <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Admin Dashboard</h1>
+       <h1 className="mb-4 text-2xl md:text-3xl font-bold tracking-tight">Hi, {user?.name.split(' ')[0]}!</h1>
+      <p className="mb-8 text-muted-foreground">Here's the administrative overview of the school.</p>
       <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
         <Card>
           <CardHeader>

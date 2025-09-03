@@ -25,7 +25,11 @@ export function DashboardClient({ activities }: DashboardClientProps) {
       case "parent":
         return <ParentDashboard />;
       default:
-        return <div>Loading dashboard...</div>;
+        return (
+            <div className="flex h-screen w-full items-center justify-center">
+                <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            </div>
+        );
     }
   };
 
