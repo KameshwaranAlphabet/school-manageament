@@ -11,12 +11,7 @@ const generateClasses = async () => {
     const users = await getUsers();
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
-    const departments: Department[] = ['PYP', 'MYP', 'DP'];
     
-    const pypSubjects = ['Homeroom', 'Mathematics', 'English', 'Science', 'Social Studies'];
-    const mypSubjects = ['Language & Literature', 'Mathematics', 'Integrated Sciences', 'Individuals & Societies', 'Physical & Health Education'];
-    const dpSubjects = ['Theory of Knowledge', 'History HL', 'Physics SL', 'English A LAL HL', 'Math AA SL'];
-
     if (teachers.length === 0 || students.length === 0) return;
 
     let teacherIndex = 0;
@@ -29,7 +24,7 @@ const generateClasses = async () => {
             id: faker.string.uuid(),
             name: name,
             description: `A standard curriculum for ${name}.`,
-            teacherId: teacher.id,
+            teacherId: teacher.id, // Assign a homeroom teacher
             studentIds: studentIds,
             grade: grade,
             department: department,
@@ -37,7 +32,7 @@ const generateClasses = async () => {
         
         mockClasses.push(newClass);
 
-        // Assign class to teacher
+        // Assign class to teacher's responsibilities (as homeroom)
         if (!teacher.classIds) teacher.classIds = [];
         teacher.classIds.push(newClass.id);
         
@@ -51,37 +46,35 @@ const generateClasses = async () => {
         });
     };
 
-    // Distribute all students across grades 1-12
-    const studentsByGrade: Record<string, User[]> = {};
+    // Distribute all students across grades 1-12 and sections A/B
+    const studentsByGradeAndSection: Record<string, User[]> = {};
     students.forEach((student, index) => {
         const gradeLevel = (index % 12) + 1;
-        const grade = `Grade ${gradeLevel}`;
-        if (!studentsByGrade[grade]) {
-            studentsByGrade[grade] = [];
+        const section = (index % 2 === 0) ? 'A' : 'B';
+        const gradeSectionKey = `Grade ${gradeLevel} ${section}`;
+        if (!studentsByGradeAndSection[gradeSectionKey]) {
+            studentsByGradeAndSection[gradeSectionKey] = [];
         }
-        studentsByGrade[grade].push(student);
+        studentsByGradeAndSection[gradeSectionKey].push(student);
     });
 
-    // Create classes for each grade
+    // Create classes for each grade and section
     for (let gradeLevel = 1; gradeLevel <= 12; gradeLevel++) {
-        const grade = `Grade ${gradeLevel}`;
-        const gradeStudents = studentsByGrade[grade] || [];
-        if (gradeStudents.length === 0) continue;
+        for (const section of ['A', 'B']) {
+            const grade = `Grade ${gradeLevel}`;
+            const className = `${grade} ${section}`;
+            const gradeStudents = studentsByGradeAndSection[className] || [];
+            
+            if (gradeStudents.length === 0) continue;
 
-        const studentIds = gradeStudents.map(s => s.id);
+            const studentIds = gradeStudents.map(s => s.id);
+            let department: Department;
 
-        if (gradeLevel <= 5) { // PYP
-            pypSubjects.forEach(subject => {
-                createClass(`${grade} ${subject}`, grade, 'PYP', studentIds);
-            });
-        } else if (gradeLevel <= 10) { // MYP
-            mypSubjects.forEach(subject => {
-                createClass(`${grade} ${subject}`, grade, 'MYP', studentIds);
-            });
-        } else { // DP
-            dpSubjects.forEach(subject => {
-                createClass(`${grade} ${subject}`, grade, 'DP', studentIds);
-            });
+            if (gradeLevel <= 5) department = 'PYP';
+            else if (gradeLevel <= 10) department = 'MYP';
+            else department = 'DP';
+            
+            createClass(className, grade, department, studentIds);
         }
     }
 };
@@ -94,7 +87,7 @@ export const getClasses = async (): Promise<SchoolClass[]> => {
     if (mockClasses.length === 0) {
         await generateClasses();
     }
-    return Promise.resolve(mockClasses);
+    return Promise.resolve(mockClasses.sort((a,b) => a.name.localeCompare(b.name)));
 };
 
 export const addClass = async (classData: Omit<SchoolClass, 'id'>): Promise<SchoolClass> => {
