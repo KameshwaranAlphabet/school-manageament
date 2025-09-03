@@ -8,10 +8,10 @@ const generateUsers = () => {
     if (mockUsers.length > 0) return;
 
     mockUsers = [
-        { id: 'user-admin-01', name: 'Admin User', email: 'admin@alphabetschool.edu', role: 'admin', avatarUrl: `https://i.pravatar.cc/150?u=admin` },
-        { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff`, canPostAnnouncements: true },
-        { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student`, parentIds: ['user-parent-01'] },
-        { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent`, childrenIds: ['user-student-01'] },
+        { id: 'user-admin-01', name: 'Admin User', email: 'admin@alphabetschool.edu', role: 'admin', avatarUrl: `https://i.pravatar.cc/150?u=admin`, lastSeen: faker.date.recent({ days: 1 }) },
+        { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff`, canPostAnnouncements: true, lastSeen: faker.date.recent({ days: 1 }) },
+        { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student`, parentIds: ['user-parent-01'], lastSeen: faker.date.recent({ days: 1 }) },
+        { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent`, childrenIds: ['user-student-01'], lastSeen: faker.date.recent({ days: 1 }) },
     ];
     
     for (let i = 0; i < 20; i++) {
@@ -30,6 +30,7 @@ const generateUsers = () => {
             avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
             classIds: [],
             canPostAnnouncements: isStaff ? faker.datatype.boolean() : undefined,
+            lastSeen: faker.date.recent({ days: 7 }),
         });
     }
 };
@@ -51,6 +52,7 @@ export const addUser = async (user: Omit<User, 'id' | 'avatarUrl'>): Promise<Use
         ...user, 
         id,
         avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
+        lastSeen: new Date(),
     };
     mockUsers = [newUser, ...mockUsers];
     return Promise.resolve(newUser);

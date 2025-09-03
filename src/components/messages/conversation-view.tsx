@@ -9,7 +9,7 @@ import { Button } from '../ui/button';
 import { ArrowLeft, Send, Loader2 } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { format } from 'date-fns';
+import { format, formatDistanceToNowStrict } from 'date-fns';
 
 interface ConversationViewProps {
     conversation: Conversation;
@@ -22,6 +22,11 @@ interface ConversationViewProps {
 }
 
 const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
+
+const formatLastSeen = (date?: Date) => {
+    if (!date) return null;
+    return `last seen ${formatDistanceToNowStrict(date, { addSuffix: true })}`;
+};
 
 export function ConversationView({
     conversation,
@@ -66,10 +71,13 @@ export function ConversationView({
                     <AvatarImage src={otherParticipant?.avatarUrl} />
                     <AvatarFallback>{getInitials(otherParticipant?.name || '')}</AvatarFallback>
                 </Avatar>
-                <h2 className="text-lg font-semibold">{otherParticipant?.name}</h2>
+                <div>
+                    <h2 className="text-lg font-semibold">{otherParticipant?.name}</h2>
+                    <p className="text-xs text-muted-foreground">{formatLastSeen(otherParticipant?.lastSeen)}</p>
+                </div>
             </header>
             <main className="flex-1 overflow-y-auto p-4 bg-muted/20">
-                 <ScrollArea className="h-[calc(100vh_-_220px)]" viewportRef={scrollViewportRef}>
+                 <ScrollArea className="h-[calc(100vh_-_236px)]" viewportRef={scrollViewportRef}>
                      <div className="px-4 space-y-4">
                         {isLoading ? (
                             <div className="flex justify-center items-center h-full">

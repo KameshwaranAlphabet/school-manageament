@@ -7,6 +7,7 @@ export type User = {
   email: string;
   role: Role;
   avatarUrl?: string;
+  lastSeen?: Date;
   // For parents, list of their children's IDs
   childrenIds?: string[];
   // For students, list of their parents' IDs
