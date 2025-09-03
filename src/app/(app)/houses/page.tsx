@@ -10,10 +10,12 @@ import { getUsers } from "@/lib/users";
 import { AwardPointsDialog } from "@/components/houses/award-points-dialog";
 
 export default async function HousesPage() {
-    const houses = await getHouses();
-    const recentEvents = await getRecentPointEvents();
-    const studentLeaderboard = await getStudentLeaderboard();
-    const allUsers = await getUsers();
+    const [houses, recentEvents, studentLeaderboard, allUsers] = await Promise.all([
+        getHouses(),
+        getRecentPointEvents(),
+        getStudentLeaderboard(),
+        getUsers()
+    ]);
 
     return (
         <div className="p-4 md:p-8">
