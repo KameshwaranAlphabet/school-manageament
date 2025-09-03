@@ -226,7 +226,7 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
                   {user && (
                     <Button type="button" variant="secondary" onClick={handleGenerateTempPassword} className="w-full sm:w-auto">
                       <KeyRound className="mr-2 h-4 w-4" />
-                      Generate Temporary Password
+                      Temp Password
                     </Button>
                   )}
                 </div>
