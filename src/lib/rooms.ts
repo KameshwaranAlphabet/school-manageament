@@ -1,7 +1,8 @@
 
+import { faker } from '@faker-js/faker';
 import type { Room } from '@/types';
 
-const mockRooms: Room[] = [
+let mockRooms: Room[] = [
     { id: 'room-1', name: 'Classroom 1A' },
     { id: 'room-2', name: 'Classroom 1B' },
     { id: 'room-3', name: 'Classroom 2A' },
@@ -20,5 +21,25 @@ const mockRooms: Room[] = [
 ];
 
 export const getRooms = async (): Promise<Room[]> => {
-    return Promise.resolve(mockRooms);
+    return Promise.resolve(mockRooms.sort((a, b) => a.name.localeCompare(b.name)));
+};
+
+export const addRoom = async (name: string): Promise<Room> => {
+    const newRoom: Room = {
+        id: faker.string.uuid(),
+        name,
+    };
+    mockRooms.push(newRoom);
+    return Promise.resolve(newRoom);
+};
+
+export const updateRoom = async (updatedRoom: Room): Promise<Room> => {
+    mockRooms = mockRooms.map(r => r.id === updatedRoom.id ? updatedRoom : r);
+    return Promise.resolve(updatedRoom);
+};
+
+export const deleteRoom = async (roomId: string): Promise<{ success: boolean }> => {
+    const initialLength = mockRooms.length;
+    mockRooms = mockRooms.filter(r => r.id !== roomId);
+    return Promise.resolve({ success: mockRooms.length < initialLength });
 };

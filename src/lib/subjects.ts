@@ -1,7 +1,8 @@
 
+import { faker } from '@faker-js/faker';
 import type { Subject } from '@/types';
 
-const mockSubjects: Subject[] = [
+let mockSubjects: Subject[] = [
     { id: 'sub-1', name: 'Mathematics' },
     { id: 'sub-2', name: 'English' },
     { id: 'sub-3', name: 'Science' },
@@ -20,5 +21,25 @@ const mockSubjects: Subject[] = [
 ];
 
 export const getSubjects = async (): Promise<Subject[]> => {
-    return Promise.resolve(mockSubjects);
+    return Promise.resolve(mockSubjects.sort((a,b) => a.name.localeCompare(b.name)));
+};
+
+export const addSubject = async (name: string): Promise<Subject> => {
+    const newSubject: Subject = {
+        id: faker.string.uuid(),
+        name,
+    };
+    mockSubjects.push(newSubject);
+    return Promise.resolve(newSubject);
+};
+
+export const updateSubject = async (updatedSubject: Subject): Promise<Subject> => {
+    mockSubjects = mockSubjects.map(s => s.id === updatedSubject.id ? updatedSubject : s);
+    return Promise.resolve(updatedSubject);
+};
+
+export const deleteSubject = async (subjectId: string): Promise<{ success: boolean }> => {
+    const initialLength = mockSubjects.length;
+    mockSubjects = mockSubjects.filter(s => s.id !== subjectId);
+    return Promise.resolve({ success: mockSubjects.length < initialLength });
 };
