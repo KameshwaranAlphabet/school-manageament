@@ -11,42 +11,81 @@ const generateClasses = async () => {
     const users = await getUsers();
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
-    const departments: Department[] = ['PYP', 'MYP', 'DP', 'EYP - PC', 'EYP - SMC'];
-    const subjects = ['Mathematics', 'English Language Arts', 'Science', 'History', 'Geography', 'Art', 'Music', 'Physical Education'];
+    const departments: Department[] = ['PYP', 'MYP', 'DP'];
+    
+    const pypSubjects = ['Homeroom', 'Mathematics', 'English', 'Science', 'Social Studies'];
+    const mypSubjects = ['Language & Literature', 'Mathematics', 'Integrated Sciences', 'Individuals & Societies', 'Physical & Health Education'];
+    const dpSubjects = ['Theory of Knowledge', 'History HL', 'Physics SL', 'English A LAL HL', 'Math AA SL'];
 
-    if (teachers.length === 0) return;
+    if (teachers.length === 0 || students.length === 0) return;
 
-    for (let i = 0; i < 10; i++) {
-        const gradeNumber = faker.number.int({ min: 1, max: 12 });
-        const classStudents = faker.helpers.arrayElements(students, faker.number.int({ min: 5, max: 15 }));
+    let teacherIndex = 0;
 
+    const createClass = (name: string, grade: string, department: Department, studentIds: string[]) => {
+        if (teacherIndex >= teachers.length) teacherIndex = 0; // Cycle through teachers
+        const teacher = teachers[teacherIndex++];
+        
         const newClass: SchoolClass = {
             id: faker.string.uuid(),
-            name: `Grade ${gradeNumber} ${faker.helpers.arrayElement(subjects)}`,
-            description: `A standard curriculum for Grade ${gradeNumber} ${faker.helpers.arrayElement(subjects)}.`,
-            teacherId: faker.helpers.arrayElement(teachers).id,
-            studentIds: classStudents.map(s => s.id),
-            grade: `Grade ${gradeNumber}`,
-            department: faker.helpers.arrayElement(departments),
+            name: name,
+            description: `A standard curriculum for ${name}.`,
+            teacherId: teacher.id,
+            studentIds: studentIds,
+            grade: grade,
+            department: department,
         };
         
         mockClasses.push(newClass);
 
-        // Assign this class to the students and teacher
-        const teacher = users.find(u => u.id === newClass.teacherId);
-        if (teacher) {
-            if (!teacher.classIds) teacher.classIds = [];
-            teacher.classIds.push(newClass.id);
-        }
-        classStudents.forEach(student => {
-            const studentUser = users.find(u => u.id === student.id);
+        // Assign class to teacher
+        if (!teacher.classIds) teacher.classIds = [];
+        teacher.classIds.push(newClass.id);
+        
+        // Assign class to students
+        studentIds.forEach(studentId => {
+            const studentUser = users.find(u => u.id === studentId);
             if (studentUser) {
                 if (!studentUser.classIds) studentUser.classIds = [];
                 studentUser.classIds.push(newClass.id);
             }
         });
+    };
+
+    // Distribute all students across grades 1-12
+    const studentsByGrade: Record<string, User[]> = {};
+    students.forEach((student, index) => {
+        const gradeLevel = (index % 12) + 1;
+        const grade = `Grade ${gradeLevel}`;
+        if (!studentsByGrade[grade]) {
+            studentsByGrade[grade] = [];
+        }
+        studentsByGrade[grade].push(student);
+    });
+
+    // Create classes for each grade
+    for (let gradeLevel = 1; gradeLevel <= 12; gradeLevel++) {
+        const grade = `Grade ${gradeLevel}`;
+        const gradeStudents = studentsByGrade[grade] || [];
+        if (gradeStudents.length === 0) continue;
+
+        const studentIds = gradeStudents.map(s => s.id);
+
+        if (gradeLevel <= 5) { // PYP
+            pypSubjects.forEach(subject => {
+                createClass(`${grade} ${subject}`, grade, 'PYP', studentIds);
+            });
+        } else if (gradeLevel <= 10) { // MYP
+            mypSubjects.forEach(subject => {
+                createClass(`${grade} ${subject}`, grade, 'MYP', studentIds);
+            });
+        } else { // DP
+            dpSubjects.forEach(subject => {
+                createClass(`${grade} ${subject}`, grade, 'DP', studentIds);
+            });
+        }
     }
-}
+};
+
 
 // Note: This needs to be called, but since it's async, we can't do it at the top level.
 // We will call it inside getClasses to ensure data is generated.

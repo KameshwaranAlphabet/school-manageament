@@ -68,8 +68,9 @@ const generateMockData = async () => {
         "I was marked late but I arrived on time.",
         "My bus was delayed, which caused me to be late."
     ];
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 5; i++) {
         const record = faker.helpers.arrayElement(disputableRecords);
+        if(!record) continue;
         mockDisputes.push({
             id: faker.string.uuid(),
             studentId: record.studentId,
