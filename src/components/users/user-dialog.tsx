@@ -36,6 +36,7 @@ import { Loader2, KeyRound } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 const userSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
@@ -53,8 +54,6 @@ interface UserDialogProps {
   onSave: (user: Omit<User, "id">) => void;
   user?: User | null;
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
   const { toast } = useToast();
@@ -139,7 +138,7 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
              <div className="flex flex-col sm:flex-row items-center gap-4">
                 <Avatar className="h-16 w-16 shrink-0">
                     <AvatarImage src={avatarUrl || undefined} alt={name} />
-                    <AvatarFallback className="text-xl">{getInitials(name)}</AvatarFallback>
+                    <AvatarFallback className={`text-xl ${getUserColor(name)}`}>{getUserInitials(name)}</AvatarFallback>
                 </Avatar>
                 <div className="w-full">
                     <FormField

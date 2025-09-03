@@ -8,6 +8,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "../ui/avatar";
 import { ScrollArea } from "../ui/scroll-area";
 import { format } from "date-fns";
 import { Button } from "../ui/button";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 interface ClasswiseAttendanceDialogProps {
     isOpen: boolean;
@@ -18,8 +19,6 @@ interface ClasswiseAttendanceDialogProps {
     allUsers: User[];
     allClasses: SchoolClass[];
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function ClasswiseAttendanceDialog({
     isOpen,
@@ -73,7 +72,7 @@ export function ClasswiseAttendanceDialog({
                                                      <li key={record.id} className="flex items-center gap-3">
                                                         <Avatar>
                                                             <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                                            <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                                            <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                                         </Avatar>
                                                         <div>
                                                             <p className="font-medium">{student.name}</p>

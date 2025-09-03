@@ -56,7 +56,6 @@ const generateUsers = () => {
         name: 'Admin User',
         email: 'admin@alphabet.school',
         role: 'admin',
-        avatarUrl: `https://i.pravatar.cc/150?u=user-admin-01`,
         lastSeen: faker.date.recent({ days: 1 })
     });
 
@@ -68,7 +67,6 @@ const generateUsers = () => {
             name,
             email: generateEmail(name),
             role: 'staff',
-            avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
             classIds: [],
             canPostAnnouncements: faker.datatype.boolean(),
             lastSeen: faker.date.recent({ days: 7 }),
@@ -89,7 +87,6 @@ const generateUsers = () => {
             name,
             email: generateEmail(name),
             role: 'student',
-            avatarUrl: `https://i.pravatar.cc/150?u=${studentId}`,
             classIds: [],
             parentIds: [parentId],
             totalPoints: 0,
@@ -109,7 +106,6 @@ const generateUsers = () => {
             name: parentName,
             email: generateEmail(parentName),
             role: 'parent',
-            avatarUrl: `https://i.pravatar.cc/150?u=${parentId}`,
             childrenIds: [studentId],
             lastSeen: faker.date.recent({ days: 7 }),
         };
@@ -131,7 +127,7 @@ export const addUser = async (user: Omit<User, 'id'>): Promise<User> => {
     const newUser: User = { 
         ...user, 
         id,
-        avatarUrl: user.avatarUrl || `https://i.pravatar.cc/150?u=${id}`,
+        avatarUrl: user.avatarUrl || undefined,
         lastSeen: new Date(),
     };
     mockUsers = [newUser, ...mockUsers];

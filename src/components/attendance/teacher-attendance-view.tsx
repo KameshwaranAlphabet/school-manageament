@@ -14,7 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { getAttendanceForClass, markAttendance, clearAttendance } from '@/lib/attendance';
 import { useToast } from '@/hooks/use-toast';
-import { cn } from '@/lib/utils';
+import { cn, getUserInitials, getUserColor } from '@/lib/utils';
 import { ScrollArea } from '../ui/scroll-area';
 
 interface TeacherAttendanceViewProps {
@@ -22,8 +22,6 @@ interface TeacherAttendanceViewProps {
     allClasses: SchoolClass[];
     allUsers: User[];
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 const statusIcons: Record<AttendanceStatus, React.ReactNode> = {
     present: <UserCheck className="h-5 w-5 text-green-500" />,
@@ -150,7 +148,7 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                                                 <div className="flex items-center gap-3">
                                                     <Avatar className="h-9 w-9">
                                                         <AvatarImage src={student.avatarUrl} />
-                                                        <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                                        <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                                     </Avatar>
                                                     <div>
                                                         <p className="font-medium">{student.name}</p>

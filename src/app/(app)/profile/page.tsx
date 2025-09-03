@@ -13,10 +13,13 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
+import { getUserInitials, getUserColor } from "@/lib/utils";
+
 
 const profileSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters long."),
   email: z.string().email("Please enter a valid email address."),
+  avatarUrl: z.string().url({ message: "Please enter a valid URL." }).or(z.literal("")).optional(),
 });
 
 type ProfileFormData = z.infer<typeof profileSchema>;
@@ -31,12 +34,10 @@ export default function ProfilePage() {
     defaultValues: {
       name: user?.name || "",
       email: user?.email || "",
+      avatarUrl: user?.avatarUrl || "",
     },
   });
 
-  const getInitials = (name: string) => {
-    return name.split(' ').map((n) => n[0]).join('');
-  };
   
   const onSubmit = async (data: ProfileFormData) => {
     if (!user) return;
@@ -74,7 +75,7 @@ export default function ProfilePage() {
           <div className="flex items-center gap-4 mb-8">
             <Avatar className="h-20 w-20">
               <AvatarImage src={user.avatarUrl} alt={user.name} />
-              <AvatarFallback className="text-2xl">{getInitials(user.name)}</AvatarFallback>
+              <AvatarFallback className={`text-2xl ${getUserColor(user.name)}`}>{getUserInitials(user.name)}</AvatarFallback>
             </Avatar>
             <div>
                 <h2 className="text-xl font-bold">{user.name}</h2>
@@ -83,6 +84,19 @@ export default function ProfilePage() {
           </div>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+               <FormField
+                  control={form.control}
+                  name="avatarUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Avatar URL</FormLabel>
+                      <FormControl>
+                        <Input placeholder="https://example.com/your-photo.png" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
               <FormField
                 control={form.control}
                 name="name"

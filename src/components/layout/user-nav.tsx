@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { useAuth } from "@/hooks/use-auth"
 import Link from "next/link";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 export function UserNav() {
     const { user, logout } = useAuth()
@@ -26,17 +27,13 @@ export function UserNav() {
         return null
     }
 
-    const getInitials = (name: string) => {
-        return name ? name.split(' ').map(n => n[0]).join('') : '';
-    }
-
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative h-8 w-8 rounded-full">
           <Avatar className="h-9 w-9">
             <AvatarImage src={user.avatarUrl} alt={user.name} />
-            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+            <AvatarFallback className={getUserColor(user.name)}>{getUserInitials(user.name)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

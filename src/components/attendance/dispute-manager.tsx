@@ -9,6 +9,7 @@ import { Button } from '../ui/button';
 import { Check, X, ShieldQuestion } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { Skeleton } from '../ui/skeleton';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface DisputeManagerProps {
     disputes: AttendanceDispute[];
@@ -16,8 +17,6 @@ interface DisputeManagerProps {
     onResolve: (disputeId: string, status: 'approved' | 'rejected') => void;
     loading: boolean;
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function DisputeManager({ disputes, allUsers, onResolve, loading }: DisputeManagerProps) {
     const getUser = (id: string) => allUsers.find(u => u.id === id);
@@ -48,12 +47,13 @@ export function DisputeManager({ disputes, allUsers, onResolve, loading }: Dispu
                         <div className="space-y-1 px-6">
                             {disputes.map(dispute => {
                                 const student = getUser(dispute.studentId);
+                                if (!student) return null;
                                 return (
                                     <div key={dispute.id} className="p-3 rounded-lg border bg-card hover:bg-muted/50">
                                         <div className="flex items-start gap-3">
                                             <Avatar className="h-9 w-9 mt-1">
                                                 <AvatarImage src={student?.avatarUrl} />
-                                                <AvatarFallback>{getInitials(student?.name || '')}</AvatarFallback>
+                                                <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                             </Avatar>
                                             <div className="flex-1">
                                                 <p className="text-sm font-semibold">{student?.name}</p>

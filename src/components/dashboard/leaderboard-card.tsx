@@ -12,8 +12,8 @@ import { Skeleton } from '../ui/skeleton';
 import { Button } from '../ui/button';
 import Link from 'next/link';
 import { TrendingUp } from 'lucide-react';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 const medalColors = ["text-amber-400", "text-slate-400", "text-amber-600"];
 
 export function LeaderboardCard() {
@@ -66,7 +66,7 @@ export function LeaderboardCard() {
                                    </div>
                                    <Avatar className="h-10 w-10">
                                        <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                       <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                       <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                    </Avatar>
                                    <div className="flex-1">
                                        <p className="font-medium">{student.name}</p>

@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Edit, Megaphone } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../ui/tooltip";
 import { ScrollArea } from "../ui/scroll-area";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 interface UsersTableProps {
   users: User[];
@@ -30,10 +31,7 @@ const roleColors: Record<Role, "default" | "secondary" | "destructive" | "outlin
 }
 
 export function UsersTable({ users, onEditUser }: UsersTableProps) {
-    const getInitials = (name: string) => {
-        return name ? name.split(' ').map(n => n[0]).join('') : '';
-    }
-
+    
   return (
     <div className="rounded-md border">
         <TooltipProvider>
@@ -64,7 +62,7 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
                                     <div className="flex items-center gap-3">
                                         <Avatar>
                                             <AvatarImage src={user.avatarUrl} alt={user.name} />
-                                            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                                            <AvatarFallback className={getUserColor(user.name)}>{getUserInitials(user.name)}</AvatarFallback>
                                         </Avatar>
                                     <div>
                                         <span className="font-medium">{user.name}</span>

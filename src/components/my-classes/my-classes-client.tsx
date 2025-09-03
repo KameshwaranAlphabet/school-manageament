@@ -8,13 +8,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Skeleton } from '../ui/skeleton';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface MyClassesClientProps {
     initialClasses: SchoolClass[];
     initialUsers: User[];
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClientProps) {
     const { user } = useAuth();
@@ -79,7 +78,7 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
                                     <div key={student.id} className="flex items-center gap-3 p-2 rounded-md border">
                                         <Avatar className="h-9 w-9">
                                             <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                            <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                            <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                         </Avatar>
                                         <div>
                                             <p className="font-medium">{student.name}</p>

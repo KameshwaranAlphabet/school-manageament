@@ -10,6 +10,7 @@ import { getPointCriteria } from "@/lib/points";
 import { useEffect, useState } from "react";
 import type { PointCriterion } from "@/types";
 import { ScrollArea } from "../ui/scroll-area";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 interface RecentEventsProps {
     events: PointEvent[];
@@ -32,8 +33,7 @@ export function RecentEvents({ events, allUsers, houses }: RecentEventsProps) {
     const getUserById = (id: string) => allUsers.find(u => u.id === id);
     const getCriterionById = (id: string) => criteria.find(c => c.id === id);
     const getHouseById = (id?: string) => houses.find(h => h.id === id);
-    const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
-
+    
     return (
         <Card className="flex flex-col">
             <CardHeader>
@@ -55,7 +55,7 @@ export function RecentEvents({ events, allUsers, houses }: RecentEventsProps) {
                                 <li key={event.id} className="flex items-center gap-4">
                                     <Avatar className="h-10 w-10 border-2" style={{ borderColor: house?.color }}>
                                         <AvatarImage src={student.avatarUrl} />
-                                        <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                        <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                     </Avatar>
                                     <div className="flex-1">
                                         <p className="text-sm">

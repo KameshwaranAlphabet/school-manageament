@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Medal } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
+import { getUserInitials, getUserColor } from "@/lib/utils";
 
 interface StudentLeaderboardProps {
     leaderboard: User[];
@@ -16,8 +17,7 @@ interface StudentLeaderboardProps {
 export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardProps) {
 
     const getHouseById = (id?: string) => houses.find(h => h.id === id);
-    const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
-
+    
     const medalColors = ["text-amber-400", "text-slate-400", "text-amber-600"];
 
     return (
@@ -56,7 +56,7 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                                             <div className="flex items-center gap-3">
                                                 <Avatar className="h-9 w-9">
                                                     <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                                    <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                                    <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                                 </Avatar>
                                                 <div>
                                                     <p className="font-medium">{student.name}</p>

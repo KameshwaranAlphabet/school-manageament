@@ -9,6 +9,7 @@ import { Skeleton } from '../ui/skeleton';
 import { memo } from 'react';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface AnnouncementsListProps {
     announcements: Announcement[];
@@ -25,10 +26,6 @@ const categoryColors: Record<string, string> = {
 }
 
 function AnnouncementsListComponent({ announcements, loading, onReadMore }: AnnouncementsListProps) {
-
-    const getInitials = (name: string) => {
-        return name.split(' ').map((n) => n[0]).join('');
-    };
 
     if (loading) {
         return (
@@ -90,7 +87,7 @@ function AnnouncementsListComponent({ announcements, loading, onReadMore }: Anno
                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
                             <Avatar className="h-8 w-8">
                                 <AvatarImage src={announcement.authorAvatar} />
-                                <AvatarFallback>{getInitials(announcement.author)}</AvatarFallback>
+                                <AvatarFallback className={getUserColor(announcement.author)}>{getUserInitials(announcement.author)}</AvatarFallback>
                             </Avatar>
                             <div>
                                 <span className="font-semibold text-foreground">{announcement.author}</span>

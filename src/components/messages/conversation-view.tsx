@@ -12,6 +12,7 @@ import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNowStrict, isSameDay } from 'date-fns';
 import Image from 'next/image';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface ConversationViewProps {
     conversation: Conversation;
@@ -22,8 +23,6 @@ interface ConversationViewProps {
     isLoading: boolean;
     onBack: () => void;
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 const formatLastSeen = (date?: Date) => {
     if (!date) return "Online";
@@ -92,7 +91,7 @@ export function ConversationView({
                 </Button>
                 <Avatar className="h-10 w-10 border">
                     <AvatarImage src={otherParticipant?.avatarUrl} />
-                    <AvatarFallback>{getInitials(otherParticipant?.name || '')}</AvatarFallback>
+                    <AvatarFallback className={getUserColor(otherParticipant?.name || '')}>{getUserInitials(otherParticipant?.name || '')}</AvatarFallback>
                 </Avatar>
                 <div>
                     <h2 className="text-lg font-semibold">{otherParticipant?.name}</h2>
@@ -121,10 +120,10 @@ export function ConversationView({
                                     isCurrentUser ? "justify-end" : "justify-start",
                                     isFirstInGroup ? 'mt-8' : 'mt-2'
                                 )}>
-                                    {!isCurrentUser && isLastInGroup && (
+                                    {!isCurrentUser && isLastInGroup && sender && (
                                         <Avatar className="h-8 w-8 self-end">
                                             <AvatarImage src={sender?.avatarUrl} />
-                                            <AvatarFallback>{getInitials(sender?.name || '')}</AvatarFallback>
+                                            <AvatarFallback className={getUserColor(sender.name)}>{getUserInitials(sender.name)}</AvatarFallback>
                                         </Avatar>
                                     )}
                                      <div className={cn(

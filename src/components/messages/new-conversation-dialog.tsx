@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Button } from '../ui/button';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface NewConversationDialogProps {
     isOpen: boolean;
@@ -17,8 +17,6 @@ interface NewConversationDialogProps {
     allClasses: SchoolClass[];
     onSelectRecipient: (recipient: User) => void;
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function NewConversationDialog({
     isOpen,
@@ -120,7 +118,7 @@ export function NewConversationDialog({
                                     >
                                         <Avatar>
                                             <AvatarImage src={user.avatarUrl} alt={user.name} />
-                                            <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
+                                            <AvatarFallback className={getUserColor(user.name)}>{getUserInitials(user.name)}</AvatarFallback>
                                         </Avatar>
                                         <div>
                                             <p className="font-semibold">{user.name}</p>

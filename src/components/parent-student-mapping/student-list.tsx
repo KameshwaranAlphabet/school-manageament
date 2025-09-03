@@ -5,6 +5,7 @@ import type { User } from '@/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface StudentListProps {
     students: User[];
@@ -13,10 +14,7 @@ interface StudentListProps {
 }
 
 export function StudentList({ students, selectedStudentId, onSelectStudent }: StudentListProps) {
-     const getInitials = (name: string) => {
-        return name ? name.split(' ').map(n => n[0]).join('') : '';
-    }
-
+    
     return (
         <ScrollArea className="h-[500px] w-full rounded-md border">
             <div className="p-2">
@@ -33,7 +31,7 @@ export function StudentList({ students, selectedStudentId, onSelectStudent }: St
                     >
                          <Avatar className="h-8 w-8">
                             <AvatarImage src={student.avatarUrl} alt={student.name} />
-                            <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                            <AvatarFallback className={getUserColor(student.name, selectedStudentId === student.id)}>{getUserInitials(student.name)}</AvatarFallback>
                         </Avatar>
                         {student.name}
                     </button>

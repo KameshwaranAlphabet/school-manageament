@@ -19,11 +19,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Badge } from '../ui/badge';
 import { useAuth } from '@/hooks/use-auth';
-
-const getInitials = (name: string) => {
-    return name ? name.split(' ').map(n => n[0]).join('') : '';
-}
-
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 export function NotificationBell() {
     const { user } = useAuth();
@@ -92,7 +88,7 @@ export function NotificationBell() {
                         <DropdownMenuItem key={activity.id} className="flex items-start gap-3 p-2">
                              <Avatar className="h-8 w-8 mt-1">
                                 <AvatarImage src={activity.userAvatar} />
-                                <AvatarFallback>{getInitials(activity.userName)}</AvatarFallback>
+                                <AvatarFallback className={getUserColor(activity.userName)}>{getUserInitials(activity.userName)}</AvatarFallback>
                             </Avatar>
                             <div className="flex-1 whitespace-normal">
                                 <p className="text-sm">

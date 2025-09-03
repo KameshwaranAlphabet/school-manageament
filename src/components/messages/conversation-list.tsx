@@ -10,6 +10,7 @@ import { format, isToday, isYesterday } from 'date-fns';
 import { Input } from '../ui/input';
 import { Camera, PenSquare } from 'lucide-react';
 import { Button } from '../ui/button';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 interface ConversationListProps {
     conversations: Conversation[];
@@ -19,8 +20,6 @@ interface ConversationListProps {
     onSelectConversation: (conversation: Conversation) => void;
     onNewMessage: () => void;
 }
-
-const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 const formatTimestamp = (date: Date) => {
     if (isToday(date)) return format(date, 'p');
@@ -89,7 +88,7 @@ export function ConversationList({
                             <div className="relative shrink-0">
                                 <Avatar className="h-12 w-12 border">
                                     <AvatarImage src={otherParticipant.avatarUrl} />
-                                    <AvatarFallback>{getInitials(otherParticipant.name)}</AvatarFallback>
+                                    <AvatarFallback className={getUserColor(otherParticipant.name)}>{getUserInitials(otherParticipant.name)}</AvatarFallback>
                                 </Avatar>
                                 {isUnread && <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-primary ring-2 ring-card" />}
                             </div>

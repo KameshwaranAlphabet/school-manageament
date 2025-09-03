@@ -6,6 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Button } from '../ui/button';
 import { Trash2 } from 'lucide-react';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
+import { getUserInitials, getUserColor } from '@/lib/utils';
 
 
 interface AnnouncementDialogProps {
@@ -22,10 +23,6 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
         onDelete(announcement.id);
     }
     
-    const getInitials = (name: string) => {
-        return name.split(' ').map((n) => n[0]).join('');
-    };
-
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent className="sm:max-w-2xl">
@@ -34,7 +31,7 @@ export function AnnouncementDialog({ announcement, isOpen, onClose, onDelete, us
                     <div className="flex items-center gap-2 pt-2 text-sm text-muted-foreground">
                          <Avatar className="h-8 w-8">
                             <AvatarImage src={announcement.authorAvatar} />
-                            <AvatarFallback>{getInitials(announcement.author)}</AvatarFallback>
+                            <AvatarFallback className={getUserColor(announcement.author)}>{getUserInitials(announcement.author)}</AvatarFallback>
                         </Avatar>
                         <div>
                             <span className="font-semibold text-foreground">{announcement.author}</span>
