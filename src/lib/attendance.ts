@@ -136,6 +136,15 @@ export const markAttendance = async (classId: string, studentId: string, date: D
     return newRecord;
 };
 
+export const clearAttendance = async (classId: string, studentId: string, date: Date): Promise<{ success: boolean }> => {
+    if (!areRecordsGenerated) await generateMockData();
+    const initialLength = mockAttendanceRecords.length;
+    mockAttendanceRecords = mockAttendanceRecords.filter(rec => 
+        !(rec.classId === classId && rec.studentId === studentId && isSameDay(rec.date, date))
+    );
+    return { success: initialLength > mockAttendanceRecords.length };
+};
+
 export const getDailyAttendanceSummary = async (date: Date): Promise<Record<AttendanceStatus, number>> => {
     if (!areRecordsGenerated) await generateMockData();
     const dateStr = format(date, 'yyyy-MM-dd');

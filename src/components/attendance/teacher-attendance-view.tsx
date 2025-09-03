@@ -8,11 +8,11 @@ import { Button } from '@/components/ui/button';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { format, isToday } from 'date-fns';
-import { Calendar as CalendarIcon, Loader2, UserCheck, UserX, Clock, Annoyed } from 'lucide-react';
+import { Calendar as CalendarIcon, Loader2, UserCheck, UserX, Clock, Annoyed, Trash2 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import { getAttendanceForClass, markAttendance } from '@/lib/attendance';
+import { getAttendanceForClass, markAttendance, clearAttendance } from '@/lib/attendance';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -79,6 +79,25 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
             }
         });
     };
+
+    const handleClearAttendance = (studentId: string) => {
+        setAttendanceRecords(prev => {
+            const newMap = new Map(prev);
+            newMap.delete(studentId);
+            return newMap;
+        });
+        startTransition(async () => {
+            if (!selectedClassId) return;
+            try {
+                await clearAttendance(selectedClassId, studentId, selectedDate);
+                toast({
+                    title: `Cleared attendance for ${allUsers.find(u=>u.id === studentId)?.name}`,
+                });
+            } catch {
+                toast({ variant: 'destructive', title: 'Failed to clear attendance.' });
+            }
+        });
+    }
     
     return (
         <Card>
@@ -154,6 +173,15 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                                                         {label}
                                                     </Button>
                                                 ))}
+                                                 <Button 
+                                                    variant={'ghost'}
+                                                    size="icon"
+                                                    onClick={() => handleClearAttendance(student.id)}
+                                                    disabled={isPending || !attendanceRecords.has(student.id)}
+                                                    className="sm:ml-2 text-muted-foreground hover:text-destructive"
+                                                >
+                                                    <Trash2 className="h-4 w-4" />
+                                                </Button>
                                             </div>
                                         </TableCell>
                                     </TableRow>
