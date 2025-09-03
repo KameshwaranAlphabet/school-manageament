@@ -9,6 +9,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 import { getPointCriteria } from "@/lib/points";
 import { useEffect, useState } from "react";
 import type { PointCriterion } from "@/types";
+import { ScrollArea } from "../ui/scroll-area";
 
 interface RecentEventsProps {
     events: PointEvent[];
@@ -34,47 +35,49 @@ export function RecentEvents({ events, allUsers, houses }: RecentEventsProps) {
     const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
     return (
-        <Card>
+        <Card className="flex flex-col">
             <CardHeader>
                 <CardTitle>Recent Activity</CardTitle>
                 <CardDescription>Latest point awards and deductions.</CardDescription>
             </CardHeader>
-            <CardContent>
-                <ul className="space-y-4">
-                   {events.map(event => {
-                       const student = getUserById(event.studentId);
-                       const assigner = getUserById(event.assignedBy);
-                       const criterion = getCriterionById(event.criteriaId);
-                       const house = getHouseById(student?.houseId);
+            <CardContent className="flex-grow p-0">
+                <ScrollArea className="h-[364px] px-6">
+                    <ul className="space-y-4">
+                    {events.map(event => {
+                        const student = getUserById(event.studentId);
+                        const assigner = getUserById(event.assignedBy);
+                        const criterion = getCriterionById(event.criteriaId);
+                        const house = getHouseById(student?.houseId);
 
-                       if (!student || !criterion) return null;
+                        if (!student || !criterion) return null;
 
-                       return (
-                            <li key={event.id} className="flex items-center gap-4">
-                                <Avatar className="h-10 w-10 border-2" style={{ borderColor: house?.color }}>
-                                    <AvatarImage src={student.avatarUrl} />
-                                    <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
-                                </Avatar>
-                                <div className="flex-1">
-                                    <p className="text-sm">
-                                        <span className="font-semibold">{student.name}</span>
-                                        <span className={event.points > 0 ? 'text-green-600' : 'text-red-600'}>
-                                            {event.points > 0 ? ` earned ${event.points} points` : ` lost ${Math.abs(event.points)} points`}
-                                        </span>
-                                    </p>
-                                    <p className="text-xs text-muted-foreground">
-                                        For "{criterion.name}" by {assigner?.name} &bull; {formatDistanceToNow(event.timestamp, { addSuffix: true })}
-                                    </p>
-                                </div>
-                                {event.points > 0 ? (
-                                    <TrendingUp className="h-5 w-5 text-green-500" />
-                                ) : (
-                                    <TrendingDown className="h-5 w-5 text-red-500" />
-                                )}
-                            </li>
-                       )
-                   })}
-                </ul>
+                        return (
+                                <li key={event.id} className="flex items-center gap-4">
+                                    <Avatar className="h-10 w-10 border-2" style={{ borderColor: house?.color }}>
+                                        <AvatarImage src={student.avatarUrl} />
+                                        <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className="flex-1">
+                                        <p className="text-sm">
+                                            <span className="font-semibold">{student.name}</span>
+                                            <span className={event.points > 0 ? 'text-green-600' : 'text-red-600'}>
+                                                {event.points > 0 ? ` earned ${event.points} points` : ` lost ${Math.abs(event.points)} points`}
+                                            </span>
+                                        </p>
+                                        <p className="text-xs text-muted-foreground">
+                                            For "{criterion.name}" by {assigner?.name} &bull; {formatDistanceToNow(event.timestamp, { addSuffix: true })}
+                                        </p>
+                                    </div>
+                                    {event.points > 0 ? (
+                                        <TrendingUp className="h-5 w-5 text-green-500" />
+                                    ) : (
+                                        <TrendingDown className="h-5 w-5 text-red-500" />
+                                    )}
+                                </li>
+                        )
+                    })}
+                    </ul>
+                </ScrollArea>
             </CardContent>
         </Card>
     );

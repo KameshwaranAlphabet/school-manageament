@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Medal } from "lucide-react";
+import { ScrollArea } from "../ui/scroll-area";
 
 interface StudentLeaderboardProps {
     leaderboard: User[];
@@ -20,50 +21,56 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
     const medalColors = ["text-amber-400", "text-slate-400", "text-amber-600"];
 
     return (
-        <Card>
+        <Card className="flex flex-col">
             <CardHeader>
                 <CardTitle>Student Leaderboard</CardTitle>
                 <CardDescription>Top students based on points earned.</CardDescription>
             </CardHeader>
-            <CardContent>
-                <Table>
-                    <TableHeader>
-                        <TableRow>
-                            <TableHead className="w-12">Rank</TableHead>
-                            <TableHead>Student</TableHead>
-                            <TableHead className="text-right">Points</TableHead>
-                        </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                        {leaderboard.map((student, index) => {
-                             const house = getHouseById(student.houseId);
-                             return (
-                                <TableRow key={student.id}>
-                                    <TableCell className="font-bold text-lg text-center">
-                                        {index < 3 ? (
-                                            <Medal className={`h-6 w-6 inline-block ${medalColors[index]}`} />
-                                        ) : (
-                                            index + 1
-                                        )}
-                                    </TableCell>
-                                    <TableCell>
-                                         <div className="flex items-center gap-3">
-                                            <Avatar className="h-9 w-9">
-                                                <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                                <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
-                                            </Avatar>
-                                            <div>
-                                                <p className="font-medium">{student.name}</p>
-                                                <p className="text-sm" style={{ color: house?.color }}>{house?.name}</p>
+            <CardContent className="flex-grow flex flex-col p-0">
+                <div className="rounded-md border-b">
+                     <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-12">Rank</TableHead>
+                                <TableHead>Student</TableHead>
+                                <TableHead className="text-right">Points</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                    </Table>
+                </div>
+                <ScrollArea className="flex-grow h-[300px]">
+                    <Table>
+                        <TableBody>
+                            {leaderboard.map((student, index) => {
+                                const house = getHouseById(student.houseId);
+                                return (
+                                    <TableRow key={student.id}>
+                                        <TableCell className="font-bold text-lg text-center w-12">
+                                            {index < 3 ? (
+                                                <Medal className={`h-6 w-6 inline-block ${medalColors[index]}`} />
+                                            ) : (
+                                                index + 1
+                                            )}
+                                        </TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-3">
+                                                <Avatar className="h-9 w-9">
+                                                    <AvatarImage src={student.avatarUrl} alt={student.name} />
+                                                    <AvatarFallback>{getInitials(student.name)}</AvatarFallback>
+                                                </Avatar>
+                                                <div>
+                                                    <p className="font-medium">{student.name}</p>
+                                                    <p className="text-sm" style={{ color: house?.color }}>{house?.name}</p>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </TableCell>
-                                    <TableCell className="text-right font-semibold">{student.totalPoints}</TableCell>
-                                </TableRow>
-                             )
-                        })}
-                    </TableBody>
-                </Table>
+                                        </TableCell>
+                                        <TableCell className="text-right font-semibold">{student.totalPoints}</TableCell>
+                                    </TableRow>
+                                )
+                            })}
+                        </TableBody>
+                    </Table>
+                </ScrollArea>
             </CardContent>
         </Card>
     );
