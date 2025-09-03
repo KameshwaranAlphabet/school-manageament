@@ -1,12 +1,13 @@
 
 import { faker } from '@faker-js/faker';
-import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User } from '@/types';
-import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay } from 'date-fns';
+import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, AttendanceDispute } from '@/types';
+import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays } from 'date-fns';
 import { getUsers } from './users';
 import { getClasses } from './classes';
 
 let mockAttendanceRecords: AttendanceRecord[] = [];
 let mockHolidays: SchoolHoliday[] = [];
+let mockDisputes: AttendanceDispute[] = [];
 let areRecordsGenerated = false;
 
 const generateMockData = async () => {
@@ -15,6 +16,8 @@ const generateMockData = async () => {
     const allUsers = await getUsers();
     const allClasess = await getClasses();
     const teachers = allUsers.filter(u => u.role === 'staff' || u.role === 'admin');
+    const students = allUsers.filter(u => u.role === 'student');
+
 
     const today = new Date();
     const monthStart = startOfMonth(today);
@@ -35,6 +38,8 @@ const generateMockData = async () => {
                     continue; // Skip weekends and holidays
                 }
 
+                if (day > today) continue; // Don't generate for future dates
+
                 const status: AttendanceStatus = faker.helpers.weightedArrayElement([
                     { weight: 85, value: 'present' },
                     { weight: 5, value: 'absent' },
@@ -53,6 +58,26 @@ const generateMockData = async () => {
                 });
             }
         }
+    }
+
+    // Generate some disputes for absent/late records
+    const disputableRecords = mockAttendanceRecords.filter(r => r.status === 'absent' || r.status === 'late');
+    const disputeReasons = [
+        "I was present in class, there must be a mistake.",
+        "I had a doctor's appointment and submitted a note.",
+        "I was marked late but I arrived on time.",
+        "My bus was delayed, which caused me to be late."
+    ];
+    for (let i = 0; i < 3; i++) {
+        const record = faker.helpers.arrayElement(disputableRecords);
+        mockDisputes.push({
+            id: faker.string.uuid(),
+            studentId: record.studentId,
+            attendanceRecordId: record.id,
+            reason: faker.helpers.arrayElement(disputeReasons),
+            submittedAt: new Date(record.date.getTime() + 24 * 60 * 60 * 1000), // Submitted next day
+            status: 'pending'
+        })
     }
     
     areRecordsGenerated = true;
@@ -109,3 +134,70 @@ export const markAttendance = async (classId: string, studentId: string, date: D
     mockAttendanceRecords.push(newRecord);
     return newRecord;
 };
+
+export const getDailyAttendanceSummary = async (date: Date): Promise<Record<AttendanceStatus, number>> => {
+    if (!areRecordsGenerated) await generateMockData();
+    const dateStr = format(date, 'yyyy-MM-dd');
+    const records = mockAttendanceRecords.filter(r => format(r.date, 'yyyy-MM-dd') === dateStr);
+    
+    const summary: Record<AttendanceStatus, number> = {
+        present: 0,
+        absent: 0,
+        late: 0,
+        early_exit: 0,
+    };
+    
+    records.forEach(record => {
+        summary[record.status]++;
+    });
+
+    return summary;
+};
+
+export const getWeeklyAttendanceTrend = async (date: Date): Promise<{date: string, present: number, absent: number}[]> => {
+    if (!areRecordsGenerated) await generateMockData();
+    const weekData: {date: string, present: number, absent: number}[] = [];
+    
+    for (let i = 6; i >= 0; i--) {
+        const day = subDays(date, i);
+        const dateStr = format(day, 'yyyy-MM-dd');
+        const records = mockAttendanceRecords.filter(r => format(r.date, 'yyyy-MM-dd') === dateStr);
+        
+        const present = records.filter(r => r.status === 'present').length;
+        const absent = records.filter(r => r.status === 'absent' || r.status === 'late' || r.status === 'early_exit').length;
+        
+        weekData.push({
+            date: format(day, 'MMM d'),
+            present,
+            absent,
+        });
+    }
+
+    return weekData;
+};
+
+export const getAttendanceDisputes = async (): Promise<AttendanceDispute[]> => {
+    if (!areRecordsGenerated) await generateMockData();
+    return mockDisputes.filter(d => d.status === 'pending');
+};
+
+export const resolveDispute = async (disputeId: string, newStatus: 'approved' | 'rejected', adminId: string): Promise<AttendanceDispute> => {
+    const dispute = mockDisputes.find(d => d.id === disputeId);
+    if (!dispute) throw new Error('Dispute not found');
+    
+    dispute.status = newStatus;
+    dispute.resolvedAt = new Date();
+    dispute.resolvedBy = adminId;
+    
+    if (newStatus === 'approved') {
+        const record = mockAttendanceRecords.find(r => r.id === dispute.attendanceRecordId);
+        if (record) {
+            record.status = 'present';
+            record.isExcused = true;
+            record.isOverride = true;
+        }
+    }
+    
+    return dispute;
+};
+

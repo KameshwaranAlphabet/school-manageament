@@ -2,10 +2,10 @@
 "use client";
 
 import { useAuth } from '@/hooks/use-auth';
-import type { SchoolClass, User, SchoolHoliday } from '@/types';
+import type { SchoolClass, User, SchoolHoliday, AttendanceDispute } from '@/types';
 import { TeacherAttendanceView } from './teacher-attendance-view';
 import { StudentAttendanceView } from './student-attendance-view';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
+import { AdminAttendanceView } from './admin-attendance-view';
 
 interface AttendanceClientProps {
     initialUsers: User[];
@@ -34,10 +34,7 @@ export function AttendanceClient({ initialUsers, initialClasses, initialHolidays
             return <StudentAttendanceView currentUser={user} allUsers={initialUsers} />;
         case 'admin':
             return (
-                <Card>
-                    <CardHeader><CardTitle>Admin Attendance Dashboard</CardTitle></CardHeader>
-                    <CardContent><p className="text-muted-foreground">The admin dashboard with charts and dispute management is under construction.</p></CardContent>
-                </Card>
+                <AdminAttendanceView allUsers={initialUsers} />
             )
         default:
             return <div>You do not have permission to view this page.</div>;
