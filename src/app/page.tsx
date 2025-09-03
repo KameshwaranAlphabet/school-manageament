@@ -80,7 +80,7 @@ export default function LoginPage() {
               <div className="mb-4 flex justify-center">
                   <Logo className="h-10 w-10 text-primary" />
               </div>
-              <CardTitle className="text-2xl">Alphabet School Hub</CardTitle>
+              <CardTitle className="text-2xl">Welcome back</CardTitle>
               <CardDescription>Sign in to access your dashboard</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
