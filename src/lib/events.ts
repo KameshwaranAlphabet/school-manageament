@@ -30,16 +30,13 @@ const generateEvents = async () => {
 
   const categories = await getEventCategories();
   const userIds = ['user-admin-01', 'user-staff-01'];
-  const audiences: EventAudience[] = ['school', 'staff', 'student_parent'];
+  const audiences: EventAudience[] = ['school', 'staff'];
 
   for (let i = 0; i < 50; i++) {
     const startDate = faker.date.between({ from: addDays(monthStart, -30), to: addDays(monthStart, 60) });
     const allDay = Math.random() > 0.5;
     const endDate = allDay ? startDate : faker.date.between({ from: startDate, to: addDays(startDate, 0) });
     
-    // Ensure there's at least one audience
-    const eventAudiences = faker.helpers.arrayElements(audiences, { min: 1, max: 3 });
-
     events.push({
       id: faker.string.uuid(),
       title: faker.helpers.arrayElement(sampleEventTitles),
@@ -49,7 +46,7 @@ const generateEvents = async () => {
       allDay: allDay,
       categoryId: faker.helpers.arrayElement(categories).id,
       createdBy: faker.helpers.arrayElement(userIds),
-      audience: eventAudiences,
+      audience: faker.helpers.arrayElement(audiences),
     });
   }
   mockEvents = events;
