@@ -2,6 +2,7 @@
 import { faker } from '@faker-js/faker';
 import type { House, User } from '@/types';
 import { getUsers } from './users';
+import { getRecentPointEvents } from './points'; // We call this to ensure points are generated
 
 let mockHouses: House[] = [
     { id: 'house-1', name: 'Centaur', color: '#32620F', totalPoints: 0 },
@@ -14,6 +15,9 @@ let mockHouses: House[] = [
 let areStudentsAssigned = false;
 const assignStudentsToHouses = async () => {
     if (areStudentsAssigned) return;
+    
+    // This ensures that the point generation logic runs before we do calculations.
+    await getRecentPointEvents();
 
     const users = await getUsers();
     const students = users.filter(u => u.role === 'student');
@@ -21,9 +25,6 @@ const assignStudentsToHouses = async () => {
     students.forEach((student, index) => {
         const house = mockHouses[index % mockHouses.length];
         student.houseId = house.id;
-        if(student.totalPoints) {
-            house.totalPoints += student.totalPoints;
-        }
     });
 
     areStudentsAssigned = true;

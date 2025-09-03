@@ -29,6 +29,8 @@ const generateInitialEvents = async () => {
     const students = users.filter(u => u.role === 'student');
     const staff = users.filter(u => u.role === 'staff' || u.role === 'admin');
 
+    if (students.length === 0 || staff.length === 0) return;
+
     for (let i = 0; i < 50; i++) {
         const student = faker.helpers.arrayElement(students);
         const criterion = faker.helpers.arrayElement(mockCriteria);
@@ -43,14 +45,19 @@ const generateInitialEvents = async () => {
         };
         
         mockPointEvents.push(event);
-
-        // Update student's total points
-        const studentUser = users.find(u => u.id === student.id);
-        if(studentUser) {
-            if(!studentUser.totalPoints) studentUser.totalPoints = 0;
-            studentUser.totalPoints += criterion.points;
-        }
     }
+    
+    // Tally up all points for each student
+    const studentPoints = new Map<string, number>();
+    mockPointEvents.forEach(event => {
+        const currentPoints = studentPoints.get(event.studentId) || 0;
+        studentPoints.set(event.studentId, currentPoints + event.points);
+    });
+
+    // Update the main user objects
+    students.forEach(student => {
+        student.totalPoints = studentPoints.get(student.id) || 0;
+    });
     
     areEventsGenerated = true;
 };
