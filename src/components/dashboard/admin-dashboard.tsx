@@ -5,9 +5,11 @@ import { useAuth } from "@/hooks/use-auth";
 import { AnnouncementsCard } from "./announcements-card";
 import { AttendanceCard } from "./attendance-card";
 import { UpcomingEventsCard } from "./upcoming-events-card";
+import { HouseRaceCard } from "./house-race-card";
+import { LeaderboardCard } from "./leaderboard-card";
+import { TodaysMenuCard } from "./todays-menu-card";
 
 interface AdminDashboardProps {
-  activities: Activity[];
   announcements: Announcement[];
   events: SchoolEvent[];
   attendanceSummary: Record<string, number>;
@@ -28,7 +30,12 @@ export function AdminDashboard({ announcements, events, attendanceSummary }: Adm
         </div>
         <div className="lg:col-span-1 space-y-6">
             <AnnouncementsCard announcements={announcements} />
+            <TodaysMenuCard />
         </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start mt-6">
+          <HouseRaceCard />
+          <LeaderboardCard />
       </div>
     </div>
   );
