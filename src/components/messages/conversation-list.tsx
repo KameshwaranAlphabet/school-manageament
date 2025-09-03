@@ -68,11 +68,11 @@ export function ConversationList({
                             key={convo.id}
                             onClick={() => onSelectConversation(convo)}
                             className={cn(
-                                "flex items-start gap-3 p-4 cursor-pointer border-l-4 transition-colors",
+                                "flex items-start gap-4 p-4 cursor-pointer border-l-4 transition-colors",
                                 isSelected ? "bg-muted border-primary" : "border-transparent hover:bg-muted/50"
                             )}
                         >
-                            <div className="relative">
+                            <div className="relative shrink-0">
                                 <Avatar className="h-12 w-12 border">
                                     <AvatarImage src={otherParticipant.avatarUrl} />
                                     <AvatarFallback>{getInitials(otherParticipant.name)}</AvatarFallback>
@@ -80,9 +80,9 @@ export function ConversationList({
                                 {isUnread && <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-primary ring-2 ring-card" />}
                             </div>
                             <div className="flex-1 truncate">
-                                <div className="flex justify-between items-baseline">
+                                <div className="flex justify-between items-center">
                                     <p className="font-semibold truncate">{otherParticipant.name}</p>
-                                    <p className="text-xs text-muted-foreground whitespace-nowrap">{formatTimestamp(convo.lastMessage.timestamp)}</p>
+                                    <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
                                 </div>
                                  <p className={cn(
                                      "text-sm text-muted-foreground truncate",
