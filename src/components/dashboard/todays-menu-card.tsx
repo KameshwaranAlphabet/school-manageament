@@ -69,7 +69,6 @@ export function TodaysMenuCard() {
                                     alt={meal.icon || 'meal icon'} 
                                     width={20} 
                                     height={20} 
-                                    unoptimized
                                 />
                                 {meal.type}
                             </h4>

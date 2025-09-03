@@ -60,14 +60,14 @@ export function StudentDashboard() {
           <CardContent>
             <ul className="space-y-3">
                 <li className="flex items-start gap-3">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-event-green" />
+                    <div className="mt-1 h-2 w-2 rounded-full bg-green-500" />
                     <div>
                         <p className="font-medium">Math Class</p>
                         <p className="text-sm text-muted-foreground">9:00 AM - 10:00 AM</p>
                     </div>
                 </li>
                  <li className="flex items-start gap-3">
-                    <div className="mt-1 h-2 w-2 rounded-full bg-event-blue" />
+                    <div className="mt-1 h-2 w-2 rounded-full bg-blue-500" />
                     <div>
                         <p className="font-medium">School Assembly</p>
                         <p className="text-sm text-muted-foreground">10:15 AM - 10:45 AM</p>
