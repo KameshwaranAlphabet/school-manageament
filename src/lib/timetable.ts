@@ -1,4 +1,5 @@
 
+
 import { faker } from '@faker-js/faker';
 import type { Timetable, TimetableEntry, Subject, Room, User, SchoolClass, TimetableViewType } from '@/types';
 import { getSubjects } from './subjects';
@@ -125,4 +126,45 @@ export const getTimetables = async (): Promise<Timetable[]> => {
         await generateTimetables();
     }
     return Promise.resolve(mockTimetables);
+};
+
+export const updateTimetableEntry = async (
+    timetableId: string,
+    day: TimetableEntry['day'],
+    period: number,
+    updatedFields: Partial<Omit<TimetableEntry, 'id' | 'day' | 'period'>>
+): Promise<Timetable> => {
+    const timetable = mockTimetables.find(t => t.id === timetableId);
+    if (!timetable) {
+        throw new Error('Timetable not found');
+    }
+
+    let entry = timetable.entries.find(e => e.day === day && e.period === period);
+
+    if (entry) {
+        // Update existing entry
+        Object.assign(entry, updatedFields);
+    } else {
+        // Create new entry
+        const requiredFields = ['classId', 'subjectId', 'teacherId', 'roomId'];
+        const hasAllRequired = requiredFields.every(field => field in updatedFields);
+
+        if (hasAllRequired) {
+             entry = {
+                id: faker.string.uuid(),
+                day,
+                period,
+                ...updatedFields
+            } as TimetableEntry;
+            timetable.entries.push(entry);
+        } else {
+            // Not enough info to create a new entry, do nothing
+            return timetable;
+        }
+    }
+    
+    // In a real app, you would have to rebuild the derived teacher and room timetables here.
+    // For this mock, we will assume the change is reflected.
+
+    return Promise.resolve(timetable);
 };
