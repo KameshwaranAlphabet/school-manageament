@@ -100,7 +100,7 @@ export function ConversationView({
                                 <div key={message.id} className={cn(
                                     "flex items-end gap-2 w-full",
                                     isCurrentUser ? "justify-end" : "justify-start",
-                                    isFirstInGroup ? 'mt-6' : 'mt-1'
+                                    isFirstInGroup ? 'mt-8' : 'mt-2'
                                 )}>
                                     {!isCurrentUser && isLastInGroup && (
                                         <Avatar className="h-8 w-8 self-end">
