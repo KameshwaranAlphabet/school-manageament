@@ -55,6 +55,7 @@ export function BulkAwardDialog({ onPointsAwarded, houses }: BulkAwardDialogProp
     resolver: zodResolver(bulkAwardSchema),
     defaultValues: {
         reason: "",
+        points: 0,
     }
   });
 
