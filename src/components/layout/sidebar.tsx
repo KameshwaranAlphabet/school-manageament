@@ -23,6 +23,7 @@ import {
   Salad,
   BookOpen,
   MessageSquare,
+  Swords,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -70,6 +71,12 @@ const navItems: NavItem[] = [
     icon: BookOpen,
     label: "My Classes",
     roles: ["staff", "student"],
+  },
+  {
+    href: "/houses",
+    icon: Swords,
+    label: "Houses",
+    roles: ["admin", "staff", "student", "parent"],
   },
   {
     href: "/users",
@@ -147,7 +154,8 @@ export function AppSidebar() {
       {/* Footer */}
       <SidebarFooter className="px-4 py-3 border-t">
         <div className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          © 2025 The aLphabet International School. All rights reserved.
+          MyaLphabet is the application designed and developed by the aLphabet
+          internationaL schooL. All rights reserved.
         </div>
       </SidebarFooter>
     </Sidebar>

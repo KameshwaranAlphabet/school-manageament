@@ -1,0 +1,106 @@
+
+import { faker } from '@faker-js/faker';
+import type { PointCriterion, PointEvent, User } from '@/types';
+import { getUsers } from './users';
+
+let mockCriteria: PointCriterion[] = [
+    // Positive
+    { id: 'crit-1', name: 'Homework Complete', points: 5, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-2', name: 'Class Participation', points: 3, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-3', name: 'Helping a Classmate', points: 4, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-4', name: 'Excellent Test Score', points: 10, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-5', name: 'On-Time Submission', points: 3, active: true, createdBy: 'user-admin-01' },
+    // Negative
+    { id: 'crit-6', name: 'Late to Class', points: -5, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-7', name: 'Incomplete Homework', points: -3, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-8', name: 'Disruptive Behavior', points: -4, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-9', name: 'Unexcused Absence', points: -7, active: true, createdBy: 'user-admin-01' },
+    { id: 'crit-10', name: 'Cheating', points: -10, active: true, createdBy: 'user-admin-01' },
+];
+
+let mockPointEvents: PointEvent[] = [];
+
+// This function generates some initial point events and should be run once.
+let areEventsGenerated = false;
+const generateInitialEvents = async () => {
+    if (areEventsGenerated) return;
+
+    const users = await getUsers();
+    const students = users.filter(u => u.role === 'student');
+    const staff = users.filter(u => u.role === 'staff' || u.role === 'admin');
+
+    for (let i = 0; i < 50; i++) {
+        const student = faker.helpers.arrayElement(students);
+        const criterion = faker.helpers.arrayElement(mockCriteria);
+        
+        const event: PointEvent = {
+            id: faker.string.uuid(),
+            studentId: student.id,
+            points: criterion.points,
+            criteriaId: criterion.id,
+            assignedBy: faker.helpers.arrayElement(staff).id,
+            timestamp: faker.date.recent({ days: 30 }),
+        };
+        
+        mockPointEvents.push(event);
+
+        // Update student's total points
+        const studentUser = users.find(u => u.id === student.id);
+        if(studentUser) {
+            if(!studentUser.totalPoints) studentUser.totalPoints = 0;
+            studentUser.totalPoints += criterion.points;
+        }
+    }
+    
+    areEventsGenerated = true;
+};
+
+export const getPointCriteria = async (): Promise<PointCriterion[]> => {
+    return Promise.resolve(mockCriteria);
+};
+
+export const getRecentPointEvents = async (limit = 10): Promise<PointEvent[]> => {
+     if (!areEventsGenerated) {
+        await generateInitialEvents();
+    }
+    return Promise.resolve(
+        mockPointEvents.sort((a,b) => b.timestamp.getTime() - a.timestamp.getTime()).slice(0, limit)
+    );
+};
+
+export const getStudentLeaderboard = async (limit = 10): Promise<User[]> => {
+     if (!areEventsGenerated) {
+        await generateInitialEvents();
+    }
+    const users = await getUsers();
+    const students = users.filter(u => u.role === 'student');
+
+    return Promise.resolve(
+        students.sort((a,b) => (b.totalPoints || 0) - (a.totalPoints || 0)).slice(0, limit)
+    );
+};
+
+export const awardPoints = async (studentId: string, criteriaId: string, assignedById: string): Promise<PointEvent> => {
+    const criterion = mockCriteria.find(c => c.id === criteriaId);
+    if (!criterion) throw new Error("Criterion not found");
+
+    const users = await getUsers();
+    const student = users.find(u => u.id === studentId);
+    if (!student) throw new Error("Student not found");
+
+    const newEvent: PointEvent = {
+        id: faker.string.uuid(),
+        studentId,
+        points: criterion.points,
+        criteriaId,
+        assignedBy: assignedById,
+        timestamp: new Date(),
+    };
+
+    mockPointEvents.unshift(newEvent);
+
+    if (!student.totalPoints) student.totalPoints = 0;
+    student.totalPoints += newEvent.points;
+
+    return Promise.resolve(newEvent);
+};

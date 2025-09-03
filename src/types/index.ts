@@ -16,7 +16,35 @@ export type User = {
   classIds?: string[];
   // For staff, if they can post announcements
   canPostAnnouncements?: boolean;
+  // For House System
+  houseId?: string;
+  totalPoints?: number;
 };
+
+export type House = {
+  id: string;
+  name: string;
+  color: string;
+  totalPoints: number;
+};
+
+export type PointCriterion = {
+  id: string;
+  name: string;
+  points: number;
+  active: boolean;
+  createdBy: string; // Admin User ID
+};
+
+export type PointEvent = {
+  id: string;
+  studentId: string;
+  points: number;
+  criteriaId: string;
+  assignedBy: string; // Teacher/Admin User ID
+  timestamp: Date;
+};
+
 
 export type EventCategory = {
   id: string;
