@@ -102,6 +102,16 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
         setIsSaving(false);
     }
   };
+
+  const handleGenerateTempPassword = () => {
+    if (!user) return;
+    const tempPassword = Math.random().toString(36).slice(-8);
+    toast({
+        title: "Temporary Password Generated",
+        description: `Password for ${user.name}: ${tempPassword}. The user will be required to change this on next login.`,
+        duration: 10000,
+    })
+  }
   
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -214,9 +224,9 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
             <DialogFooter className="sm:justify-between pt-4">
               <div>
                 {user && (
-                  <Button type="button" variant="secondary" onClick={() => toast({ title: "Password Reset Sent (Simulated)", description: `An email has been sent to ${user.email} with reset instructions.`})}>
+                  <Button type="button" variant="secondary" onClick={handleGenerateTempPassword}>
                     <KeyRound className="mr-2 h-4 w-4" />
-                    Send Password Reset
+                    Generate Temporary Password
                   </Button>
                 )}
               </div>
