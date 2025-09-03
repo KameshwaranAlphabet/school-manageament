@@ -1,5 +1,6 @@
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -58,7 +59,7 @@ export type SchoolClass = {
     teacherId: string | null;
     studentIds: string[];
     grade?: string; // e.g., "Grade 10"
-    department?: Department;
+    department: Department;
 }
 
 export type ActivityType = "user" | "announcement" | "event" | "class";
@@ -75,4 +76,16 @@ export type Activity = {
         type: AnnouncementTargetType;
         value?: string | Department;
     }
+};
+
+export type MealType = "Morning Snack" | "Lunch";
+
+export type Meal = {
+    type: MealType;
+    description: string;
+};
+
+export type CafeteriaMenu = {
+    date: Date;
+    meals: Meal[];
 };

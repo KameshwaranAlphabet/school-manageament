@@ -1,10 +1,12 @@
 
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BookCheck, FileText, Calendar, TrendingUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 import { Progress } from "@/components/ui/progress";
+import { TodaysMenuCard } from "./todays-menu-card";
 
 export function StudentDashboard() {
     const { user } = useAuth();
@@ -42,6 +44,9 @@ export function StudentDashboard() {
             <Button asChild className="mt-4 w-full"><Link href="/calendar">View Full Calendar</Link></Button>
           </CardContent>
         </Card>
+         <div className="lg:col-span-2">
+            <TodaysMenuCard />
+        </div>
       </div>
     </div>
   );

@@ -1,9 +1,11 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Calendar, Annoyed, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { ActivityFeed } from "./activity-feed";
 import type { Activity } from "@/types";
+import { TodaysMenuCard } from "./todays-menu-card";
 
 interface AdminDashboardProps {
   activities: Activity[];
@@ -60,8 +62,9 @@ export function AdminDashboard({ activities }: AdminDashboardProps) {
             </CardContent>
         </Card>
       </div>
-       <div className="mt-8">
+      <div className="grid gap-6 md:grid-cols-2 mt-8">
             <ActivityFeed activities={activities} />
+            <TodaysMenuCard />
        </div>
     </div>
   );

@@ -20,6 +20,7 @@ import {
   Users,
   Megaphone,
   PanelLeft,
+  Salad,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -51,6 +52,12 @@ const navItems: NavItem[] = [
     roles: ["admin", "staff", "student", "parent"],
   },
   {
+    href: "/cafeteria",
+    icon: Salad,
+    label: "Cafeteria",
+    roles: ["admin", "staff", "student", "parent"],
+  },
+  {
     href: "/users",
     icon: Users,
     label: "School Setup",
@@ -69,7 +76,7 @@ export function AppSidebar() {
   return (
     <Sidebar>
       {/* Header with Logo & Toggle */}
-      <SidebarHeader className="flex items-center justify-between px-4 py-3 border-b border-gray-100">
+      <SidebarHeader className="flex items-center justify-between px-4 py-3 border-b">
         <Link href="/dashboard" className="flex items-center gap-2">
           {/* Logo image only (4:1 ratio logo) */}
           <div className="w-[120px] group-data-[collapsible=icon]:w-10 transition-all duration-300">
@@ -103,13 +110,13 @@ export function AppSidebar() {
                     ${
                       isActive
                         ? "bg-primary/10 text-primary font-semibold"
-                        : "hover:bg-gray-100 text-gray-700"
+                        : "hover:bg-accent text-foreground/70"
                     }`}
                 >
                   <Link href={item.href} className="flex items-center gap-3 w-full">
                     <item.icon
                       className={`h-5 w-5 transition-transform duration-200 group-hover:scale-105 ${
-                        isActive ? "text-primary" : "text-gray-500"
+                        isActive ? "text-primary" : "text-muted-foreground"
                       }`}
                     />
                     <span className="text-sm font-medium group-data-[collapsible=icon]:hidden">
@@ -124,8 +131,8 @@ export function AppSidebar() {
       </SidebarContent>
 
       {/* Footer */}
-      <SidebarFooter className="px-4 py-3 border-t border-gray-100">
-        <div className="text-xs text-gray-400 group-data-[collapsible=icon]:hidden">
+      <SidebarFooter className="px-4 py-3 border-t">
+        <div className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
           © 2025 MyaLphabet
         </div>
       </SidebarFooter>

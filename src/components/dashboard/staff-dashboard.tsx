@@ -1,8 +1,10 @@
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { BookOpen, Calendar, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
+import { TodaysMenuCard } from "./todays-menu-card";
 
 export function StaffDashboard() {
     const { user } = useAuth();
@@ -72,6 +74,11 @@ export function StaffDashboard() {
           </CardContent>
         </Card>
       </div>
+
+       <div className="mt-8">
+            <TodaysMenuCard />
+       </div>
+
     </div>
   );
 }
