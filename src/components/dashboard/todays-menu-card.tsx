@@ -29,7 +29,7 @@ export function TodaysMenuCard() {
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
+                    <CardTitle className="flex items-center gap-2 text-xl">
                         <Salad className="h-5 w-5 text-primary" />
                         Today's Menu
                     </CardTitle>
@@ -53,7 +53,7 @@ export function TodaysMenuCard() {
     return (
         <Card className="flex flex-col h-full">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-xl">
                     <Salad className="h-5 w-5 text-primary" />
                     Today's Menu
                 </CardTitle>

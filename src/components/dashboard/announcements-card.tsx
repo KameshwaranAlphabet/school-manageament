@@ -17,7 +17,7 @@ export function AnnouncementsCard({ announcements }: AnnouncementsCardProps) {
     return (
         <Card className="flex flex-col h-[480px]">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-xl">
                     <Megaphone className="h-5 w-5 text-primary" />
                     Recent Announcements
                 </CardTitle>

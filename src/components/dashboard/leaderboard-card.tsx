@@ -2,9 +2,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { User, House } from '@/types';
-import { getStudentLeaderboard } from '@/lib/points';
-import { getHouses } from '@/lib/houses';
+import type { User, House } from "@/types";
+import { getStudentLeaderboard } from "@/lib/points";
+import { getHouses } from "@/lib/houses";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Medal } from 'lucide-react';
@@ -40,7 +40,7 @@ export function LeaderboardCard() {
     return (
         <Card className="flex flex-col h-full">
             <CardHeader>
-                <CardTitle className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2 text-xl">
                     <TrendingUp className="h-5 w-5 text-primary" />
                     Points Leaderboard
                 </CardTitle>
