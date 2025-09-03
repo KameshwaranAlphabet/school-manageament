@@ -150,8 +150,7 @@ export const clearAttendance = async (classId: string, studentId: string, date: 
 
 export const getAttendanceSummary = async (startDate: Date, endDate: Date): Promise<Record<string, number>> => {
     if (!areRecordsGenerated) await generateMockData();
-
-    // The summary should reflect the status for the *last day* in the range.
+    
     const targetDate = endDate > new Date() ? new Date() : endDate;
     
     const recordsForTargetDay = mockAttendanceRecords.filter(r => isSameDay(r.date, targetDate));
@@ -163,7 +162,6 @@ export const getAttendanceSummary = async (startDate: Date, endDate: Date): Prom
         early_exit: 0,
     };
     
-    // To avoid double counting, we'll track which students have been counted.
     const countedStudents = new Set<string>();
 
     recordsForTargetDay.forEach(record => {
@@ -187,7 +185,13 @@ export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promis
             const records = mockAttendanceRecords.filter(r => isSameDay(r.date, day));
             
             const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
-            records.forEach(r => summary[r.status]++);
+            const countedStudents = new Set<string>();
+            records.forEach(r => {
+                if (!countedStudents.has(r.studentId)) {
+                    summary[r.status]++;
+                    countedStudents.add(r.studentId);
+                }
+            });
 
             trendData.push({
                 date: format(day, 'MMM d'),
@@ -201,7 +205,13 @@ export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promis
             const weekRecords = mockAttendanceRecords.filter(r => r.date >= currentWeekStart && r.date <= currentWeekEnd);
             
             const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
-            weekRecords.forEach(r => summary[r.status]++);
+            const countedStudents = new Set<string>();
+            weekRecords.forEach(r => {
+                 if (!countedStudents.has(r.studentId)) {
+                    summary[r.status]++;
+                    countedStudents.add(r.studentId);
+                }
+            });
 
             trendData.push({
                 date: `Wk ${format(currentWeekStart, 'w')}`,
@@ -237,4 +247,22 @@ export const resolveDispute = async (disputeId: string, newStatus: 'approved' | 
     }
     
     return dispute;
+};
+
+export const getDetailedAttendanceByStatus = async (date: Date, status: AttendanceStatus): Promise<AttendanceRecord[]> => {
+    if (!areRecordsGenerated) await generateMockData();
+    
+    const recordsForDay = mockAttendanceRecords.filter(r => isSameDay(r.date, date));
+    
+    // Ensure we only return one record per student for that day.
+    const latestRecords = new Map<string, AttendanceRecord>();
+    recordsForDay.forEach(record => {
+        const existing = latestRecords.get(record.studentId);
+        if (!existing || record.timestamp > existing.timestamp) {
+            latestRecords.set(record.studentId, record);
+        }
+    });
+
+    const finalRecords = Array.from(latestRecords.values());
+    return finalRecords.filter(r => r.status === status);
 };

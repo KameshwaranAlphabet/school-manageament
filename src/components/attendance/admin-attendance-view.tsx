@@ -2,8 +2,9 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { User, AttendanceDispute } from '@/types';
-import { getAttendanceSummary, getAttendanceTrend, getAttendanceDisputes, resolveDispute } from '@/lib/attendance';
+import type { User, AttendanceDispute, AttendanceStatus, AttendanceRecord, SchoolClass } from '@/types';
+import { getAttendanceSummary, getAttendanceTrend, getAttendanceDisputes, resolveDispute, getDetailedAttendanceByStatus } from '@/lib/attendance';
+import { getClasses } from '@/lib/classes';
 import { AttendanceStatsCards } from './attendance-stats-cards';
 import { AttendanceTrendChart } from './attendance-trend-chart';
 import { DisputeManager } from './dispute-manager';
@@ -11,7 +12,8 @@ import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { subDays, startOfMonth } from 'date-fns';
+import { subDays, startOfMonth, endOfDay } from 'date-fns';
+import { ClasswiseAttendanceDialog } from './classwise-attendance-dialog';
 
 type TimeRange = 'today' | 'week' | 'month';
 
@@ -25,14 +27,21 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
     const [summary, setSummary] = useState<Record<string, number>>({});
     const [trend, setTrend] = useState<{ date: string, present: number, absent: number, late: number, early_exit: number }[]>([]);
     const [disputes, setDisputes] = useState<AttendanceDispute[]>([]);
+    const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
     const [loading, setLoading] = useState(true);
     const [timeRange, setTimeRange] = useState<TimeRange>('week');
+    
+    // State for the dialog
+    const [isDialogOpogpen, setIsDialogOpen] = useState(false);
+    const [selectedStatus, setSelectedStatus] = useState<AttendanceStatus | null>(null);
+    const [detailedRecords, setDetailedRecords] = useState<AttendanceRecord[]>([]);
+    const [dialogDate, setDialogDate] = useState<Date>(new Date());
 
     const fetchData = async (range: TimeRange) => {
         setLoading(true);
         const today = new Date();
         let startDate: Date;
-        let trendInterval: 'day' | 'week' = 'day';
+        let endDate = endOfDay(today);
 
         switch(range) {
             case 'today':
@@ -43,19 +52,21 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
                 break;
             case 'month':
                 startDate = startOfMonth(today);
-                trendInterval = 'week';
                 break;
         }
 
-        const [summaryData, trendData, disputesData] = await Promise.all([
-            getAttendanceSummary(startDate, today),
-            getAttendanceTrend(startDate, today),
-            getAttendanceDisputes() // Disputes are always all pending, no need to filter by date
+        const [summaryData, trendData, disputesData, classesData] = await Promise.all([
+            getAttendanceSummary(startDate, endDate),
+            getAttendanceTrend(startDate, endDate),
+            getAttendanceDisputes(), // Disputes are always all pending
+            getClasses()
         ]);
         
         setSummary(summaryData);
         setTrend(trendData);
         setDisputes(disputesData);
+        setAllClasses(classesData);
+        setDialogDate(endDate); // The date for the dialog is always the end of the range
         setLoading(false);
     };
 
@@ -80,6 +91,13 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
             })
         }
     };
+    
+    const handleStatCardClick = async (status: AttendanceStatus) => {
+        setSelectedStatus(status);
+        setIsDialogOpen(true);
+        const records = await getDetailedAttendanceByStatus(dialogDate, status);
+        setDetailedRecords(records);
+    }
 
     const timeRangeOptions: {value: TimeRange, label: string}[] = [
         { value: 'today', label: "Today's Overview" },
@@ -106,7 +124,7 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
                     ))}
                 </div>
             </div>
-            <AttendanceStatsCards summary={summary} loading={loading} />
+            <AttendanceStatsCards summary={summary} loading={loading} onCardClick={handleStatCardClick} />
             <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
                 <div className="lg:col-span-3">
                     <AttendanceTrendChart trendData={trend} loading={loading} timeRange={timeRange} />
@@ -115,7 +133,18 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
                     <DisputeManager disputes={disputes} allUsers={allUsers} onResolve={handleResolveDispute} loading={loading} />
                 </div>
             </div>
-            {/* Future components for holidays, excused absences etc can go here */}
+
+            {selectedStatus && (
+                <ClasswiseAttendanceDialog
+                    isOpen={isDialogOpogpen}
+                    onClose={() => setIsDialogOpen(false)}
+                    status={selectedStatus}
+                    date={dialogDate}
+                    records={detailedRecords}
+                    allUsers={allUsers}
+                    allClasses={allClasses}
+                />
+            )}
         </div>
     );
 }
