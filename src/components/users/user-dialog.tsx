@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import {
@@ -31,7 +32,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import type { User, Role } from "@/types";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, KeyRound } from "lucide-react";
 import { useState } from "react";
 import { Checkbox } from "../ui/checkbox";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
@@ -210,14 +211,24 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
               />
             )}
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isSaving}>
-                {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {user ? "Save Changes" : "Create User"}
-              </Button>
+            <DialogFooter className="sm:justify-between pt-4">
+              <div>
+                {user && (
+                  <Button type="button" variant="secondary" onClick={() => toast({ title: "Password Reset Sent (Simulated)", description: `An email has been sent to ${user.email} with reset instructions.`})}>
+                    <KeyRound className="mr-2 h-4 w-4" />
+                    Send Password Reset
+                  </Button>
+                )}
+              </div>
+              <div className="flex gap-2">
+                <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isSaving}>
+                  {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {user ? "Save Changes" : "Create User"}
+                </Button>
+              </div>
             </DialogFooter>
           </form>
         </Form>
