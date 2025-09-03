@@ -10,18 +10,17 @@ const generateMessages = async () => {
     if (mockConversations.length > 0) return;
 
     const users = await getUsers();
-    const staffAndParents = users.filter(u => u.role === 'staff' || u.role === 'parent');
+    const staff = users.filter(u => u.role === 'staff');
+    const students = users.filter(u => u.role === 'student');
+    const parents = users.filter(u => u.role === 'parent');
 
-    for (let i = 0; i < 15; i++) {
-        const participants = faker.helpers.arrayElements(staffAndParents, 2) as [User, User];
-        if (participants[0].id === participants[1].id) continue; // No self-conversations
-
+    const createConversation = (user1: User, user2: User) => {
         const conversationId = faker.string.uuid();
         let lastMessage: Message | null = null;
         
         const messageCount = faker.number.int({ min: 5, max: 20 });
         for (let j = 0; j < messageCount; j++) {
-            const sender = faker.helpers.arrayElement(participants);
+            const sender = faker.helpers.arrayElement([user1, user2]);
             const message: Message = {
                 id: faker.string.uuid(),
                 conversationId,
@@ -37,11 +36,34 @@ const generateMessages = async () => {
         if (lastMessage) {
             mockConversations.push({
                 id: conversationId,
-                participantIds: participants.map(p => p.id),
+                participantIds: [user1.id, user2.id],
                 lastMessage: lastMessage,
             });
         }
+    };
+    
+    // Create conversations between staff and students
+    staff.forEach(staffMember => {
+        const studentToMessage = faker.helpers.arrayElement(students);
+        createConversation(staffMember, studentToMessage);
+    });
+
+    // Create conversations between staff and parents
+    staff.forEach(staffMember => {
+        const parentToMessage = faker.helpers.arrayElement(parents);
+        createConversation(staffMember, parentToMessage);
+    });
+    
+    // Ensure we have enough conversations
+    const totalConversations = staff.length * 2;
+    if (totalConversations < 15) {
+        for(let i = 0; i < (15 - totalConversations); i++) {
+            const staffMember = faker.helpers.arrayElement(staff);
+            const otherUser = faker.helpers.arrayElement([...students, ...parents]);
+            createConversation(staffMember, otherUser);
+        }
     }
+
 
     mockConversations.sort((a, b) => b.lastMessage.timestamp.getTime() - a.lastMessage.timestamp.getTime());
 };

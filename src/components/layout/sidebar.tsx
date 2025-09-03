@@ -63,7 +63,7 @@ const navItems: NavItem[] = [
     href: "/messages",
     icon: MessageSquare,
     label: "Messages",
-    roles: ["staff", "parent"],
+    roles: ["staff", "parent", "student"],
   },
   {
     href: "/my-classes",
