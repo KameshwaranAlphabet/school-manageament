@@ -40,18 +40,22 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
             <Table>
                 <TableHeader>
                     <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead className="hidden md:table-cell">Email</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Permissions</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                        <TableHead>User</TableHead>
+                        <TableHead className="hidden md:table-cell">Email</TableHead>
+                        <TableHead>Role</TableHead>
+                        <TableHead>Permissions</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
                 </TableHeader>
-            </Table>
-            <ScrollArea className="h-[calc(100vh-380px)]">
-                <Table>
-                    <TableBody>
-                        {users.map((user) => (
+                <TableBody>
+                    {users.length === 0 ? (
+                         <TableRow>
+                            <TableCell colSpan={5} className="h-24 text-center">
+                                No users found for this role.
+                            </TableCell>
+                        </TableRow>
+                    ) : (
+                        users.map((user) => (
                         <TableRow key={user.id}>
                             <TableCell>
                                 <div className="flex items-center gap-3">
@@ -88,10 +92,10 @@ export function UsersTable({ users, onEditUser }: UsersTableProps) {
                                 </Button>
                             </TableCell>
                         </TableRow>
-                        ))}
-                    </TableBody>
-                </Table>
-            </ScrollArea>
+                        ))
+                    )}
+                </TableBody>
+            </Table>
         </TooltipProvider>
     </div>
   );
