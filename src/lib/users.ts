@@ -93,6 +93,12 @@ const generateUsers = () => {
             classIds: [],
             parentIds: [parentId],
             totalPoints: 0,
+            attendanceStats: {
+                present: faker.number.int({ min: 15, max: 20 }),
+                absent: faker.number.int({ min: 0, max: 2 }),
+                late: faker.number.int({ min: 0, max: 3 }),
+                earlyExit: faker.number.int({ min: 0, max: 1 }),
+            },
             lastSeen: faker.date.recent({ days: 7 }),
         };
         students.push(student);

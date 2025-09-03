@@ -19,6 +19,13 @@ export type User = {
   // For House System
   houseId?: string;
   totalPoints?: number;
+  // For Attendance
+  attendanceStats?: {
+    present: number;
+    absent: number;
+    late: number;
+    earlyExit: number;
+  };
 };
 
 export type House = {
@@ -144,4 +151,36 @@ export type SchoolPolicy = {
     visible: boolean;
     createdAt: Date;
     updatedAt: Date;
+};
+
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'early_exit';
+
+export type AttendanceRecord = {
+    id: string;
+    studentId: string;
+    classId: string;
+    date: Date; // Stored as a Date object, but represents YYYY-MM-DD
+    status: AttendanceStatus;
+    markedBy: string; // teacher or admin user ID
+    timestamp: Date;
+    isOverride?: boolean;
+    isExcused?: boolean;
+};
+
+export type AttendanceDispute = {
+    id: string;
+    studentId: string;
+    attendanceRecordId: string;
+    reason: string;
+    submittedAt: Date;
+    status: 'pending' | 'approved' | 'rejected';
+    adminResponse?: string;
+    resolvedAt?: Date;
+    resolvedBy?: string; // admin user ID
+};
+
+export type SchoolHoliday = {
+    date: Date; // Represents YYYY-MM-DD
+    title: string;
+    type: 'holiday' | 'no-school' | 'exam';
 };

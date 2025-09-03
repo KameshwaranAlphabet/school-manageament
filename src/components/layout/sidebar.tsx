@@ -25,6 +25,7 @@ import {
   MessageSquare,
   Swords,
   BookMarked,
+  CheckSquare,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -53,6 +54,12 @@ const navItems: NavItem[] = [
     href: "/calendar",
     icon: Calendar,
     label: "Calendar",
+    roles: ["admin", "staff", "student", "parent"],
+  },
+   {
+    href: "/attendance",
+    icon: CheckSquare,
+    label: "Attendance",
     roles: ["admin", "staff", "student", "parent"],
   },
   {
