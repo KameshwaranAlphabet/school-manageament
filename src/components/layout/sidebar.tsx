@@ -11,6 +11,7 @@ import {
   SidebarMenuButton,
   SidebarFooter,
   SidebarTrigger,
+  SidebarRail,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/hooks/use-auth";
 import type { Role } from "@/types";
@@ -109,8 +110,9 @@ export function AppSidebar() {
     : [];
 
   return (
-    <Sidebar>
-      {/* Header with Logo & Toggle */}
+    <Sidebar collapsible="icon">
+      <SidebarRail />
+      {/* Header with Logo */}
       <SidebarHeader className="flex items-center justify-between px-4 py-3 border-b">
         <Link href="/dashboard" className="flex items-center gap-2">
           {/* Logo image only (4:1 ratio logo) */}
@@ -125,9 +127,6 @@ export function AppSidebar() {
             />
           </div>
         </Link>
-
-        {/* Sidebar Toggle Button */}
-        <SidebarTrigger />
       </SidebarHeader>
 
       {/* Sidebar Navigation */}
