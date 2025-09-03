@@ -1,3 +1,4 @@
+
 "use client";
 
 import { usePathname } from "next/navigation";
@@ -162,7 +163,7 @@ export function AppSidebar() {
       {/* Footer */}
       <SidebarFooter className="px-4 py-3 border-t">
         <div className="text-xs text-muted-foreground group-data-[collapsible=icon]:hidden">
-          Connecting our school community, one click at a time.
+          Your daily portal to learning and discovery.
         </div>
       </SidebarFooter>
     </Sidebar>
