@@ -2,7 +2,7 @@
 "use client";
 
 import type { Announcement } from '@/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '../ui/card';
 import { Button } from '../ui/button';
 import Link from 'next/link';
 import { formatDistanceToNow } from 'date-fns';
@@ -15,7 +15,7 @@ interface AnnouncementsCardProps {
 
 export function AnnouncementsCard({ announcements }: AnnouncementsCardProps) {
     return (
-        <Card className="flex flex-col h-[480px]">
+        <Card className="flex flex-col h-full">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-xl">
                     <Megaphone className="h-5 w-5 text-primary" />
@@ -24,8 +24,8 @@ export function AnnouncementsCard({ announcements }: AnnouncementsCardProps) {
                 <CardDescription>Latest school-wide updates.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow p-0">
-                <ScrollArea className="h-[320px]">
-                    <ul className="space-y-4 px-6">
+                <ScrollArea className="h-full px-6">
+                    <ul className="space-y-4">
                         {announcements.slice(0, 5).map(announcement => (
                             <li key={announcement.id}>
                                 <h4 className="font-semibold text-sm truncate">{announcement.title}</h4>
@@ -37,11 +37,11 @@ export function AnnouncementsCard({ announcements }: AnnouncementsCardProps) {
                     </ul>
                 </ScrollArea>
             </CardContent>
-            <div className="p-6 pt-0 border-t mt-auto">
+            <CardFooter className="pt-6">
                 <Button asChild className="w-full">
                     <Link href="/announcements">View All Announcements</Link>
                 </Button>
-            </div>
+            </CardFooter>
         </Card>
     );
 }
