@@ -1,5 +1,6 @@
 
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {

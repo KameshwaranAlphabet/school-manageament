@@ -1,4 +1,5 @@
 
+
 import { faker } from '@faker-js/faker';
 import type { Activity, ActivityType, AnnouncementTargetType, Department } from '@/types';
 import { getUsers } from './users';
