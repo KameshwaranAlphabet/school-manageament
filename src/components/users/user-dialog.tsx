@@ -125,8 +125,8 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             
-            <div className="flex items-center gap-4">
-                 <Avatar className="h-16 w-16">
+             <div className="flex flex-col sm:flex-row items-center gap-4">
+                <Avatar className="h-16 w-16 shrink-0">
                     <AvatarImage src={avatarUrl} alt={name} />
                     <AvatarFallback className="text-xl">{getInitials(name)}</AvatarFallback>
                 </Avatar>
@@ -221,7 +221,7 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
               />
             )}
 
-            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4">
+            <DialogFooter className="flex-col-reverse sm:flex-row sm:justify-between pt-4 gap-2">
                 <div>
                   {user && (
                     <Button type="button" variant="secondary" onClick={handleGenerateTempPassword} className="w-full sm:w-auto">
