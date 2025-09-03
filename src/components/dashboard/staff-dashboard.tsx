@@ -38,7 +38,7 @@ export function StaffDashboard() {
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <BookOpen className="h-5 w-5 text-primary" />
               Your Classes
             </CardTitle>
@@ -75,7 +75,7 @@ export function StaffDashboard() {
 
         <Card className="flex flex-col">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-xl">
               <Calendar className="h-5 w-5 text-primary" />
               Upcoming Events
             </CardTitle>
