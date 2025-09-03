@@ -115,8 +115,9 @@ export default function LoginPage() {
                 Sign In
               </Button>
           </CardContent>
-          <CardFooter className="justify-center text-xs text-muted-foreground">
-             <p>&copy; {new Date().getFullYear()} aLphabet International School. All rights reserved.</p>
+          <CardFooter className="flex-col text-center text-xs text-muted-foreground">
+             <p>&copy; {new Date().getFullYear()} aLphabet International School.</p>
+             <p>All rights reserved.</p>
           </CardFooter>
         </Card>
       </div>
