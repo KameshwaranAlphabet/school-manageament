@@ -4,45 +4,119 @@ import type { User, Role } from '@/types';
 
 let mockUsers: User[] = [];
 
+const studentNames = [
+    'Aahan Vijayakumar', 'Aarav Rajasekaran', 'Daksh Kochar', 'Diya Shree', 'Smithin Joshua', 'Jason Williams', 
+    'Sahana Issrani', 'Samaksh Dey', 'Mohammad Arsh', 'Mukund Bhandari', 'Skanda Vinod', 'Sriram Harivanam', 
+    'Taewon Kim', 'Tej Sushil Jethwani', 'V. Kriti', 'Jungu Hwang', 'Rushin Balamurugan', 'Aashna Verma', 
+    'Aadit Veer Bagga', 'Maya Madhushankar', 'Afrina Taksin', 'Aishwarya Venkateswaran', 'Akshith Alex', 
+    'Ammeya Vijay Yesudas', 'Arshita M R', 'Arya Hari', 'Hana Maryam Yunus', 'Jayasujeethra Jayapradeep', 
+    'Kharthikeyan Sourirajan', 'Rida Mahmood Sait', 'S. S Vivan Adithya', 'Saikarthic Jaganath', 'Sanjana Kumar', 
+    'Seung Hee Na', 'Sia Sara Joseph', 'Siddhi Jain', 'Tanvi Kothari', 'Vidhith Jain', 'Aarna Ashwin Shekher', 
+    'Kirat Yokar Yoheesan', 'Siddharth Vasudev Sriram', 'V. Shri Vikruti', 'Mohammed Ayaan Raidd Khan', 
+    'Maaya Kannan', 'Anika Reddy Bojjala', 'Adithya Rajesh', 'Maria Tania', 'Moshe David Jaykar', 
+    'Samiksha Muthu Rajan', 'Joowon Cho', 'Yejun Cho', 'Arrvvin Sai Ratinam', 'Tasha J Christy', 
+    'Meera Amritha Arul', 'Aarush A.', 'Aditya Jaiganesh', 'Adhvaitha Goutham', 'D. Pooja Venkata Harini', 
+    'Dhritih Sai Chigurukota', 'Faaz Mohamed', 'Krish Kishore Kumar', 'Riya Vishal', 'Mithun Mahadev K', 
+    'Shakthivel Narendran', 'Nikaash Jonah Martin', 'Nivaan Vijay', 'Riya Thameem', 'Seo Yeon Heo', 
+    'T. U. Vishal Karthikeyan', 'Viransh Chopra', 'Soyul Bae', 'Saranya Pakki'
+];
+
+const teacherNames = [
+    'Suyash Saraf', 'Anil Saraf', 'Stuti Saraf', 'Kavita Saraf', 'Muthu Annapoorani', 'Shriram Nandakumar', 
+    'Jayashree Venkat', 'Bose Rajesh', 'Nivedita Naidu', 'Zehra Nakhath', 'Sumita', 'Roopa Radhakrishnan', 
+    'Jerin Aloysious', 'Beneeta Xavier', 'Shrinidhi S Kumar', 'Subash S', 'Umamageshwari S', 'Kirthika S', 
+    'Sherin Pauline', 'Manjula Vaidyanathan', 'Peter Vinoj Arockia Dass', 'Jasmine Kaur Sawhney', 'P. Subalakshmi', 
+    'Bhaskar Bharadwaj Bhuyan', 'Shivangi', 'A. G. Mythile', 'Arun Joshi', 'Scarlet Grey', 'Barnana Goswami', 
+    'Serrena Joy', 'Logeshwari Balasubramaniyam', 'Mohan Raj', 'Monica Premini', 'Jaisanjay K H', 
+    'PYP Coordinator', 'Abil Michael Kurishinkal', 'Rajpradeep M', 'Sandhya Srinivasan', 'Manoj Kumar', 
+    'Kankana Biswas', 'Nikhil V', 'Archana Venkatachalam', 'Vikram Rathore', 'Mariam Ali K K I Mohamed Ali', 
+    'Yashaswini Ravishankar Pandit', 'John Joshua', 'D. Ranjani', 'Savitha Sethuraman', 'Neena Sheff', 
+    'Swathy Konikkara', 'Solomon Victor', 'Aman Kumar', 'Deepika', 'Prathibha Muuralidhar Rao', 
+    'Swathi Raghu Kallur', 'Remya S', 'Monisha Timple P', 'Harini P', 'S Rupika', 'Issac Veshal E', 
+    'Sourav R.S. Nair', 'Nirmala M', 'Pavithran K', 'Dhaya Xavier X', 'C Pratheema', 'S. Emanraj', 
+    'Simon D', 'Prasanna Velamuri', 'Rathimaria CMJ', 'Aparna Ram', 'D. Michael Raj', 'Saraswathi Manivannan', 'Kameshwaran M'
+];
+
+const generateEmail = (name: string): string => {
+    const nameParts = name.toLowerCase().replace(/\./g, '').split(' ');
+    if (nameParts.length === 1) {
+        return `${nameParts[0]}@alphabet.school`;
+    }
+    const firstName = nameParts[0];
+    const lastName = nameParts.slice(1).join('');
+    return `${firstName}.${lastName}@alphabet.school`;
+};
+
 const generateUsers = () => {
     if (mockUsers.length > 0) return;
 
-    mockUsers = [
-        { id: 'user-admin-01', name: 'Admin User', email: 'admin@alphabetschool.edu', role: 'admin', avatarUrl: `https://i.pravatar.cc/150?u=admin`, lastSeen: faker.date.recent({ days: 1 }) },
-        { id: 'user-staff-01', name: 'Teacher Jane', email: 'jane.doe@alphabetschool.edu', role: 'staff', avatarUrl: `https://i.pravatar.cc/150?u=staff`, canPostAnnouncements: true, lastSeen: faker.date.recent({ days: 1 }) },
-        { id: 'user-student-01', name: 'Student Sam', email: 'sam.smith@alphabetschool.edu', role: 'student', avatarUrl: `https://i.pravatar.cc/150?u=student`, parentIds: ['user-parent-01'], lastSeen: faker.date.recent({ days: 1 }), totalPoints: 0 },
-        { id: 'user-parent-01', name: 'Parent Pat', email: 'pat.jones@example.com', role: 'parent', avatarUrl: `https://i.pravatar.cc/150?u=parent`, childrenIds: ['user-student-01'], lastSeen: faker.date.recent({ days: 1 }) },
-    ];
-    
-    for (let i = 0; i < 20; i++) {
-        const role = faker.helpers.arrayElement<Role>(['staff', 'student', 'parent']);
-        const firstName = faker.person.firstName();
-        const lastName = faker.person.lastName();
-        const email = faker.internet.email({ firstName, lastName }).toLowerCase();
-        const id = faker.string.uuid();
-        const isStaff = role === 'staff';
-        const isStudent = role === 'student';
+    // Admin
+    mockUsers.push({
+        id: 'user-admin-01',
+        name: 'Admin User',
+        email: 'admin@alphabet.school',
+        role: 'admin',
+        avatarUrl: `https://i.pravatar.cc/150?u=admin`,
+        lastSeen: faker.date.recent({ days: 1 })
+    });
 
+    // Teachers
+    teacherNames.forEach(name => {
+        const id = faker.string.uuid();
         mockUsers.push({
             id,
-            name: `${firstName} ${lastName}`,
-            email,
-            role,
+            name,
+            email: generateEmail(name),
+            role: 'staff',
             avatarUrl: `https://i.pravatar.cc/150?u=${id}`,
             classIds: [],
-            canPostAnnouncements: isStaff ? faker.datatype.boolean() : undefined,
-            totalPoints: isStudent ? 0 : undefined,
+            canPostAnnouncements: faker.datatype.boolean(),
             lastSeen: faker.date.recent({ days: 7 }),
         });
-    }
+    });
+
+    const students: User[] = [];
+    const parents: User[] = [];
+
+    // Students and Parents
+    studentNames.forEach((name, index) => {
+        const studentId = faker.string.uuid();
+        const parentId = faker.string.uuid();
+        const studentLastName = name.split(' ').slice(1).join(' ') || name.split(' ')[0];
+
+        const student: User = {
+            id: studentId,
+            name,
+            email: generateEmail(name),
+            role: 'student',
+            avatarUrl: `https://i.pravatar.cc/150?u=${studentId}`,
+            classIds: [],
+            parentIds: [parentId],
+            totalPoints: 0,
+            lastSeen: faker.date.recent({ days: 7 }),
+        };
+        students.push(student);
+
+        const parentName = `${faker.person.firstName()} ${studentLastName}`;
+        const parent: User = {
+            id: parentId,
+            name: parentName,
+            email: generateEmail(parentName),
+            role: 'parent',
+            avatarUrl: `https://i.pravatar.cc/150?u=${parentId}`,
+            childrenIds: [studentId],
+            lastSeen: faker.date.recent({ days: 7 }),
+        };
+        parents.push(parent);
+    });
+    
+    mockUsers.push(...students, ...parents);
 };
 
 generateUsers();
 
 export const getUsers = async (): Promise<User[]> => {
-    // This is to ensure that subsequent calls to getUsers() don't re-generate users
-    // and wipe out changes made by other functions like updateUser.
-    if(mockUsers.length === 0) {
+    if(mockUsers.length <= 1) { // Only admin
         generateUsers();
     }
     return Promise.resolve(mockUsers);
