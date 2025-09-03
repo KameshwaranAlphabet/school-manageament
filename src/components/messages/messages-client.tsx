@@ -96,9 +96,9 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
     }
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
+        <div className="grid md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
             <aside className={cn(
-                "flex-col",
+                "flex-col h-full",
                 selectedConversation ? "hidden md:flex" : "flex"
             )}>
                  <ConversationList 
@@ -111,7 +111,7 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
                 />
             </aside>
             <main className={cn(
-                "flex flex-col",
+                "flex-col h-full",
                 !selectedConversation ? "hidden md:flex" : "flex"
             )}>
                 {selectedConversation ? (
