@@ -62,7 +62,7 @@ export function AdminDashboard({ activities }: AdminDashboardProps) {
             </CardContent>
         </Card>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 mt-8">
+      <div className="grid gap-6 md:grid-cols-2 mt-8 md:items-stretch">
             <ActivityFeed activities={activities} />
             <TodaysMenuCard />
        </div>
