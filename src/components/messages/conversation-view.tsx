@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useRef, useEffect } from 'react';
@@ -6,17 +7,18 @@ import type { Conversation, Message, User } from '@/types';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Input } from '../ui/input';
 import { Button } from '../ui/button';
-import { ArrowLeft, Send, Loader2 } from 'lucide-react';
+import { ArrowLeft, Send, Loader2, Paperclip, X } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
 import { format, formatDistanceToNowStrict, isSameDay } from 'date-fns';
+import Image from 'next/image';
 
 interface ConversationViewProps {
     conversation: Conversation;
     messages: Message[];
     users: User[];
     currentUser: User;
-    onSendMessage: (content: string) => void;
+    onSendMessage: (content: string, imageUrl?: string) => void;
     isLoading: boolean;
     onBack: () => void;
 }
@@ -38,7 +40,9 @@ export function ConversationView({
     onBack,
 }: ConversationViewProps) {
     const [newMessage, setNewMessage] = useState('');
+    const [imagePreview, setImagePreview] = useState<string | null>(null);
     const scrollViewportRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
     const otherParticipant = users.find(u => u.id === conversation.participantIds.find(id => id !== currentUser.id));
 
@@ -53,9 +57,13 @@ export function ConversationView({
     }, [messages]);
 
     const handleSend = () => {
-        if (newMessage.trim()) {
-            onSendMessage(newMessage);
+        if (newMessage.trim() || imagePreview) {
+            onSendMessage(newMessage, imagePreview || undefined);
             setNewMessage('');
+            setImagePreview(null);
+            if (fileInputRef.current) {
+                fileInputRef.current.value = "";
+            }
         }
     };
     
@@ -64,6 +72,17 @@ export function ConversationView({
             handleSend();
         }
     }
+
+    const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+                setImagePreview(reader.result as string);
+            };
+            reader.readAsDataURL(file);
+        }
+    };
 
     return (
         <div className="flex flex-col h-full bg-muted/20">
@@ -109,15 +128,25 @@ export function ConversationView({
                                         </Avatar>
                                     )}
                                      <div className={cn(
-                                        "max-w-xs md:max-w-md lg:max-w-xl px-4 py-2.5 rounded-3xl",
+                                        "max-w-xs md:max-w-md lg:max-w-xl p-1",
                                         isCurrentUser 
                                             ? "bg-primary text-primary-foreground" 
                                             : "bg-card border",
+                                        "rounded-3xl",
                                         isLastInGroup && (isCurrentUser ? "rounded-br-lg" : "rounded-bl-lg"),
                                         isFirstInGroup && (isCurrentUser ? "rounded-tr-lg" : "rounded-tl-lg"),
                                         isCurrentUser ? "ml-8" : "mr-8"
                                     )}>
-                                        <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                                        {message.imageUrl && (
+                                            <Image 
+                                                src={message.imageUrl} 
+                                                alt="Attached image"
+                                                width={400}
+                                                height={300}
+                                                className="rounded-2xl object-cover" 
+                                            />
+                                        )}
+                                        {message.content && <p className="text-sm whitespace-pre-wrap px-3 py-2">{message.content}</p>}
                                     </div>
                                 </div>
                             )
@@ -126,7 +155,25 @@ export function ConversationView({
                 </div>
             </ScrollArea>
             <footer className="p-2 md:p-4 border-t bg-card shrink-0">
+                {imagePreview && (
+                    <div className="relative w-24 h-24 mb-2 p-2 border rounded-md">
+                        <Image src={imagePreview} alt="Image preview" layout="fill" objectFit="cover" className="rounded" />
+                        <Button
+                            variant="destructive"
+                            size="icon"
+                            className="absolute -top-2 -right-2 h-6 w-6 rounded-full"
+                            onClick={() => setImagePreview(null)}
+                        >
+                            <X className="h-4 w-4" />
+                        </Button>
+                    </div>
+                )}
                 <div className="flex items-center gap-2">
+                     <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept="image/*" className="hidden" />
+                     <Button variant="ghost" size="icon" className="h-12 w-12 shrink-0 rounded-full" onClick={() => fileInputRef.current?.click()}>
+                        <Paperclip className="h-5 w-5" />
+                        <span className="sr-only">Attach file</span>
+                    </Button>
                     <Input 
                         placeholder="Type a message..." 
                         value={newMessage}
@@ -135,7 +182,7 @@ export function ConversationView({
                         autoComplete="off"
                         className="h-12 text-base md:text-sm rounded-full"
                     />
-                    <Button onClick={handleSend} size="icon" className="h-12 w-12 rounded-full">
+                    <Button onClick={handleSend} size="icon" className="h-12 w-12 rounded-full shrink-0">
                         <Send className="h-5 w-5" />
                         <span className="sr-only">Send</span>
                     </Button>

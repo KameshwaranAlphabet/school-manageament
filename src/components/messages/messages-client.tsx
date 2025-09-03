@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -45,10 +46,11 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
         setLoadingMessages(false);
     };
 
-    const handleSendMessage = async (content: string) => {
+    const handleSendMessage = async (content: string, imageUrl?: string) => {
         if (!user || !selectedConversation) return;
+        if (!content.trim() && !imageUrl) return;
 
-        const newMessage = await sendMessage(selectedConversation.id, user.id, content);
+        const newMessage = await sendMessage(selectedConversation.id, user.id, content, imageUrl);
         setMessages(prev => [...prev, newMessage]);
 
         // Update conversation list to show new last message and bring to top

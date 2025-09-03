@@ -1,4 +1,5 @@
 
+
 import { faker } from '@faker-js/faker';
 import type { Message, Conversation, User, SchoolClass } from '@/types';
 import { getUsers } from './users';
@@ -33,11 +34,13 @@ const createMockConversation = (user1: User, user2: User) => {
     const messageCount = faker.number.int({ min: 1, max: 8 });
     for (let j = 0; j < messageCount; j++) {
         const sender = faker.helpers.arrayElement([user1, user2]);
+        const hasImage = Math.random() > 0.9; // 10% chance of having an image
         const message: Message = {
             id: faker.string.uuid(),
             conversationId,
             senderId: sender.id,
-            content: faker.helpers.arrayElement(sampleMessages),
+            content: hasImage ? faker.lorem.sentence() : faker.helpers.arrayElement(sampleMessages),
+            imageUrl: hasImage ? `https://picsum.photos/seed/${faker.string.uuid()}/400/300` : undefined,
             timestamp: faker.date.recent({ days: 30, refDate: new Date(Date.now() - (messageCount - j) * 60 * 60 * 1000) }),
             isRead: j < messageCount - 2, // Leave last few messages unread sometimes
         };
@@ -125,12 +128,13 @@ export const getMessagesForConversation = async (conversationId: string): Promis
     return messages;
 }
 
-export const sendMessage = async (conversationId: string, senderId: string, content: string): Promise<Message> => {
+export const sendMessage = async (conversationId: string, senderId: string, content: string, imageUrl?: string): Promise<Message> => {
     const newMessage: Message = {
         id: faker.string.uuid(),
         conversationId,
         senderId,
         content,
+        imageUrl,
         timestamp: new Date(),
         isRead: false,
     };

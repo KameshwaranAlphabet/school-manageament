@@ -1,4 +1,5 @@
 
+
 export type Role = "admin" | "staff" | "student" | "parent";
 
 export type User = {
@@ -132,6 +133,7 @@ export type Message = {
   conversationId: string;
   senderId: string;
   content: string;
+  imageUrl?: string;
   timestamp: Date;
   isRead: boolean;
 };

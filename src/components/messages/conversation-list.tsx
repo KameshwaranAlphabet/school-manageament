@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import type { Conversation, User } from '@/types';
@@ -7,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { format, isToday, isYesterday } from 'date-fns';
 import { Input } from '../ui/input';
-import { PenSquare } from 'lucide-react';
+import { Camera, PenSquare } from 'lucide-react';
 import { Button } from '../ui/button';
 
 interface ConversationListProps {
@@ -63,6 +64,19 @@ export function ConversationList({
                     const isUnread = !convo.lastMessage.isRead && convo.lastMessage.senderId !== currentUser.id;
                     const isSelected = selectedConversationId === convo.id;
 
+                    const lastMessageText = () => {
+                        let text = '';
+                        if (convo.lastMessage.senderId === currentUser.id) {
+                            text += 'You: ';
+                        }
+                        if (convo.lastMessage.imageUrl && !convo.lastMessage.content) {
+                            text += 'Sent an image';
+                        } else {
+                            text += convo.lastMessage.content;
+                        }
+                        return text;
+                    }
+
                     return (
                         <div
                             key={convo.id}
@@ -84,13 +98,13 @@ export function ConversationList({
                                     <p className="font-semibold truncate">{otherParticipant.name}</p>
                                     <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
                                  </div>
-                                 <p className={cn(
-                                     "text-sm text-muted-foreground truncate",
+                                 <div className={cn(
+                                     "text-sm text-muted-foreground truncate flex items-center gap-1.5",
                                      isUnread && "text-foreground font-medium"
                                      )}>
-                                        {convo.lastMessage.senderId === currentUser.id && "You: "}
-                                        {convo.lastMessage.content}
-                                </p>
+                                        {convo.lastMessage.imageUrl && <Camera className="h-4 w-4 shrink-0" />}
+                                        <p className="truncate">{lastMessageText()}</p>
+                                </div>
                             </div>
                         </div>
                     )
