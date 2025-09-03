@@ -74,7 +74,7 @@ export function UpcomingEventsCard({ events }: UpcomingEventsCardProps) {
                         )}
                     </ul>
                 </ScrollArea>
-                 <Button asChild className="w-full mt-6" variant="secondary">
+                 <Button asChild className="w-full mt-6">
                     <Link href="/calendar">View Full Calendar</Link>
                 </Button>
             </CardContent>

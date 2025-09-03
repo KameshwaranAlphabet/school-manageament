@@ -38,7 +38,7 @@ export function AnnouncementsCard({ announcements }: AnnouncementsCardProps) {
                 </ScrollArea>
             </CardContent>
             <div className="p-6 pt-0 border-t mt-auto">
-                <Button asChild className="w-full" variant="secondary">
+                <Button asChild className="w-full">
                     <Link href="/announcements">View All Announcements</Link>
                 </Button>
             </div>

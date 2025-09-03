@@ -43,7 +43,7 @@ export function AttendanceCard({ summary }: AttendanceCardProps) {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {stats.map(stat => <StatDisplay key={stat.label} {...stat} />)}
                 </div>
-                <Button asChild className="w-full" variant="secondary">
+                <Button asChild className="w-full">
                     <Link href="/attendance">Go to Attendance Module</Link>
                 </Button>
             </CardContent>

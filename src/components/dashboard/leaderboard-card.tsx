@@ -80,7 +80,7 @@ export function LeaderboardCard() {
                 )}
             </CardContent>
             <div className="p-6 pt-0">
-                <Button asChild className="w-full" variant="outline">
+                <Button asChild className="w-full">
                     <Link href="/houses">View Full Leaderboard</Link>
                 </Button>
             </div>
