@@ -1,8 +1,8 @@
+
 "use client";
 
 import { useState, useMemo } from 'react';
 import type { SchoolClass, User } from '@/types';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
 import { ClassesTable } from './classes-table';
@@ -10,7 +10,6 @@ import { ClassDialog } from './class-dialog';
 import { addClass, updateClass, deleteClass, getClasses } from '@/lib/classes';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '../ui/alert-dialog';
 
 interface ClassesClientProps {
     initialClasses: SchoolClass[];
@@ -73,26 +72,13 @@ export function ClassesClient({ initialClasses, initialUsers }: ClassesClientPro
 
     return (
         <>
-            <Card>
-                <CardHeader>
-                    <CardTitle>Class Management</CardTitle>
-                    <CardDescription>Create, edit, and manage school classes.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="mb-4 flex justify-end">
-                        <Button onClick={handleOpenNewClassDialog}>
-                            <Plus className="mr-2 h-4 w-4" />
-                            Add Class
-                        </Button>
-                    </div>
-                    <ClassesTable
-                        classes={classes}
-                        users={users}
-                        onEditClass={handleOpenEditClassDialog}
-                        onDeleteClass={handleDeleteClass}
-                    />
-                </CardContent>
-            </Card>
+            <ClassesTable
+                classes={classes}
+                users={users}
+                onEditClass={handleOpenEditClassDialog}
+                onDeleteClass={handleDeleteClass}
+                onAddClass={handleOpenNewClassDialog}
+            />
 
             {isDialogOpen && (
                 <ClassDialog
