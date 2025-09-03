@@ -26,6 +26,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ import {
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import type { SchoolEvent, EventCategory } from "@/types";
+import type { SchoolEvent, EventCategory, EventAudience } from "@/types";
 import { cn } from "@/lib/utils";
 import { Calendar as CalendarIcon, Sparkles, Loader2, Trash2 } from "lucide-react";
 import { format, setHours, setMinutes } from "date-fns";
@@ -57,6 +58,7 @@ const eventSchema = z.object({
   start: z.date({ required_error: "Start date is required" }),
   end: z.date({ required_error: "End date is required" }),
   categoryId: z.string({ required_error: "Category is required" }),
+  audience: z.custom<EventAudience>(),
 }).refine(data => data.end >= data.start, {
     message: "End date cannot be before start date.",
     path: ["end"],
@@ -96,6 +98,7 @@ export function EventDialog({
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
       categoryId: event?.categoryId || (categories.length > 0 ? categories[0].id : ""),
+      audience: event?.audience || 'school',
     },
   });
   
@@ -109,6 +112,7 @@ export function EventDialog({
       start: event?.start || selectedDate || new Date(),
       end: event?.end || selectedDate || new Date(),
       categoryId: event?.categoryId || (categories.length > 0 ? categories[0].id : ""),
+      audience: event?.audience || 'school',
     });
   }, [isOpen, event, selectedDate, categories, form]);
 
@@ -225,6 +229,42 @@ export function EventDialog({
                         {isSuggesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
                     </Button>
                 </div>
+                 <FormField
+                    control={form.control}
+                    name="audience"
+                    render={({ field }) => (
+                        <FormItem className="space-y-3">
+                        <FormLabel>Target Audience</FormLabel>
+                        <FormControl>
+                            <RadioGroup
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                            className="flex flex-col sm:flex-row space-y-1 sm:space-y-0 sm:space-x-4"
+                            >
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="school" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Whole School</FormLabel>
+                            </FormItem>
+                             <FormItem className="flex items-center space-x-2 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="staff" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Staff Only</FormLabel>
+                            </FormItem>
+                            <FormItem className="flex items-center space-x-2 space-y-0">
+                                <FormControl>
+                                <RadioGroupItem value="student_parent" />
+                                </FormControl>
+                                <FormLabel className="font-normal">Students & Parents</FormLabel>
+                            </FormItem>
+                            </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
                 <FormField
                 control={form.control}
                 name="description"

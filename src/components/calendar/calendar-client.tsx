@@ -16,14 +16,15 @@ import {
   sub,
 } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Plus, Loader2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Loader2, Square, Briefcase, User, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEvents, addEvent, updateEvent, deleteEvent } from "@/lib/events";
-import type { SchoolEvent, EventCategory } from "@/types";
+import type { SchoolEvent, EventCategory, EventAudience } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
 import { EventDialog } from "./event-dialog";
 import { useRouter } from "next/navigation";
 import { getEventCategories } from "@/lib/event-categories";
+import { Badge } from "../ui/badge";
 
 interface CalendarClientProps {
     initialEvents: SchoolEvent[];
@@ -47,7 +48,6 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
     };
     fetchCategories();
   }, []);
-
 
   const firstDayOfMonth = startOfMonth(currentDate);
   const lastDayOfMonth = endOfMonth(currentDate);
@@ -107,25 +107,45 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
       refreshEvents();
   }
 
+  const filteredEvents = useMemo(() => {
+    if (!user) return [];
+    return events.filter(event => {
+        if (event.audience === 'school') return true;
+        if (user.role === 'admin' || user.role === 'staff') {
+            return event.audience === 'staff';
+        }
+        if (user.role === 'student' || user.role === 'parent') {
+            return event.audience === 'student_parent';
+        }
+        return false;
+    });
+  }, [events, user]);
+
   const dayEvents = useMemo(() => {
     const eventMap = new Map<string, SchoolEvent[]>();
     days.forEach(day => {
         const dayKey = format(day, 'yyyy-MM-dd');
-        const eventsForDay = events.filter(event => isSameDay(day, event.start)).sort((a,b) => a.start.getTime() - b.start.getTime());
+        const eventsForDay = filteredEvents.filter(event => isSameDay(day, event.start)).sort((a,b) => a.start.getTime() - b.start.getTime());
         eventMap.set(dayKey, eventsForDay);
     });
     return eventMap;
-  }, [events, days]);
+  }, [filteredEvents, days]);
   
   const getCategoryColor = (categoryId: string) => {
       return categories.find(c => c.id === categoryId)?.color || '#94a3b8'; // Default to a slate color
   }
 
+  const audienceColors: Record<EventAudience, string> = {
+    school: getCategoryColor(categories.find(c=>c.name.toLowerCase() === 'school')?.id || ''),
+    staff: '#8b5cf6',
+    student_parent: '#22c55e',
+  };
+
 
   return (
     <>
       <div className="flex flex-col h-full">
-        <header className="flex flex-col md:flex-row items-center justify-between gap-4 border-b px-4 py-3 md:px-6">
+        <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b px-4 py-3 md:px-6">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="icon" onClick={handlePrevMonth} aria-label="Previous month">
               <ChevronLeft className="h-4 w-4" />
@@ -141,8 +161,13 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
             </Button>
             {isPending && <Loader2 className="h-5 w-5 animate-spin" />}
           </div>
+           <div className="flex items-center gap-4 text-sm">
+             <div className="flex items-center gap-2"><Square className="h-4 w-4" style={{color: audienceColors.school}}/> Whole School</div>
+             <div className="flex items-center gap-2"><Briefcase className="h-4 w-4" style={{color: audienceColors.staff}}/> Staff</div>
+             <div className="flex items-center gap-2"><GraduationCap className="h-4 w-4" style={{color: audienceColors.student_parent}}/> Students/Parents</div>
+           </div>
           {canCreateEvent && (
-            <Button onClick={() => handleOpenNewEventDialog(new Date())} className="w-full md:w-auto">
+            <Button onClick={() => handleOpenNewEventDialog(new Date())} className="w-full md:w-auto mt-2 md:mt-0">
               <Plus className="mr-2 h-4 w-4" />
               New Event
             </Button>
@@ -187,10 +212,10 @@ export function CalendarClient({ initialEvents }: CalendarClientProps) {
                     className={cn(
                       "rounded-md px-2 py-0.5 text-xs text-foreground cursor-pointer hover:opacity-80 flex items-start gap-2"
                     )}
-                    style={{ backgroundColor: getCategoryColor(event.categoryId) + '33' }} // Add 20% opacity
+                    style={{ backgroundColor: getCategoryColor(event.categoryId) + '33' }} // Add opacity
                     onClick={(e) => { e.stopPropagation(); handleOpenEditEventDialog(event); }}
                   >
-                   <div className="h-2 w-2 rounded-full mt-1 shrink-0" style={{ backgroundColor: getCategoryColor(event.categoryId) }} />
+                   <div className="h-full w-1 rounded-full shrink-0" style={{ backgroundColor: audienceColors[event.audience] }} />
                    <div className="flex-1 truncate">
                         {!event.allDay && <span className="font-semibold">{format(event.start, 'p')}</span>}
                         <span className={cn("ml-1", event.allDay && "font-semibold")}>{event.title}</span>

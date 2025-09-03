@@ -60,6 +60,8 @@ export type EventCategory = {
   color: string; // e.g., hex code #RRGGBB
 };
 
+export type EventAudience = 'school' | 'staff' | 'student_parent';
+
 export type SchoolEvent = {
   id: string;
   title: string;
@@ -69,6 +71,7 @@ export type SchoolEvent = {
   allDay?: boolean;
   categoryId: string;
   createdBy: string; // User ID
+  audience: EventAudience;
 };
 
 export type AnnouncementTargetType = "school" | "grade" | "department";
