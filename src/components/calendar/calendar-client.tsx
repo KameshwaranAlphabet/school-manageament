@@ -17,7 +17,7 @@ import {
   sub,
 } from "date-fns";
 import { Button } from "@/components/ui/button";
-import { ChevronLeft, ChevronRight, Plus, Loader2, Square, Briefcase, User, GraduationCap } from "lucide-react";
+import { ChevronLeft, ChevronRight, Plus, Loader2, School, Briefcase, GraduationCap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getEvents, addEvent, updateEvent, deleteEvent } from "@/lib/events";
 import type { SchoolEvent, EventCategory, EventAudience } from "@/types";
@@ -32,7 +32,7 @@ interface CalendarClientProps {
 }
 
 const audienceMapping: Record<EventAudience, { role: string; color: string; icon: React.ElementType }> = {
-  school: { role: 'Whole School', color: '#3b82f6', icon: Square },
+  school: { role: 'Whole School', color: '#3b82f6', icon: School },
   staff: { role: 'Staff', color: '#8b5cf6', icon: Briefcase },
   student_parent: { role: 'Students/Parents', color: '#22c55e', icon: GraduationCap },
 };
