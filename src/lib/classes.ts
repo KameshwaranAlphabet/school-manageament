@@ -13,7 +13,7 @@ const generateClasses = async () => {
     const teachers = users.filter(u => u.role === 'staff');
     const students = users.filter(u => u.role === 'student');
     
-    if (teachers.length === 0 || students.length === 0) return;
+    if (teachers.length === 0) return;
 
     let teacherIndex = 0;
 
@@ -66,8 +66,6 @@ const generateClasses = async () => {
             const className = `${grade} ${section}`;
             const gradeStudents = studentsByGradeAndSection[className] || [];
             
-            if (gradeStudents.length === 0) continue;
-
             const studentIds = gradeStudents.map(s => s.id);
             let department: Department;
 
