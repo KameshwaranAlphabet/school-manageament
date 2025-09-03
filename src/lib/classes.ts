@@ -1,4 +1,5 @@
 
+
 import { faker } from '@faker-js/faker';
 import type { SchoolClass, User, Department } from '@/types';
 import { getUsers } from './users';
@@ -87,7 +88,28 @@ export const getClasses = async (): Promise<SchoolClass[]> => {
     if (mockClasses.length === 0) {
         await generateClasses();
     }
-    return Promise.resolve(mockClasses.sort((a,b) => a.name.localeCompare(b.name)));
+    
+    const customSort = (a: SchoolClass, b: SchoolClass) => {
+        const regex = /Grade (\d+) ([A-B])/;
+        const matchA = a.name.match(regex);
+        const matchB = b.name.match(regex);
+
+        if (matchA && matchB) {
+            const gradeA = parseInt(matchA[1], 10);
+            const sectionA = matchA[2];
+            const gradeB = parseInt(matchB[1], 10);
+            const sectionB = matchB[2];
+
+            if (gradeA !== gradeB) {
+                return gradeA - gradeB;
+            }
+            return sectionA.localeCompare(sectionB);
+        }
+        
+        return a.name.localeCompare(b.name);
+    };
+    
+    return Promise.resolve(mockClasses.sort(customSort));
 };
 
 export const addClass = async (classData: Omit<SchoolClass, 'id'>): Promise<SchoolClass> => {
