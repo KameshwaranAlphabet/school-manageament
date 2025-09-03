@@ -116,8 +116,8 @@ export function AppSidebar() {
             <Image
               src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png"
               alt="MyaLphabet"
-              width={160}
-              height={40}
+              width={213}
+              height={53}
               className="object-contain w-full h-auto"
               priority
             />
@@ -127,7 +127,7 @@ export function AppSidebar() {
 
       {/* Sidebar Navigation */}
       <SidebarContent className="px-3">
-        <SidebarMenu>
+        <SidebarMenu className="mt-4">
           {accessibleNavItems.map((item) => {
             const isActive = pathname.startsWith(item.href);
             return (
