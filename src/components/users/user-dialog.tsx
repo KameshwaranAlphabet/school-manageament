@@ -34,12 +34,14 @@ import { useToast } from "@/hooks/use-toast";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
 import { Checkbox } from "../ui/checkbox";
+import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 
 const userSchema = z.object({
   name: z.string().min(3, "Name must be at least 3 characters"),
   email: z.string().email("Please enter a valid email"),
   role: z.custom<Role>(),
   canPostAnnouncements: z.boolean().optional(),
+  avatarUrl: z.string().url({ message: "Please enter a valid URL." }).or(z.literal("")).optional(),
 });
 
 type UserFormData = z.infer<typeof userSchema>;
@@ -47,9 +49,11 @@ type UserFormData = z.infer<typeof userSchema>;
 interface UserDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (user: Omit<User, "id" | "avatarUrl">) => void;
+  onSave: (user: Omit<User, "id">) => void;
   user?: User | null;
 }
+
+const getInitials = (name: string) => name ? name.split(' ').map(n => n[0]).join('') : '';
 
 export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
   const { toast } = useToast();
@@ -64,18 +68,23 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
       email: user?.email || "",
       role: user?.role || "student",
       canPostAnnouncements: user?.canPostAnnouncements || false,
+      avatarUrl: user?.avatarUrl || "",
     },
   });
 
   const role = useWatch({ control: form.control, name: "role" });
+  const avatarUrl = useWatch({ control: form.control, name: "avatarUrl" });
+  const name = useWatch({ control: form.control, name: "name" });
+
 
   const onSubmit = async (data: UserFormData) => {
     setIsSaving(true);
     try {
-      const finalData = {
+      const finalData: Omit<User, 'id'> = {
         ...data,
+        avatarUrl: data.avatarUrl || undefined,
         canPostAnnouncements: role === 'staff' ? data.canPostAnnouncements : undefined
-      }
+      };
       await onSave(finalData);
       toast({
         title: user ? "User updated!" : "User created!",
@@ -104,6 +113,29 @@ export function UserDialog({ isOpen, onClose, onSave, user }: UserDialogProps) {
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            
+            <div className="flex items-center gap-4">
+                 <Avatar className="h-16 w-16">
+                    <AvatarImage src={avatarUrl} alt={name} />
+                    <AvatarFallback className="text-xl">{getInitials(name)}</AvatarFallback>
+                </Avatar>
+                <div className="w-full">
+                    <FormField
+                    control={form.control}
+                    name="avatarUrl"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Avatar URL</FormLabel>
+                        <FormControl>
+                            <Input placeholder="https://example.com/image.png" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+            </div>
+
             <FormField
               control={form.control}
               name="name"
