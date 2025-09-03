@@ -1,10 +1,11 @@
 
+
 "use client";
 
 import type { Timetable, TimetableViewType, User, SchoolClass, Room, Subject, TimetableEntry } from '@/types';
 import { Card, CardContent } from '../ui/card';
 import { cn } from '@/lib/utils';
-import { Book, User as UserIcon, MapPin, Loader2 } from 'lucide-react';
+import { Book, User as UserIcon, MapPin, Loader2, Coffee, Sandwich } from 'lucide-react';
 import React from 'react';
 import { EditableTimetableCell } from './editable-timetable-cell';
 
@@ -21,7 +22,9 @@ interface TimetableViewProps {
 }
 
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const periods = Array.from({ length: 8 }, (_, i) => i + 1);
+const periods = Array.from({ length: 10 }, (_, i) => i + 1);
+const BREAK_SUBJECT_ID = 'sub-break';
+const LUNCH_SUBJECT_ID = 'sub-lunch';
 
 export function TimetableView({ 
     timetable, 
@@ -45,6 +48,23 @@ export function TimetableView({
     const getClassName = (id?: string) => id ? (allClasses.find(c => c.id === id)?.name || 'Unknown') : 'Select Class';
 
     const renderCellContent = (entry: TimetableEntry) => {
+        if (entry.subjectId === BREAK_SUBJECT_ID) {
+            return (
+                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                    <Coffee className="w-5 h-5" />
+                    <span className="text-xs font-medium mt-1">Snack Break</span>
+                </div>
+            )
+        }
+        if (entry.subjectId === LUNCH_SUBJECT_ID) {
+             return (
+                <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
+                    <Sandwich className="w-5 h-5" />
+                    <span className="text-xs font-medium mt-1">Lunch Break</span>
+                </div>
+            )
+        }
+
         let mainText = '';
         let subText1 = '';
         let subText2 = '';
@@ -96,7 +116,7 @@ export function TimetableView({
                 </div>
             )}
             <CardContent className="p-2">
-                <div className="grid grid-cols-[auto_repeat(8,1fr)] grid-rows-[auto_repeat(5,1fr)] gap-px bg-border rounded-lg overflow-hidden">
+                <div className="grid grid-cols-[auto_repeat(10,1fr)] grid-rows-[auto_repeat(5,1fr)] gap-px bg-border rounded-lg overflow-hidden">
                     {/* Header corner */}
                     <div className="p-2 bg-card"></div>
                     
@@ -115,14 +135,17 @@ export function TimetableView({
                             </div>
                             {periods.map(period => {
                                 const entry = getEntryForCell(day, period);
+                                const isBreak = entry?.subjectId === BREAK_SUBJECT_ID || entry?.subjectId === LUNCH_SUBJECT_ID;
+                                
                                 return (
                                     <div key={`${day}-${period}`} className={cn(
                                         "bg-card min-h-[90px] transition-colors",
-                                        isEditMode && "p-1",
+                                        isEditMode && !isBreak && "p-1",
+                                        isBreak && "bg-muted/30",
                                         !entry && "flex items-center justify-center text-muted-foreground/50",
                                         !isEditMode && "hover:bg-muted/50 p-0"
                                     )}>
-                                        {isEditMode ? (
+                                        {isEditMode && !isBreak ? (
                                             <EditableTimetableCell 
                                                 entry={entry}
                                                 viewType={viewType}
@@ -143,4 +166,5 @@ export function TimetableView({
         </Card>
     );
 }
+
 

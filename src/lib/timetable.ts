@@ -11,6 +11,8 @@ let mockTimetables: Timetable[] = [];
 let areTimetablesGenerated = false;
 
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const BREAK_SUBJECT_ID = 'sub-break';
+const LUNCH_SUBJECT_ID = 'sub-lunch';
 
 const generateTimetables = async () => {
     if (areTimetablesGenerated) return;
@@ -31,18 +33,28 @@ const generateTimetables = async () => {
     for (const schoolClass of classes) {
         const entries: TimetableEntry[] = [];
         const classSubjects = faker.helpers.arrayElements(subjects, 5); // Each class has 5 subjects for simplicity
+        const totalPeriods = schoolClass.name.includes("Grade 11") || schoolClass.name.includes("Grade 12") ? 10 : 8;
 
         for (const day of daysOfWeek) {
             const dailySchedule = new Set<string>(); // Used to track teacher/room usage for the day
-            for (let period = 1; period <= 8; period++) {
+            
+            // Add breaks
+            entries.push({
+                id: faker.string.uuid(), day, period: 3, subjectId: BREAK_SUBJECT_ID, teacherId: '', roomId: '', classId: schoolClass.id
+            });
+             entries.push({
+                id: faker.string.uuid(), day, period: 5, subjectId: LUNCH_SUBJECT_ID, teacherId: '', roomId: '', classId: schoolClass.id
+            });
+
+            for (let period = 1; period <= totalPeriods; period++) {
+                if (period === 3 || period === 5) continue; // Skip break periods
+
                 if (Math.random() > 0.85) continue; // 15% chance of a free period
 
-                // Find an available teacher and room
                 let assignedTeacher: User | undefined;
                 let assignedRoom: Room | undefined;
                 let assignedSubject: Subject | undefined;
 
-                // Simple greedy assignment - not guaranteed to be conflict-free in a real scenario
                 for (const subject of faker.helpers.shuffle(classSubjects)) {
                      const teacher = faker.helpers.arrayElement(teachers);
                      const room = faker.helpers.arrayElement(rooms);
@@ -60,7 +72,7 @@ const generateTimetables = async () => {
                      }
                 }
                 
-                if (assignedTeacher && assignedRoom && assignedSubject) {
+                if (assignedTeacher && assignedRoom && assignedSubject && assignedSubject.id !== BREAK_SUBJECT_ID && assignedSubject.id !== LUNCH_SUBJECT_ID) {
                     entries.push({
                         id: faker.string.uuid(),
                         day,
@@ -88,6 +100,7 @@ const generateTimetables = async () => {
 
     classTimetables.forEach(classTt => {
         classTt.entries.forEach(entry => {
+            if (!entry.teacherId || !entry.roomId) return; // Skip break entries
             // Teacher timetable
             if (!teacherTimetables.has(entry.teacherId)) {
                 teacherTimetables.set(entry.teacherId, {
