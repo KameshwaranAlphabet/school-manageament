@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -10,7 +11,7 @@ import { ConversationList } from './conversation-list';
 import { ConversationView } from './conversation-view';
 import { Skeleton } from '../ui/skeleton';
 import { cn } from '@/lib/utils';
-import { MessageSquare, PenSquare } from 'lucide-react';
+import { PenSquare } from 'lucide-react';
 
 
 export function MessagesClient() {
@@ -57,8 +58,6 @@ export function MessagesClient() {
     };
 
     const handleNewMessage = () => {
-        // In a real app, this would open a dialog to select a user to message.
-        // For now, it will just clear the selection.
         setSelectedConversation(null);
     }
 
