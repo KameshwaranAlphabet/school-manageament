@@ -2,12 +2,10 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import { useAuth } from "@/hooks/use-auth";
 import type { Role } from "@/types";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -15,9 +13,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Logo } from "@/components/logo";
 import { Shield, User, GraduationCap, HeartHandshake } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -78,7 +76,13 @@ export default function LoginPage() {
         <Card className="w-full bg-transparent shadow-none backdrop-blur-none">
           <CardHeader className="text-center">
               <div className="mb-4 flex justify-center">
-                  <Logo className="h-10 w-10 text-primary" />
+                  <Image 
+                    src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png" 
+                    alt="aLphabet School Logo"
+                    width={160}
+                    height={40}
+                    className="object-contain"
+                  />
               </div>
               <CardTitle className="text-2xl">Welcome back</CardTitle>
               <CardDescription>Sign in to access your dashboard</CardDescription>
@@ -111,6 +115,9 @@ export default function LoginPage() {
                 Sign In
               </Button>
           </CardContent>
+          <CardFooter className="justify-center text-xs text-muted-foreground">
+             <p>&copy; {new Date().getFullYear()} aLphabet International School. All rights reserved.</p>
+          </CardFooter>
         </Card>
       </div>
     </main>
