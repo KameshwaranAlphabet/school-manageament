@@ -24,6 +24,7 @@ import {
   Swords,
   BookMarked,
   CheckSquare,
+  HardHat,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
@@ -95,6 +96,12 @@ const navItems: NavItem[] = [
     icon: Users,
     label: "School Setup",
     roles: ["admin"],
+  },
+   {
+    href: "/under-construction",
+    icon: HardHat,
+    label: "New Feature",
+    roles: ["admin", "staff", "student", "parent"],
   },
 ];
 
