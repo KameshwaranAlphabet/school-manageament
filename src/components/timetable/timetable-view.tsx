@@ -24,10 +24,14 @@ interface TimetableViewProps {
 const daysOfWeek: TimetableEntry['day'][] = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
 const periods = Array.from({ length: 8 }, (_, i) => i + 1);
 
-const BreakColumn = ({ title, icon: Icon, className }: { title: string, icon: React.ElementType, className?: string }) => (
+const BreakColumn = ({ title, icon: Icon, isHeader, className }: { title: string, icon: React.ElementType, isHeader: boolean, className?: string }) => (
     <div className={cn("flex flex-col items-center justify-center h-full text-muted-foreground bg-muted/30 p-1", className)}>
-        <Icon className="w-5 h-5" />
-        <span className="text-xs font-medium mt-1 [writing-mode:vertical-lr] rotate-180">{title}</span>
+        {isHeader && (
+            <>
+                <Icon className="w-5 h-5" />
+                <span className="text-xs font-medium mt-1">{title}</span>
+            </>
+        )}
     </div>
 );
 
@@ -97,7 +101,8 @@ export function TimetableView({
     }
 
     const gridCols = `grid-cols-[auto_repeat(2,1fr)_auto_repeat(2,1fr)_auto_repeat(4,1fr)]`;
-
+    const gridColsWithBreaks = `grid-cols-[auto_repeat(1,minmax(0,0.5fr))_repeat(2,minmax(0,1fr))_repeat(1,minmax(0,0.5fr))_repeat(2,minmax(0,1fr))_repeat(1,minmax(0,0.5fr))_repeat(4,minmax(0,1fr))]`;
+    
     return (
         <Card className="relative">
              {isLoading && (
@@ -106,15 +111,16 @@ export function TimetableView({
                 </div>
             )}
             <CardContent className="p-2">
-                <div className={cn("grid grid-rows-[auto_repeat(5,1fr)] gap-px bg-border rounded-lg overflow-hidden", gridCols)}>
+                <div className="grid gap-px bg-border rounded-lg overflow-hidden" 
+                     style={{ gridTemplateColumns: 'auto repeat(2, 1fr) auto repeat(2, 1fr) auto repeat(4, 1fr)'}}>
                     {/* Header corner */}
                     <div className="p-2 bg-card"></div>
                     
                     {/* Period headers */}
                     {periods.slice(0, 2).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
-                    <BreakColumn title="Snack Break" icon={Coffee} className="row-span-1 bg-card" />
+                    <BreakColumn title="Snack" icon={Coffee} isHeader={true} className="row-span-1 bg-card" />
                     {periods.slice(2, 4).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
-                    <BreakColumn title="Lunch Break" icon={Sandwich} className="row-span-1 bg-card" />
+                    <BreakColumn title="Lunch" icon={Sandwich} isHeader={true} className="row-span-1 bg-card" />
                     {periods.slice(4).map(p => <div key={`ph-${p}`} className="p-2 text-center font-semibold bg-card min-w-[100px]">Period {p}</div>)}
 
 
@@ -146,8 +152,8 @@ export function TimetableView({
                                                 />
                                             ) : entry ? renderCellContent(entry) : "-"}
                                         </div>
-                                         {period === 2 && <div className="row-span-1 bg-card"><BreakColumn title="Snack Break" icon={Coffee} /></div>}
-                                         {period === 4 && <div className="row-span-1 bg-card"><BreakColumn title="Lunch Break" icon={Sandwich} /></div>}
+                                         {period === 2 && <div className="row-span-1 bg-card"><BreakColumn title="" icon={Coffee} isHeader={false} /></div>}
+                                         {period === 4 && <div className="row-span-1 bg-card"><BreakColumn title="" icon={Sandwich} isHeader={false} /></div>}
                                      </React.Fragment>
                                 )
                             })}
