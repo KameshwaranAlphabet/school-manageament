@@ -150,7 +150,11 @@ export const clearAttendance = async (classId: string, studentId: string, date: 
 
 export const getAttendanceSummary = async (startDate: Date, endDate: Date): Promise<Record<string, number>> => {
     if (!areRecordsGenerated) await generateMockData();
-    const records = mockAttendanceRecords.filter(r => r.date >= startDate && r.date <= endDate);
+
+    // The summary should reflect the status for the *last day* in the range.
+    const targetDate = endDate > new Date() ? new Date() : endDate;
+    
+    const recordsForTargetDay = mockAttendanceRecords.filter(r => isSameDay(r.date, targetDate));
     
     const summary: Record<AttendanceStatus, number> = {
         present: 0,
@@ -159,8 +163,14 @@ export const getAttendanceSummary = async (startDate: Date, endDate: Date): Prom
         early_exit: 0,
     };
     
-    records.forEach(record => {
-        summary[record.status]++;
+    // To avoid double counting, we'll track which students have been counted.
+    const countedStudents = new Set<string>();
+
+    recordsForTargetDay.forEach(record => {
+        if (!countedStudents.has(record.studentId)) {
+            summary[record.status]++;
+            countedStudents.add(record.studentId);
+        }
     });
 
     return summary;
