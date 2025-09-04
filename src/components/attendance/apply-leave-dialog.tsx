@@ -6,7 +6,7 @@ import type { User } from '@/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { format, startOfTomorrow } from 'date-fns';
+import { format, startOfTomorrow, addMonths } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -53,6 +53,9 @@ export function ApplyLeaveDialog({ isOpen, onClose, students, onSubmit }: ApplyL
         onSubmit(data.studentId, data.dateRange.from, data.dateRange.to, data.reason);
     }
     
+    const tomorrow = startOfTomorrow();
+    const oneMonthFromNow = addMonths(new Date(), 1);
+
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
             <DialogContent>
@@ -128,7 +131,7 @@ export function ApplyLeaveDialog({ isOpen, onClose, students, onSubmit }: ApplyL
                                             selected={{from: field.value?.from, to: field.value?.to || field.value?.from}}
                                             onSelect={(range) => field.onChange({from: range?.from, to: range?.to || range?.from})}
                                             numberOfMonths={2}
-                                            disabled={{ before: new Date() }}
+                                            disabled={{ before: tomorrow, after: oneMonthFromNow }}
                                         />
                                         </PopoverContent>
                                     </Popover>
