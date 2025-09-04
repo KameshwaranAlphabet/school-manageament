@@ -92,13 +92,13 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
                                     if (!student) return null;
                                     return (
                                         <div key={student.id} className="flex items-center gap-3 p-2 rounded-md border">
-                                            <Avatar className="h-9 w-9">
+                                            <Avatar className="h-9 w-9 shrink-0">
                                                 <AvatarImage src={student.avatarUrl} alt={student.name} />
                                                 <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
                                             </Avatar>
-                                            <div>
-                                                <p className="font-medium">{student.name}</p>
-                                                <p className="text-xs text-muted-foreground">{student.email}</p>
+                                            <div className="flex-1 min-w-0">
+                                                <p className="font-medium truncate">{student.name}</p>
+                                                <p className="text-xs text-muted-foreground truncate">{student.email}</p>
                                             </div>
                                         </div>
                                     )
