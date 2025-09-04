@@ -52,7 +52,7 @@ export function ConversationList({
 
     return (
        <div className="flex flex-col h-full bg-card border-r">
-            <div className="p-4 border-b">
+            <div className="p-4 border-b shrink-0">
                  <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold">Chats</h2>
                     <Button variant="ghost" size="icon" onClick={onNewMessage}>
@@ -108,7 +108,7 @@ export function ConversationList({
                                     <AvatarFallback className={getUserColor(otherParticipant.name)}>{getUserInitials(otherParticipant.name)}</AvatarFallback>
                                 </Avatar>
                             </div>
-                            <div className="flex-1 min-w-0">
+                             <div className="flex-1 overflow-hidden">
                                 <div className="flex justify-between items-center">
                                     <p className="font-semibold text-sm truncate">{otherParticipant.name}</p>
                                     <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
