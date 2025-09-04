@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import { useState, useEffect } from "react";
@@ -439,3 +438,5 @@ export function EventDialog({
     </Dialog>
   );
 }
+
+    
