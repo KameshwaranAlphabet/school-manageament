@@ -94,7 +94,8 @@ export default function RegisterPage() {
         const firestoreBody = {
             fields: {
                 role: { stringValue: data.role },
-                name: { stringValue: data.name }
+                name: { stringValue: data.name },
+                createdAt: { timestampValue: new Date().toISOString() }
             }
         };
 
