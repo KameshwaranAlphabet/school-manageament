@@ -21,13 +21,13 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
     const medalColors = ["text-amber-400", "text-slate-400", "text-amber-600"];
 
     return (
-        <Card className="flex flex-col">
+        <Card className="flex flex-col h-full">
             <CardHeader>
                 <CardTitle>Top Students</CardTitle>
                 <CardDescription>Top students based on points earned.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col p-0">
-                <div className="rounded-md border-b">
+                <div className="border-b">
                      <Table>
                         <TableHeader>
                             <TableRow>
@@ -41,7 +41,7 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                 <ScrollArea className="flex-grow h-[300px]">
                     <Table>
                         <TableBody>
-                            {leaderboard.map((student, index) => {
+                            {leaderboard.length > 0 ? leaderboard.map((student, index) => {
                                 const house = getHouseById(student.houseId);
                                 return (
                                     <TableRow key={student.id}>
@@ -67,7 +67,13 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                                         <TableCell className="text-right font-semibold text-green-500">+{student.totalPoints}</TableCell>
                                     </TableRow>
                                 )
-                            })}
+                            }) : (
+                                <TableRow>
+                                    <TableCell colSpan={3} className="h-24 text-center">
+                                        No students on the leaderboard yet.
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
                 </ScrollArea>

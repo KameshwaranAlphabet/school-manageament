@@ -19,7 +19,7 @@ export function NightmareLeaderboard({ leaderboard, houses }: NightmareLeaderboa
     const getHouseById = (id?: string) => houses.find(h => h.id === id);
     
     return (
-        <Card className="flex flex-col">
+        <Card className="flex flex-col h-full">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Ghost className="h-6 w-6 text-purple-500" />
@@ -28,7 +28,7 @@ export function NightmareLeaderboard({ leaderboard, houses }: NightmareLeaderboa
                 <CardDescription>Students with the most deducted points.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col p-0">
-                <div className="rounded-md border-b">
+                <div className="border-b">
                      <Table>
                         <TableHeader>
                             <TableRow>

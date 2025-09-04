@@ -31,8 +31,8 @@ export function RecentEvents({ events, allUsers, houses, criteria }: RecentEvent
                 </CardTitle>
                 <CardDescription>Latest point awards and deductions.</CardDescription>
             </CardHeader>
-            <CardContent className="flex-grow p-0">
-                <ScrollArea className="h-full px-6">
+            <CardContent className="flex-grow flex flex-col p-0">
+                <ScrollArea className="flex-grow h-[356px] px-6">
                     <ul className="space-y-4">
                     {events.map(event => {
                         const student = getUserById(event.studentId);

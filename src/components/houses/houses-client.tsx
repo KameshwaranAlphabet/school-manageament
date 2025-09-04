@@ -62,18 +62,14 @@ export function HousesClient({
                 <HouseRace houses={houses} />
                 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-                    <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-                        <StudentLeaderboard leaderboard={initialStudentLeaderboard} houses={houses} />
-                        <NightmareLeaderboard leaderboard={initialNightmareLeaderboard} houses={houses} />
-                    </div>
-                    <div className="lg:col-span-1">
-                        <RecentEvents 
-                            events={initialRecentEvents} 
-                            allUsers={initialAllUsers} 
-                            houses={houses}
-                            criteria={initialCriteria}
-                        />
-                    </div>
+                    <StudentLeaderboard leaderboard={initialStudentLeaderboard} houses={houses} />
+                    <NightmareLeaderboard leaderboard={initialNightmareLeaderboard} houses={houses} />
+                    <RecentEvents 
+                        events={initialRecentEvents} 
+                        allUsers={initialAllUsers} 
+                        houses={houses}
+                        criteria={initialCriteria}
+                    />
                 </div>
             </div>
         </div>
