@@ -40,7 +40,7 @@ const registerSchema = z.object({
     name: z.string().min(3, "Name must be at least 3 characters."),
     email: z.string().email("Please enter a valid email address."),
     password: z.string().min(6, "Password must be at least 6 characters."),
-    role: z.enum(["staff", "student", "parent"], { required_error: "Please select a role."}),
+    role: z.enum(["admin", "staff", "student", "parent"], { required_error: "Please select a role."}),
 });
 
 type RegisterFormData = z.infer<typeof registerSchema>;
@@ -231,6 +231,7 @@ export default function RegisterPage() {
                                </div>
                             </FormControl>
                             <SelectContent>
+                                <SelectItem value="admin">Admin</SelectItem>
                                 <SelectItem value="staff">Staff</SelectItem>
                                 <SelectItem value="student">Student</SelectItem>
                                 <SelectItem value="parent">Parent</SelectItem>
