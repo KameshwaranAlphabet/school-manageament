@@ -26,12 +26,12 @@ import { Button } from "../ui/button";
 import { Plus, Loader2, TrendingUp, TrendingDown } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { User, PointCriterion } from "@/types";
-import { getUsers } from "@/lib/users";
 import { getPointCriteria, awardPoints } from "@/lib/points";
 import { StudentSelector } from "./student-selector";
 import { ScrollArea } from "../ui/scroll-area";
 import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 
 const awardPointsSchema = z.object({
   studentId: z.string({ required_error: "Please select a student." }),
@@ -42,21 +42,22 @@ type AwardPointsFormData = z.infer<typeof awardPointsSchema>;
 
 interface AwardPointsDialogProps {
     onPointsAwarded: () => void;
+    allUsers: User[];
 }
 
-export function AwardPointsDialog({ onPointsAwarded }: AwardPointsDialogProps) {
+export function AwardPointsDialog({ onPointsAwarded, allUsers }: AwardPointsDialogProps) {
+  const { user: assigner } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [students, setStudents] = useState<User[]>([]);
   const [criteria, setCriteria] = useState<PointCriterion[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
+  const students = allUsers.filter(u => u.role === 'student');
+
   useEffect(() => {
     if (isOpen) {
       const fetchData = async () => {
-        const allUsers = await getUsers();
         const allCriteria = await getPointCriteria();
-        setStudents(allUsers.filter((u) => u.role === "student"));
         setCriteria(allCriteria.filter(c => c.active));
       };
       fetchData();
@@ -71,11 +72,10 @@ export function AwardPointsDialog({ onPointsAwarded }: AwardPointsDialogProps) {
   const selectedCriterion = criteria.find(c => c.id === selectedCriterionId);
 
   const onSubmit = async (data: AwardPointsFormData) => {
+    if (!assigner) return;
     setIsSubmitting(true);
     try {
-        // In a real app, you would get the logged-in user's ID
-        const mockAssignerId = 'user-admin-01'; 
-        await awardPoints(data.studentId, data.criteriaId, mockAssignerId);
+        await awardPoints(data.studentId, data.criteriaId, assigner.id);
         
         toast({
             title: "Points Awarded!",
