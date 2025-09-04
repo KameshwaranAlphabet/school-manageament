@@ -6,7 +6,7 @@ import type { User } from '@/types';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { format } from 'date-fns';
+import { format, startOfTomorrow } from 'date-fns';
 import { Calendar as CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
@@ -32,7 +32,11 @@ const leaveSchema = z.object({
         to: z.date({ required_error: "Please select an end date." }),
     }),
     reason: z.string().min(10, "Reason must be at least 10 characters long."),
+}).refine(data => data.dateRange.from >= startOfTomorrow(), {
+    message: "Leave must be applied for at least one day in advance.",
+    path: ['dateRange'],
 });
+
 
 type LeaveFormData = z.infer<typeof leaveSchema>;
 
@@ -121,9 +125,10 @@ export function ApplyLeaveDialog({ isOpen, onClose, students, onSubmit }: ApplyL
                                             initialFocus
                                             mode="range"
                                             defaultMonth={field.value?.from}
-                                            selected={{from: field.value?.from, to: field.value?.to}}
+                                            selected={{from: field.value?.from, to: field.value?.to || field.value?.from}}
                                             onSelect={(range) => field.onChange({from: range?.from, to: range?.to || range?.from})}
                                             numberOfMonths={2}
+                                            disabled={{ before: new Date() }}
                                         />
                                         </PopoverContent>
                                     </Popover>
