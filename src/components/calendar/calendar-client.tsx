@@ -30,7 +30,7 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<SchoolEvent | null>(null);
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
-  const [audienceFilter, setAudienceFilter] = useState<EventAudience[]>(['school', 'staff']);
+  const [audienceFilter, setAudienceFilter] = useState<EventAudience[]>([]);
 
   const canCreateEvent = user?.role === "admin" || user?.role === "staff";
 
@@ -87,12 +87,18 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
     
     const isPrivilegedUser = user.role === 'admin' || user.role === 'staff';
     
-    return events.filter(event => {
-        const isVisibleToRole = isPrivilegedUser || event.audience === 'school';
-        // If the filter is empty, show all role-visible events. Otherwise, check if it's in the filter.
-        const isInFilter = audienceFilter.length === 0 || audienceFilter.includes(event.audience);
-        return isVisibleToRole && isInFilter;
-    });
+    // 1. Determine base visibility based on role
+    const visibleEvents = isPrivilegedUser 
+        ? events 
+        : events.filter(event => event.audience === 'school');
+        
+    // 2. Apply audience filter if any are selected
+    if (audienceFilter.length > 0) {
+        return visibleEvents.filter(event => audienceFilter.includes(event.audience));
+    }
+    
+    // 3. If no filters, return all role-visible events
+    return visibleEvents;
 
   }, [events, user, audienceFilter]);
 
