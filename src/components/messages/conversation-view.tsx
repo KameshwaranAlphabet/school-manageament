@@ -57,7 +57,7 @@ export function ConversationView({
 
     const handleSend = () => {
         if (newMessage.trim() || imagePreview) {
-            onSendMessage(newMessage, imagePreview || undefined);
+            onSendMessage(newMessage.trim(), imagePreview || undefined);
             setNewMessage('');
             setImagePreview(null);
             if (fileInputRef.current) {

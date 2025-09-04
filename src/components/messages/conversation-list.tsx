@@ -2,13 +2,14 @@
 
 "use client";
 
+import { useState, useMemo } from 'react';
 import type { Conversation, User } from '@/types';
 import { ScrollArea } from '../ui/scroll-area';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { cn } from '@/lib/utils';
 import { format, isToday, isYesterday } from 'date-fns';
 import { Input } from '../ui/input';
-import { Camera, PenSquare } from 'lucide-react';
+import { Camera, PenSquare, Search } from 'lucide-react';
 import { Button } from '../ui/button';
 import { getUserInitials, getUserColor } from '@/lib/utils';
 
@@ -36,7 +37,18 @@ export function ConversationList({
     onNewMessage,
 }: ConversationListProps) {
     
+    const [search, setSearch] = useState('');
     const getUserById = (id: string) => users.find(u => u.id === id);
+
+    const filteredConversations = useMemo(() => {
+        if (!search) return conversations;
+        return conversations.filter(convo => {
+            const otherParticipantId = convo.participantIds.find(id => id !== currentUser.id);
+            const otherParticipant = getUserById(otherParticipantId!);
+            return otherParticipant?.name.toLowerCase().includes(search.toLowerCase());
+        });
+    }, [conversations, search, currentUser, users]);
+
 
     return (
        <div className="flex flex-col h-full bg-card border-r">
@@ -49,12 +61,17 @@ export function ConversationList({
                     </Button>
                 </div>
                  <div className="relative mt-4">
-                    <Input placeholder="Search messages..." className="pl-8" />
-                    <svg xmlns="http://www.w3.org/2000/svg" className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    <Input 
+                        placeholder="Search messages..." 
+                        className="pl-8" 
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
+                    <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                  </div>
             </div>
             <ScrollArea className="flex-1">
-                {conversations.map(convo => {
+                {filteredConversations.map(convo => {
                     const otherParticipantId = convo.participantIds.find(id => id !== currentUser.id) || convo.participantIds[0];
                     const otherParticipant = getUserById(otherParticipantId);
                     
@@ -108,10 +125,10 @@ export function ConversationList({
                         </div>
                     )
                 })}
-                 {conversations.length === 0 && (
+                 {filteredConversations.length === 0 && (
                     <div className="text-center text-muted-foreground p-8">
-                        <p>No conversations yet.</p>
-                        <Button variant="link" onClick={onNewMessage}>Start a new one</Button>
+                        <p>No conversations found.</p>
+                        {search === '' && <Button variant="link" onClick={onNewMessage}>Start a new one</Button>}
                     </div>
                 )}
             </ScrollArea>
