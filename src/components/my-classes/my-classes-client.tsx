@@ -4,11 +4,12 @@
 import { useState, useMemo, useEffect } from 'react';
 import type { SchoolClass, User } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+import { Card, CardContent } from '../ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '../ui/accordion';
 import { Skeleton } from '../ui/skeleton';
 import { getUserInitials, getUserColor } from '@/lib/utils';
+import { Badge } from '../ui/badge';
 
 interface MyClassesClientProps {
     initialClasses: SchoolClass[];
@@ -32,9 +33,9 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
         setLoading(false);
     }, [user, initialClasses]);
 
-    const studentsById = useMemo(() => {
+    const usersById = useMemo(() => {
         const map = new Map<string, User>();
-        initialUsers.filter(u => u.role === 'student').forEach(u => map.set(u.id, u));
+        initialUsers.forEach(u => map.set(u.id, u));
         return map;
     }, [initialUsers]);
 
@@ -60,37 +61,55 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
 
     return (
         <Accordion type="single" collapsible className="w-full space-y-4">
-            {myClasses.map(cls => (
+            {myClasses.map(cls => {
+                const teacher = cls.teacherId ? usersById.get(cls.teacherId) : null;
+                return (
                  <AccordionItem value={cls.id} key={cls.id} className="border rounded-lg bg-card">
                     <AccordionTrigger className="p-6 hover:no-underline">
-                        <div className="text-left">
-                            <h3 className="text-xl font-bold">{cls.name}</h3>
-                            <p className="text-sm text-muted-foreground">{cls.description}</p>
+                        <div className="flex justify-between items-center w-full">
+                            <div className="text-left">
+                                <h3 className="text-xl font-bold">{cls.name}</h3>
+                                <p className="text-sm text-muted-foreground">{cls.description}</p>
+                                {user?.role === 'student' && teacher && (
+                                     <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
+                                        <Avatar className="h-6 w-6">
+                                            <AvatarImage src={teacher.avatarUrl} alt={teacher.name} />
+                                            <AvatarFallback className={getUserColor(teacher.name)}>{getUserInitials(teacher.name)}</AvatarFallback>
+                                        </Avatar>
+                                        <span>{teacher.name}</span>
+                                    </div>
+                                )}
+                            </div>
+                            <Badge variant="secondary" className="mr-4">{cls.studentIds.length} Students</Badge>
                         </div>
                     </AccordionTrigger>
                     <AccordionContent className="p-6 pt-0">
                          <h4 className="text-md font-semibold mb-4 text-primary">Enrolled Students ({cls.studentIds.length})</h4>
-                         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            {cls.studentIds.map(studentId => {
-                                const student = studentsById.get(studentId);
-                                if (!student) return null;
-                                return (
-                                    <div key={student.id} className="flex items-center gap-3 p-2 rounded-md border">
-                                        <Avatar className="h-9 w-9">
-                                            <AvatarImage src={student.avatarUrl} alt={student.name} />
-                                            <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <p className="font-medium">{student.name}</p>
-                                            <p className="text-xs text-muted-foreground">{student.email}</p>
+                          {cls.studentIds.length > 0 ? (
+                            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                                {cls.studentIds.map(studentId => {
+                                    const student = usersById.get(studentId);
+                                    if (!student) return null;
+                                    return (
+                                        <div key={student.id} className="flex items-center gap-3 p-2 rounded-md border">
+                                            <Avatar className="h-9 w-9">
+                                                <AvatarImage src={student.avatarUrl} alt={student.name} />
+                                                <AvatarFallback className={getUserColor(student.name)}>{getUserInitials(student.name)}</AvatarFallback>
+                                            </Avatar>
+                                            <div>
+                                                <p className="font-medium">{student.name}</p>
+                                                <p className="text-xs text-muted-foreground">{student.email}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                )
-                            })}
-                         </div>
+                                    )
+                                })}
+                            </div>
+                         ) : (
+                            <p className="text-sm text-muted-foreground">There are no students enrolled in this class yet.</p>
+                         )}
                     </AccordionContent>
                 </AccordionItem>
-            ))}
+            )})}
         </Accordion>
     )
 }
