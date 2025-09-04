@@ -70,8 +70,8 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const handleAnnouncementPosted = async (data: Omit<Announcement, 'id' | 'createdAt'>) => {
         setIsPostDialogOpen(false);
         try {
-            await addAnnouncement(data);
-            await refreshAnnouncements();
+            const newAnnouncement = await addAnnouncement(data);
+            setAnnouncements(prev => [newAnnouncement, ...prev]);
             toast({
                 title: "Announcement Posted!",
                 description: "Your announcement has been saved to the database.",
@@ -96,7 +96,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const handleDelete = async (announcementId: string) => {
         try {
             await deleteAnnouncement(announcementId);
-            await refreshAnnouncements();
+            setAnnouncements(prev => prev.filter(ann => ann.id !== announcementId));
             closeViewDialog();
             toast({
                 title: "Announcement Deleted",
