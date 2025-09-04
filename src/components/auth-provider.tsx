@@ -5,25 +5,18 @@ import type { ReactNode } from "react";
 import React, { createContext, useState, useEffect, useCallback } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { User, Role } from "@/types";
-import { updateUser as updateMockUser, getUsers } from "@/lib/users";
+import { updateUser as updateMockUser } from "@/lib/users";
 
 
 interface AuthContextType {
   user: User | null;
-  login: (role: Role) => void;
+  login: (user: User) => void;
   logout: () => void;
   updateUser: (user: User) => Promise<void>;
   loading: boolean;
 }
 
 export const AuthContext = createContext<AuthContextType | null>(null);
-
-const MOCK_USER_IDS: Record<Role, string> = {
-  admin: "user-admin-01",
-  staff: "user-staff-01",
-  student: "user-student-01",
-  parent: "user-parent-01",
-};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -51,14 +44,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const login = useCallback(
-    async (role: Role) => {
-      const allUsers = await getUsers();
-      const mockUser = allUsers.find(u => u.id === MOCK_USER_IDS[role]);
-      if (mockUser) {
-        setUser(mockUser);
-        localStorage.setItem("user", JSON.stringify(mockUser));
-        router.push("/dashboard");
-      }
+    (loggedInUser: User) => {
+      setUser(loggedInUser);
+      localStorage.setItem("user", JSON.stringify(loggedInUser));
+      router.push("/dashboard");
     },
     [router]
   );
@@ -70,8 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [router]);
   
   const updateUser = useCallback(async (updatedUserData: User) => {
-      // In a real app, this would be an API call.
-      // Here we simulate it and update our mock data and localStorage.
       const updatedUser = await updateMockUser(updatedUserData);
       setUser(updatedUser);
       localStorage.setItem("user", JSON.stringify(updatedUser));
