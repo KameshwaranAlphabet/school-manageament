@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useRef, useEffect } from "react";
 import { MessagesClient } from "@/components/messages/messages-client";
 import { getClasses } from "@/lib/classes";
 import { getUsers } from "@/lib/users";
@@ -21,7 +21,7 @@ export default function MessagesPage() {
     }, []);
 
     return (
-        <div className="h-full">
+        <div className="h-[calc(100vh-theme(spacing.16))]">
             <MessagesClient allUsers={initialUsers} allClasses={initialClasses} />
         </div>
     );
