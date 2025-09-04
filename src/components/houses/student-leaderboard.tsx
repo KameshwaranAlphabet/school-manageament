@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Medal } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { getUserInitials, getUserColor } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 interface StudentLeaderboardProps {
     leaderboard: User[];
@@ -50,7 +51,7 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                                     <TableRow key={student.id}>
                                         <TableCell className="font-bold text-lg text-center w-12">
                                             {index < 3 ? (
-                                                <Medal className={`h-6 w-6 inline-block ${medalColors[index]}`} />
+                                                <Medal className={cn("h-6 w-6 inline-block animate-glitter", medalColors[index])} />
                                             ) : (
                                                 index + 1
                                             )}
