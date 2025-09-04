@@ -2,6 +2,8 @@
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { getEvents } from "@/lib/events";
 import { getEventCategories } from "@/lib/event-categories";
+import { Card } from "@/components/ui/card";
+
 
 export default async function CalendarPage() {
     const [initialEvents, initialCategories] = await Promise.all([

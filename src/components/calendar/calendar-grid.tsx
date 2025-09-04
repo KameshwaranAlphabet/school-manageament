@@ -12,6 +12,7 @@ import {
   isSameMonth,
   isToday,
   isSameDay,
+  addDays,
 } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Plus, School, Briefcase } from "lucide-react";
@@ -45,7 +46,9 @@ export function CalendarGrid({
   const firstDayOfMonth = startOfMonth(currentDate);
   const lastDayOfMonth = endOfMonth(currentDate);
   const firstDayOfCalendar = startOfWeek(firstDayOfMonth);
-  const lastDayOfCalendar = endOfWeek(lastDayOfMonth);
+  // Ensure the calendar always shows 6 weeks for consistent height
+  const lastDayOfCalendar = addDays(firstDayOfCalendar, 41);
+
 
   const days = eachDayOfInterval({
     start: firstDayOfCalendar,
@@ -69,7 +72,7 @@ export function CalendarGrid({
   }
 
   return (
-    <Card className="h-full w-full shadow-2xl overflow-hidden flex flex-col">
+    <Card className="h-full w-full shadow-2xl overflow-hidden flex flex-col min-h-0">
         <div className="grid grid-cols-7 border-b">
            {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((day) => (
             <div
@@ -81,7 +84,7 @@ export function CalendarGrid({
             </div>
           ))}
         </div>
-        <div className="flex-1 grid grid-cols-7 grid-rows-5 h-full">
+        <div className="flex-1 grid grid-cols-7 grid-rows-6">
           {days.map((day) => (
             <div
               key={day.toString()}
