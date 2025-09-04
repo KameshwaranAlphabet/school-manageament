@@ -1,5 +1,4 @@
 
-
 "use client";
 
 import * as React from 'react';
@@ -132,7 +131,7 @@ export function ConversationView({
                                     isCurrentUser ? "justify-end" : "justify-start"
                                 )}>
                                     {!isCurrentUser && isFirstInGroup && sender && (
-                                        <Avatar className="h-8 w-8 self-start mt-1">
+                                        <Avatar className="h-8 w-8 self-start mt-1 shrink-0">
                                             <AvatarImage src={sender?.avatarUrl} />
                                             <AvatarFallback className={getUserColor(sender.name)}>{getUserInitials(sender.name)}</AvatarFallback>
                                         </Avatar>
@@ -144,6 +143,8 @@ export function ConversationView({
                                             : "bg-card",
                                         isCurrentUser && isFirstInGroup ? "rounded-tr-lg" : "",
                                         !isCurrentUser && isFirstInGroup ? "rounded-tl-lg" : "",
+                                        isCurrentUser && !isFirstInGroup ? "rounded-tr-lg rounded-br-lg" : "",
+                                        !isCurrentUser && !isFirstInGroup ? "rounded-tl-lg rounded-bl-lg" : "",
                                         isCurrentUser ? "ml-12" : "mr-12"
                                     )}>
                                         {message.imageUrl && (
@@ -155,7 +156,7 @@ export function ConversationView({
                                                 className={cn("object-cover", message.content ? "rounded-t-2xl" : "rounded-2xl")} 
                                             />
                                         )}
-                                        {message.content && <p className="text-sm whitespace-pre-wrap px-3 py-2">{message.content}</p>}
+                                        {message.content && <p className="text-sm whitespace-pre-wrap p-3 break-words">{message.content}</p>}
                                     </div>
                                 </div>
                                 </React.Fragment>
