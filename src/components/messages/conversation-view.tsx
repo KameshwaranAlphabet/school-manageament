@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import * as React from 'react';
@@ -137,7 +138,7 @@ export function ConversationView({
                                         </Avatar>
                                     )}
                                      <div className={cn(
-                                        "max-w-xs md:max-w-md lg:max-w-xl rounded-2xl",
+                                        "max-w-xs md:max-w-md lg:max-w-xl rounded-2xl p-3 break-words",
                                         isCurrentUser 
                                             ? "bg-primary text-primary-foreground" 
                                             : "bg-card",
@@ -153,10 +154,10 @@ export function ConversationView({
                                                 alt="Attached image"
                                                 width={400}
                                                 height={300}
-                                                className={cn("object-cover", message.content ? "rounded-t-2xl" : "rounded-2xl")} 
+                                                className="object-cover rounded-md mb-2"
                                             />
                                         )}
-                                        {message.content && <p className="text-sm whitespace-pre-wrap p-3 break-words">{message.content}</p>}
+                                        {message.content && <p className="text-sm whitespace-pre-wrap">{message.content}</p>}
                                     </div>
                                 </div>
                                 </React.Fragment>
