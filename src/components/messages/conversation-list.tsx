@@ -51,10 +51,10 @@ export function ConversationList({
 
 
     return (
-       <div className="flex flex-col h-full bg-card border-r shadow-2xl z-10">
+       <div className="flex flex-col h-full bg-card border-r">
             <div className="p-4 border-b">
                  <div className="flex items-center justify-between">
-                    <h2 className="text-xl font-bold">Inbox</h2>
+                    <h2 className="text-xl font-bold">Chats</h2>
                     <Button variant="ghost" size="icon" onClick={onNewMessage}>
                         <PenSquare className="h-5 w-5" />
                         <span className="sr-only">New Message</span>
@@ -62,8 +62,8 @@ export function ConversationList({
                 </div>
                  <div className="relative mt-4">
                     <Input 
-                        placeholder="Search messages..." 
-                        className="pl-8" 
+                        placeholder="Search..." 
+                        className="pl-8 bg-muted border-none focus-visible:ring-primary/50" 
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
@@ -98,28 +98,30 @@ export function ConversationList({
                             key={convo.id}
                             onClick={() => onSelectConversation(convo)}
                             className={cn(
-                                "flex items-start gap-4 p-4 cursor-pointer border-l-4 transition-colors",
-                                isSelected ? "bg-muted border-primary" : "border-transparent hover:bg-muted/50"
+                                "flex items-start gap-3 p-3 mx-2 my-1 cursor-pointer rounded-lg transition-colors",
+                                isSelected ? "bg-primary/10" : "hover:bg-muted/50"
                             )}
                         >
                             <div className="relative shrink-0">
-                                <Avatar className="h-12 w-12 border">
+                                <Avatar className="h-10 w-10 border">
                                     <AvatarImage src={otherParticipant.avatarUrl} />
                                     <AvatarFallback className={getUserColor(otherParticipant.name)}>{getUserInitials(otherParticipant.name)}</AvatarFallback>
                                 </Avatar>
-                                {isUnread && <span className="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-primary ring-2 ring-card" />}
                             </div>
                             <div className="flex-1 truncate">
                                 <div className="flex justify-between items-center">
-                                    <p className="font-semibold truncate">{otherParticipant.name}</p>
+                                    <p className="font-semibold text-sm truncate">{otherParticipant.name}</p>
                                     <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
                                  </div>
-                                 <div className={cn(
-                                     "text-sm text-muted-foreground truncate flex items-center gap-1.5",
-                                     isUnread && "text-foreground font-medium"
-                                     )}>
-                                        {convo.lastMessage.imageUrl && <Camera className="h-4 w-4 shrink-0" />}
-                                        <p className="truncate">{lastMessageText()}</p>
+                                 <div className="flex items-center gap-2">
+                                     {isUnread && <div className="h-2 w-2 rounded-full bg-primary shrink-0" />}
+                                     <div className={cn(
+                                        "text-sm text-muted-foreground truncate flex items-center gap-1.5",
+                                        isUnread && "text-foreground font-medium"
+                                        )}>
+                                            {convo.lastMessage.imageUrl && !convo.lastMessage.content && <Camera className="h-4 w-4 shrink-0" />}
+                                            <p className="truncate">{lastMessageText()}</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>

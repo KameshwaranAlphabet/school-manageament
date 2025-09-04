@@ -10,7 +10,7 @@ import { Button } from '../ui/button';
 import { ArrowLeft, Send, Loader2, Paperclip, X } from 'lucide-react';
 import { ScrollArea } from '../ui/scroll-area';
 import { cn } from '@/lib/utils';
-import { format, formatDistanceToNowStrict, isSameDay } from 'date-fns';
+import { format, formatDistanceToNowStrict, isSameDay, isSameMinute } from 'date-fns';
 import Image from 'next/image';
 import { getUserInitials, getUserColor } from '@/lib/utils';
 
@@ -28,6 +28,15 @@ const formatLastSeen = (date?: Date) => {
     if (!date) return "Online";
     return `Active ${formatDistanceToNowStrict(date, { addSuffix: true })}`;
 };
+
+const DateSeparator = ({ date }: { date: Date }) => (
+    <div className="relative text-center my-4">
+        <hr className="absolute top-1/2 left-0 w-full" />
+        <span className="relative bg-muted px-2 text-xs text-muted-foreground rounded-full">
+            {format(date, 'MMMM d, yyyy')}
+        </span>
+    </div>
+);
 
 export function ConversationView({
     conversation,
@@ -53,7 +62,7 @@ export function ConversationView({
                 }
             }, 100);
         }
-    }, [messages]);
+    }, [messages, isLoading]);
 
     const handleSend = () => {
         if (newMessage.trim() || imagePreview) {
@@ -67,7 +76,8 @@ export function ConversationView({
     };
     
     const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-        if (e.key === 'Enter') {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
             handleSend();
         }
     }
@@ -84,7 +94,7 @@ export function ConversationView({
     };
 
     return (
-        <div className="flex flex-col h-full bg-muted/20">
+        <div className="flex flex-col h-full bg-muted">
             <header className="flex items-center gap-3 p-3 border-b bg-card shrink-0">
                  <Button variant="ghost" size="icon" className="md:hidden -ml-2" onClick={onBack}>
                     <ArrowLeft className="h-6 w-6" />
@@ -109,32 +119,31 @@ export function ConversationView({
                             const sender = users.find(u => u.id === message.senderId);
                             const isCurrentUser = message.senderId === currentUser.id;
                             const prevMessage = messages[index - 1];
-                            const nextMessage = messages[index + 1];
 
-                            const isFirstInGroup = !prevMessage || prevMessage.senderId !== message.senderId || !isSameDay(prevMessage.timestamp, message.timestamp);
-                            const isLastInGroup = !nextMessage || nextMessage.senderId !== message.senderId || !isSameDay(nextMessage.timestamp, message.timestamp);
+                            const showDateSeparator = !prevMessage || !isSameDay(prevMessage.timestamp, message.timestamp);
+                            const isFirstInGroup = !prevMessage || prevMessage.senderId !== message.senderId || !isSameMinute(prevMessage.timestamp, message.timestamp);
 
                             return (
-                                <div key={message.id} className={cn(
-                                    "flex items-end gap-2 w-full",
-                                    isCurrentUser ? "justify-end" : "justify-start",
-                                    isFirstInGroup ? 'mt-8' : 'mt-2'
+                                <React.Fragment key={message.id}>
+                                {showDateSeparator && <DateSeparator date={message.timestamp} />}
+                                <div className={cn(
+                                    "flex items-start gap-3 w-full",
+                                    isCurrentUser ? "justify-end" : "justify-start"
                                 )}>
-                                    {!isCurrentUser && isLastInGroup && sender && (
-                                        <Avatar className="h-8 w-8 self-end">
+                                    {!isCurrentUser && isFirstInGroup && sender && (
+                                        <Avatar className="h-8 w-8 self-start mt-1">
                                             <AvatarImage src={sender?.avatarUrl} />
                                             <AvatarFallback className={getUserColor(sender.name)}>{getUserInitials(sender.name)}</AvatarFallback>
                                         </Avatar>
                                     )}
                                      <div className={cn(
-                                        "max-w-xs md:max-w-md lg:max-w-xl p-1",
+                                        "max-w-xs md:max-w-md lg:max-w-xl rounded-2xl",
                                         isCurrentUser 
                                             ? "bg-primary text-primary-foreground" 
-                                            : "bg-card border",
-                                        "rounded-3xl",
-                                        isLastInGroup && (isCurrentUser ? "rounded-br-lg" : "rounded-bl-lg"),
-                                        isFirstInGroup && (isCurrentUser ? "rounded-tr-lg" : "rounded-tl-lg"),
-                                        isCurrentUser ? "ml-8" : "mr-8"
+                                            : "bg-card",
+                                        isCurrentUser && isFirstInGroup ? "rounded-tr-lg" : "",
+                                        !isCurrentUser && isFirstInGroup ? "rounded-tl-lg" : "",
+                                        isCurrentUser ? "ml-12" : "mr-12"
                                     )}>
                                         {message.imageUrl && (
                                             <Image 
@@ -142,12 +151,13 @@ export function ConversationView({
                                                 alt="Attached image"
                                                 width={400}
                                                 height={300}
-                                                className="rounded-2xl object-cover" 
+                                                className={cn("object-cover", message.content ? "rounded-t-2xl" : "rounded-2xl")} 
                                             />
                                         )}
                                         {message.content && <p className="text-sm whitespace-pre-wrap px-3 py-2">{message.content}</p>}
                                     </div>
                                 </div>
+                                </React.Fragment>
                             )
                         })
                     )}
@@ -169,7 +179,7 @@ export function ConversationView({
                 )}
                 <div className="flex items-center gap-2">
                      <input type="file" ref={fileInputRef} onChange={handleFileSelect} accept="image/*" className="hidden" />
-                     <Button variant="ghost" size="icon" className="h-12 w-12 shrink-0 rounded-full" onClick={() => fileInputRef.current?.click()}>
+                     <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 rounded-full" onClick={() => fileInputRef.current?.click()}>
                         <Paperclip className="h-5 w-5" />
                         <span className="sr-only">Attach file</span>
                     </Button>
@@ -179,9 +189,9 @@ export function ConversationView({
                         onChange={(e) => setNewMessage(e.target.value)}
                         onKeyDown={handleKeyDown}
                         autoComplete="off"
-                        className="h-12 text-base md:text-sm rounded-full"
+                        className="h-11 text-base md:text-sm rounded-full bg-muted border-none focus-visible:ring-primary/50"
                     />
-                    <Button onClick={handleSend} size="icon" className="h-12 w-12 rounded-full shrink-0">
+                    <Button onClick={handleSend} size="icon" className="h-11 w-11 rounded-full shrink-0">
                         <Send className="h-5 w-5" />
                         <span className="sr-only">Send</span>
                     </Button>

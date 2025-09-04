@@ -44,6 +44,12 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
         const fetchedMessages = await getMessagesForConversation(conversation.id);
         setMessages(fetchedMessages);
         setLoadingMessages(false);
+
+        // Mark conversation as read locally
+        const updatedConversations = conversations.map(c => 
+            c.id === conversation.id ? { ...c, lastMessage: { ...c.lastMessage, isRead: true } } : c
+        );
+        setConversations(updatedConversations);
     };
 
     const handleSendMessage = async (content: string, imageUrl?: string) => {
@@ -85,12 +91,12 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
         return (
             <div className="grid grid-cols-1 md:grid-cols-[340px_1fr] lg:grid-cols-[380px_1fr] h-full border-t">
                 <div className="border-r p-4 space-y-2 hidden md:block">
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
-                    <Skeleton className="h-20 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
+                    <Skeleton className="h-16 w-full" />
                 </div>
-                <div className="hidden md:flex flex-col items-center justify-center p-8">
+                <div className="hidden md:flex flex-col items-center justify-center p-8 bg-muted">
                      <Skeleton className="h-96 w-full max-w-xl" />
                 </div>
             </div>
@@ -127,11 +133,11 @@ export function MessagesClient({ allUsers, allClasses }: MessagesClientProps) {
                         onBack={() => setSelectedConversation(null)}
                     />
                 ) : (
-                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex p-8 bg-muted/20">
+                    <div className="h-full flex-col items-center justify-center text-center text-muted-foreground hidden md:flex p-8 bg-muted">
                         <MessageSquare className="h-20 w-20 mb-4 text-primary/10" strokeWidth={1} />
-                        <h2 className="text-2xl font-bold">Select a conversation</h2>
+                        <h2 className="text-2xl font-bold">Your Messages</h2>
                         <p className="max-w-sm mx-auto mt-2">
-                           Choose a conversation from the list on the left to start chatting, or write a new message.
+                           Send and receive messages from staff, parents, and students.
                         </p>
                     </div>
                 )}
