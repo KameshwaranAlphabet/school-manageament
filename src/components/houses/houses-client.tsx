@@ -2,7 +2,7 @@
 "use client";
 
 import { useState } from 'react';
-import type { User, House, PointEvent } from '@/types';
+import type { User, House, PointEvent, PointCriterion } from '@/types';
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { HouseRace } from "@/components/houses/house-race";
@@ -12,7 +12,6 @@ import { AwardPointsDialog } from "@/components/houses/award-points-dialog";
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { BulkAwardDialog } from '@/components/houses/bulk-award-dialog';
-import { getPointCriteria } from '@/lib/points';
 import { getHouses } from '@/lib/houses';
 
 interface HousesClientProps {
@@ -20,6 +19,7 @@ interface HousesClientProps {
     initialRecentEvents: PointEvent[];
     initialStudentLeaderboard: User[];
     initialAllUsers: User[];
+    initialCriteria: PointCriterion[];
 }
 
 export function HousesClient({
@@ -27,14 +27,14 @@ export function HousesClient({
     initialRecentEvents,
     initialStudentLeaderboard,
     initialAllUsers,
+    initialCriteria,
 }: HousesClientProps) {
     const { user } = useAuth();
     const [houses, setHouses] = useState<House[]>(initialHouses);
     const router = useRouter();
 
     const handlePointsAwarded = async () => {
-        const updatedHouses = await getHouses();
-        setHouses(updatedHouses);
+        // Instead of fetching everything, just refresh the server component props
         router.refresh();
     };
 
@@ -60,7 +60,12 @@ export function HousesClient({
                 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
                     <StudentLeaderboard leaderboard={initialStudentLeaderboard} houses={houses} />
-                    <RecentEvents events={initialRecentEvents} allUsers={initialAllUsers} houses={houses} />
+                    <RecentEvents 
+                        events={initialRecentEvents} 
+                        allUsers={initialAllUsers} 
+                        houses={houses}
+                        criteria={initialCriteria}
+                    />
                 </div>
             </div>
         </div>

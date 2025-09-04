@@ -1,15 +1,16 @@
 
 import { getHouses } from "@/lib/houses";
-import { getRecentPointEvents, getStudentLeaderboard } from "@/lib/points";
+import { getRecentPointEvents, getStudentLeaderboard, getPointCriteria } from "@/lib/points";
 import { getUsers } from "@/lib/users";
 import { HousesClient } from "@/components/houses/houses-client";
 
 export default async function HousesPage() {
-    const [houses, recentEvents, studentLeaderboard, allUsers] = await Promise.all([
+    const [houses, recentEvents, studentLeaderboard, allUsers, criteria] = await Promise.all([
         getHouses(),
         getRecentPointEvents(20),
         getStudentLeaderboard(),
-        getUsers()
+        getUsers(),
+        getPointCriteria(),
     ]);
 
     return (
@@ -18,6 +19,7 @@ export default async function HousesPage() {
             initialRecentEvents={recentEvents}
             initialStudentLeaderboard={studentLeaderboard}
             initialAllUsers={allUsers}
+            initialCriteria={criteria}
        />
     );
 }
