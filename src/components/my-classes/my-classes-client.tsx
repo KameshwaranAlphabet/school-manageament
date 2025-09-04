@@ -63,6 +63,7 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
         <Accordion type="single" collapsible className="w-full space-y-4">
             {myClasses.map(cls => {
                 const teacher = cls.teacherId ? usersById.get(cls.teacherId) : null;
+                const isTeacherValid = teacher && teacher.role === 'staff';
                 return (
                  <AccordionItem value={cls.id} key={cls.id} className="border rounded-lg bg-card">
                     <AccordionTrigger className="p-6 hover:no-underline">
@@ -70,7 +71,7 @@ export function MyClassesClient({ initialClasses, initialUsers }: MyClassesClien
                             <div className="text-left">
                                 <h3 className="text-xl font-bold">{cls.name}</h3>
                                 <p className="text-sm text-muted-foreground">{cls.description}</p>
-                                {user?.role === 'student' && teacher && (
+                                {user?.role === 'student' && isTeacherValid && (
                                      <div className="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
                                         <Avatar className="h-6 w-6">
                                             <AvatarImage src={teacher.avatarUrl} alt={teacher.name} />
