@@ -51,7 +51,7 @@ export function ConversationList({
 
 
     return (
-       <div className="flex flex-col h-full bg-card border-r">
+       <div className="flex flex-col h-full bg-card border-r shadow-2xl z-10">
             <div className="p-4 border-b">
                  <div className="flex items-center justify-between">
                     <h2 className="text-xl font-bold">Inbox</h2>
