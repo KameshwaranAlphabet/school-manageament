@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { addDays, startOfWeek, format, isToday, subDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Pencil, Trash2, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { Pencil, Trash2, ChevronLeft, ChevronRight, Loader2, CalendarIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Image from 'next/image';
 import { MenuDialog } from './menu-dialog';
@@ -117,15 +117,16 @@ export function CafeteriaView({ initialMenu }: CafeteriaViewProps) {
 
     return (
         <>
-            <div className="flex justify-between items-center mb-6">
-                <div className="flex items-center gap-2">
-                    <Button variant="outline" size="icon" onClick={handlePrevWeek}>
+            <div className="flex justify-between items-center p-6 border-b">
+                <div className="flex items-center gap-1 rounded-md border p-1">
+                     <Button variant="outline" size="icon" className="h-8 w-8" onClick={handlePrevWeek}>
                         <ChevronLeft className="h-4 w-4" />
                     </Button>
-                     <h2 className="text-xl md:text-2xl font-semibold w-48 text-center">
-                        {format(weekDays[0], "MMM d")} - {format(weekDays[4], "MMM d, yyyy")}
-                    </h2>
-                     <Button variant="outline" size="icon" onClick={handleNextWeek}>
+                    <Button variant="ghost" className="h-8 w-64 text-base font-semibold">
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                         {format(weekDays[0], "MMM d")} - {format(weekDays[4], "MMM d, yyyy")}
+                    </Button>
+                     <Button variant="outline" size="icon" className="h-8 w-8" onClick={handleNextWeek}>
                         <ChevronRight className="h-4 w-4" />
                     </Button>
                 </div>
@@ -134,7 +135,7 @@ export function CafeteriaView({ initialMenu }: CafeteriaViewProps) {
                     <Button variant="outline" onClick={handleToday}>Today</Button>
                 </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 p-6">
                 {weekDays.map(day => {
                     const dayKey = format(day, 'yyyy-MM-dd');
                     const dayMenu = menuByDay.get(dayKey);
