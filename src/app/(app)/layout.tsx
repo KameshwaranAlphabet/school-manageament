@@ -10,7 +10,7 @@ export default function AppLayout({ children }: { children: ReactNode }) {
       <>
         <AppSidebar />
         <SidebarInset>
-          <div className="flex h-screen flex-col">
+          <div className="flex flex-col h-screen">
             <Header />
             <main className="flex-1 overflow-y-auto">{children}</main>
           </div>
