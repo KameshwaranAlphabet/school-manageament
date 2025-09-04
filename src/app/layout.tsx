@@ -15,7 +15,7 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: 'Alphabet School Hub',
+  title: 'MyaLphabet',
   description: 'The central hub for students, staff, and administrators.',
 };
 
