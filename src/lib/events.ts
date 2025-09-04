@@ -23,7 +23,7 @@ const mapDocumentToEvent = (doc: any): SchoolEvent => {
         allDay: fields.allDay.booleanValue,
         categoryId: fields.categoryId.stringValue,
         createdBy: fields.createdBy?.stringValue || '',
-        audience: fields.audience.stringValue as EventAudience,
+        audience: (fields.audience?.stringValue || 'school') as EventAudience,
     };
 };
 
