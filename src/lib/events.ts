@@ -1,4 +1,5 @@
 
+
 'use server';
 
 import { faker } from '@faker-js/faker';
@@ -21,7 +22,7 @@ const mapDocumentToEvent = (doc: any): SchoolEvent => {
         end: new Date(fields.end.timestampValue),
         allDay: fields.allDay.booleanValue,
         categoryId: fields.categoryId.stringValue,
-        createdBy: fields.createdBy.stringValue,
+        createdBy: fields.createdBy?.stringValue || '',
         audience: fields.audience.stringValue as EventAudience,
     };
 };
