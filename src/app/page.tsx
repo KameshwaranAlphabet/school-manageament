@@ -4,13 +4,10 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import {
   Mail,
   Lock,
-  Shield,
-  User,
-  GraduationCap,
-  HeartHandshake,
   Eye,
   EyeOff,
   Loader2,
@@ -20,6 +17,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -29,15 +27,6 @@ import { useAuth } from "@/hooks/use-auth";
 import type { User as AppUser } from "@/types";
 import { getUsers } from "@/lib/users";
 import { useToast } from "@/hooks/use-toast";
-
-type Role = "admin" | "staff" | "student" | "parent";
-
-const roleIcons: Record<Role, JSX.Element> = {
-  admin: <Shield className="mr-1 h-4 w-4" />,
-  staff: <User className="mr-1 h-4 w-4" />,
-  student: <GraduationCap className="mr-1 h-4 w-4" />,
-  parent: <HeartHandshake className="mr-1 h-4 w-4" />,
-};
 
 // This should be in an environment variable in a real app
 const FIREBASE_API_KEY = "AIzaSyBlKA38S0QKvNpTMeW25hG8gV9fqw7wahY";
@@ -101,12 +90,12 @@ export default function LoginPage() {
       }
       
       const allUsers = await getUsers();
-      const mockUser = allUsers.find((u) => u.role === userRole);
+      const mockUser = allUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
       
       if (mockUser) {
         login(mockUser);
       } else {
-        throw new Error(`Could not find a user for role: ${userRole}`);
+        throw new Error(`Could not find a user profile for: ${email}`);
       }
 
     } catch (err: any) {
@@ -190,6 +179,14 @@ export default function LoginPage() {
               </Button>
             </form>
           </CardContent>
+           <CardFooter className="flex justify-center text-sm">
+              <p className="text-muted-foreground">
+                Don&apos;t have an account?{' '}
+                <Link href="/register" className="font-semibold text-primary hover:underline">
+                    Sign Up
+                </Link>
+              </p>
+          </CardFooter>
         </Card>
       </motion.div>
     </main>
