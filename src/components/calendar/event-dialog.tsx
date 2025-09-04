@@ -151,7 +151,7 @@ export function EventDialog({
     setIsSaving(true);
     try {
         const eventData = { ...data, createdBy: user.email };
-        await onSave(eventData as Omit<SchoolEvent, "id">);
+        await onSave(eventData);
         toast({
             title: event ? "Event Updated" : "Event Created",
             description: "Your changes have been saved to the calendar.",
