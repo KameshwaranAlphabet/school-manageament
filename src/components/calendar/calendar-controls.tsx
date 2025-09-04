@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -40,12 +41,11 @@ export function CalendarControls({
     const isPrivilegedViewer = user?.role === 'admin' || user?.role === 'staff';
 
     const toggleAudienceFilter = (audience: EventAudience) => {
-        onAudienceFilterChange(
-             audienceFilter.includes(audience)
-             ? audienceFilter.length === 1 ? audienceFilter : audienceFilter.filter(a => a !== audience)
-             : [...audienceFilter, audience]
-        )
-    }
+        const newFilter = audienceFilter.includes(audience)
+            ? audienceFilter.filter(a => a !== audience)
+            : [...audienceFilter, audience];
+        onAudienceFilterChange(newFilter);
+    };
 
     return (
         <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">

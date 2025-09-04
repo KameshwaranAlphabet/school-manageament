@@ -89,7 +89,8 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
     
     return events.filter(event => {
         const isVisibleToRole = isPrivilegedUser || event.audience === 'school';
-        const isInFilter = audienceFilter.includes(event.audience);
+        // If the filter is empty, show all role-visible events. Otherwise, check if it's in the filter.
+        const isInFilter = audienceFilter.length === 0 || audienceFilter.includes(event.audience);
         return isVisibleToRole && isInFilter;
     });
 
