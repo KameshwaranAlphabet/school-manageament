@@ -84,7 +84,7 @@ export default function LoginPage() {
       >
         <Card className="w-full bg-transparent shadow-none backdrop-blur-none">
           <CardHeader className="text-center">
-              <div className="mb-4 flex justify-center">
+              <div className="mb-2 flex justify-center">
                   <Image 
                     src="https://www.myalphabet.school/static/media/alphabet-logo.21fc2646e59947790315.png" 
                     alt="aLphabet School Logo"
@@ -96,16 +96,16 @@ export default function LoginPage() {
               <CardTitle className="text-2xl">Welcome back</CardTitle>
               <CardDescription>Sign in to access your dashboard</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-4">
-               <div className="grid gap-2">
+          <CardContent className="grid gap-3">
+               <div className="grid gap-1.5">
                   <Label htmlFor="email">Email</Label>
                   <Input id="email" type="email" placeholder="m@example.com" />
                 </div>
-                <div className="grid gap-2">
+                <div className="grid gap-1.5">
                   <Label htmlFor="password">Password</Label>
                   <Input id="password" type="password" />
                 </div>
-                 <div className="grid gap-2">
+                 <div className="grid gap-1.5">
                   <Label htmlFor="role">Select your role to simulate</Label>
                    <Select value={role} onValueChange={(value) => setRole(value as Role)}>
                       <SelectTrigger id="role">
@@ -127,10 +127,10 @@ export default function LoginPage() {
                       </SelectContent>
                   </Select>
                 </div>
-              <Button type="submit" className="w-full" onClick={handleLogin}>
+              <Button type="submit" className="w-full mt-2" onClick={handleLogin}>
                 Sign In
               </Button>
-               <div className="relative">
+               <div className="relative my-2">
                 <div className="absolute inset-0 flex items-center">
                     <span className="w-full border-t" />
                 </div>
