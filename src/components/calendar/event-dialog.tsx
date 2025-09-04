@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useEffect } from "react";
@@ -70,8 +71,8 @@ type EventFormData = z.infer<typeof eventSchema>;
 interface EventDialogProps {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (event: Omit<SchoolEvent, "id" | "createdBy">) => void;
-  onDelete: (eventId: string) => void;
+  onSave: (event: Omit<SchoolEvent, "id" | "createdBy">) => Promise<void>;
+  onDelete: (eventId: string) => Promise<void>;
   event?: SchoolEvent | null;
   selectedDate?: Date;
   categories: EventCategory[];
@@ -89,6 +90,7 @@ export function EventDialog({
   const { user } = useAuth();
   const { toast } = useToast();
   const [isSuggesting, setIsSuggesting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
 
   const form = useForm<EventFormData>({
     resolver: zodResolver(eventSchema),
@@ -144,22 +146,47 @@ export function EventDialog({
   const canCreateEvent = user?.role === 'admin' || user?.role === 'staff';
   const canDeleteEvent = user?.role === 'admin';
 
-  const onSubmit = (data: EventFormData) => {
+  const onSubmit = async (data: EventFormData) => {
     if (!canCreateEvent || !user?.email) return;
-
-    const eventData = {
-        ...data,
-        createdBy: user.email,
-    };
-
-    onSave(eventData as Omit<SchoolEvent, "id">);
-    onClose();
+    setIsSaving(true);
+    try {
+        const eventData = { ...data, createdBy: user.email };
+        await onSave(eventData as Omit<SchoolEvent, "id">);
+        toast({
+            title: event ? "Event Updated" : "Event Created",
+            description: "Your changes have been saved to the calendar.",
+        });
+        onClose();
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not save the event. Please try again.",
+        });
+    } finally {
+        setIsSaving(false);
+    }
   };
   
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (event && canDeleteEvent) {
-        onDelete(event.id);
-        onClose();
+        setIsSaving(true);
+        try {
+            await onDelete(event.id);
+            toast({
+                title: "Event Deleted",
+                description: "The event has been successfully removed.",
+            });
+            onClose();
+        } catch(error) {
+            toast({
+                variant: "destructive",
+                title: "Delete Failed",
+                description: "Could not delete the event. Please try again.",
+            });
+        } finally {
+            setIsSaving(false);
+        }
     }
   }
 
@@ -412,17 +439,21 @@ export function EventDialog({
                                 variant="destructive"
                                 onClick={handleDelete}
                                 className="mr-auto"
+                                disabled={isSaving}
                             >
-                                <Trash2 className="mr-2 h-4 w-4" />
+                                {isSaving ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Trash2 className="mr-2 h-4 w-4" />}
                                 Delete
                             </Button>
                         )}
                     </div>
                     <div className="flex gap-2 justify-end">
-                        <Button type="button" variant="outline" onClick={onClose}>
+                        <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
                             Cancel
                         </Button>
-                        <Button type="submit">Save Event</Button>
+                        <Button type="submit" disabled={isSaving}>
+                             {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                            Save Event
+                        </Button>
                     </div>
                 </DialogFooter>
             </form>
@@ -444,5 +475,3 @@ export function EventDialog({
     </Dialog>
   );
 }
-
-    

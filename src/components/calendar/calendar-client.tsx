@@ -85,20 +85,18 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
   const filteredEvents = useMemo(() => {
     if (!user) return [];
     
-    const isPrivilegedUser = user.role === 'admin' || user.role === 'staff';
-    
     // 1. Determine base visibility based on role
-    const visibleEvents = isPrivilegedUser 
-        ? events 
+    const visibleByRole = user.role === 'admin' || user.role === 'staff'
+        ? events
         : events.filter(event => event.audience === 'school');
         
     // 2. Apply audience filter if any are selected
     if (audienceFilter.length > 0) {
-        return visibleEvents.filter(event => audienceFilter.includes(event.audience));
+        return visibleByRole.filter(event => audienceFilter.includes(event.audience));
     }
     
     // 3. If no filters, return all role-visible events
-    return visibleEvents;
+    return visibleByRole;
 
   }, [events, user, audienceFilter]);
 
