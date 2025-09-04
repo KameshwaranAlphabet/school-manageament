@@ -33,7 +33,7 @@ export function AdminAttendanceView({ allUsers, initialLeaveRequests }: AdminAtt
     const [timeRange, setTimeRange] = useState<TimeRange>('week');
     
     // State for the dialog
-    const [isDialogOpogpen, setIsDialogOpen] = useState(false);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
     const [selectedStatus, setSelectedStatus] = useState<AttendanceStatus | null>(null);
     const [detailedRecords, setDetailedRecords] = useState<AttendanceRecord[]>([]);
     const [dialogDate, setDialogDate] = useState<Date>(new Date());
@@ -135,7 +135,7 @@ export function AdminAttendanceView({ allUsers, initialLeaveRequests }: AdminAtt
                             onClick={() => setTimeRange(option.value)}
                             className={cn(
                                 "h-8 px-3",
-                                timeRange === option.value && "shadow-sm bg-background hover:bg-background"
+                                timeRange === option.value && "shadow-sm bg-background text-primary-foreground hover:bg-background/90"
                             )}
                         >
                             {option.label}
@@ -161,7 +161,7 @@ export function AdminAttendanceView({ allUsers, initialLeaveRequests }: AdminAtt
 
             {selectedStatus && (
                 <ClasswiseAttendanceDialog
-                    isOpen={isDialogOpogpen}
+                    isOpen={isDialogOpen}
                     onClose={() => setIsDialogOpen(false)}
                     status={selectedStatus}
                     date={dialogDate}
