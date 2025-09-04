@@ -161,19 +161,3 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
-@layer utilities {
-  @keyframes glitter {
-    0%, 100% {
-      filter: drop-shadow(0 0 1px currentColor) drop-shadow(0 0 3px currentColor);
-      opacity: 0.8;
-    }
-    50% {
-      filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 6px currentColor);
-      opacity: 1;
-    }
-  }
-  .animate-glitter {
-    animation: glitter 2s ease-in-out infinite;
-  }
-}

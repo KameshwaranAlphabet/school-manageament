@@ -51,7 +51,12 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                                     <TableRow key={student.id}>
                                         <TableCell className="font-bold text-lg text-center w-12">
                                             {index < 3 ? (
-                                                <Medal className={cn("h-6 w-6 inline-block animate-glitter", medalColors[index])} />
+                                                <Medal className={cn(
+                                                    "h-6 w-6 inline-block animate-pulse [filter:drop-shadow(0_0_3px_currentColor)]", 
+                                                    medalColors[index]
+                                                )} 
+                                                style={{animationDuration: `${1.5 + index * 0.5}s`}}
+                                                />
                                             ) : (
                                                 index + 1
                                             )}
