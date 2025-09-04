@@ -148,7 +148,7 @@ export default function LoginPage() {
           <CardFooter className="flex-col text-center text-xs text-muted-foreground">
              <p>&copy; {new Date().getFullYear()} aLphabet International School.</p>
              <p className="flex items-center gap-1">
-                Built by aLphabet IT Dept <Heart className="h-3 w-3 text-red-500 fill-current" />
+                Crafted by aLphabet IT Dept <Heart className="h-3 w-3 text-red-500 fill-current" />
              </p>
           </CardFooter>
         </Card>
