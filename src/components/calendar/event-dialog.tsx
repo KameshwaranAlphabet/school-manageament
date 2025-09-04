@@ -41,7 +41,7 @@ import * as z from "zod";
 import type { SchoolEvent, EventCategory, EventAudience } from "@/types";
 import { cn } from "@/lib/utils";
 import { Calendar as CalendarIcon, Sparkles, Loader2, Trash2 } from "lucide-react";
-import { format, setHours, setMinutes } from "date-fns";
+import { format, setHours, setMinutes, startOfDay } from "date-fns";
 import { useAuth } from "@/hooks/use-auth";
 import { suggestEventDetails } from "@/ai/flows/smart-event-suggestions";
 import { useToast } from "@/hooks/use-toast";
@@ -117,6 +117,24 @@ export function EventDialog({
       audience: event?.audience || 'school',
     });
   }, [isOpen, event, selectedDate, categories, form]);
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name }) => {
+      if (name === 'allDay') {
+        const { start } = form.getValues();
+        if (value.allDay) {
+          // If switching to all-day, reset times to beginning of day
+          form.setValue('start', startOfDay(start));
+          form.setValue('end', startOfDay(start));
+        } else {
+          // If switching to timed, set a default time range (e.g., 9am to 5pm)
+          form.setValue('start', setHours(start, 9));
+          form.setValue('end', setHours(start, 17));
+        }
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form]);
 
 
   const handleTimeChange = (date: Date, time: string) => {
