@@ -79,7 +79,7 @@ export default function LoginPage() {
       <div 
         ref={cardRef} 
         style={{ transformStyle: 'preserve-3d', transition: 'transform 0.1s ease-out' }}
-        className="relative w-full max-w-md rounded-xl border border-border/20 bg-background/60 shadow-2xl shadow-black/20 backdrop-blur-sm 
+        className="relative w-full max-w-lg rounded-xl border border-border/20 bg-background/60 shadow-2xl shadow-black/20 backdrop-blur-sm 
                    before:pointer-events-none before:absolute before:-inset-px before:rounded-xl before:opacity-0 before:transition-opacity 
                    before:content-[''] hover:before:opacity-100 before:bg-[radial-gradient(400px_at_var(--glow-x)_var(--glow-y),hsla(0,0%,100%,0.08),transparent)]
                    dark:before:bg-[radial-gradient(400px_at_var(--glow-x)_var(--glow-y),hsla(0,0%,100%,0.05),transparent)]"
