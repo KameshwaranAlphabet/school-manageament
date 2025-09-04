@@ -23,7 +23,10 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
     return (
         <Card className="flex flex-col h-full">
             <CardHeader>
-                <CardTitle>Top Students</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                    <Medal className="h-6 w-6 text-amber-500" />
+                    Top Students
+                </CardTitle>
                 <CardDescription>Top students based on points earned.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col p-0">
