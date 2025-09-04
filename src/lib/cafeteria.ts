@@ -20,11 +20,13 @@ const generateMenuForDate = (date: Date): CafeteriaMenu => {
         date,
         meals: [
             {
+                id: faker.string.uuid(),
                 type: 'Morning Snack',
                 description: faker.helpers.arrayElement(sampleSnacks),
                 icon: faker.helpers.arrayElement(mealIcons),
             },
             {
+                id: faker.string.uuid(),
                 type: 'Lunch',
                 description: faker.helpers.arrayElement(sampleLunches),
                 icon: faker.helpers.arrayElement(mealIcons),
@@ -66,17 +68,19 @@ export const getTodaysMenu = async (): Promise<CafeteriaMenu | null> => {
     return Promise.resolve(todayMenu || null);
 };
 
-export const updateMenu = async (date: Date, meals: Meal[]): Promise<CafeteriaMenu> => {
+export const updateMenu = async (date: Date, meals: Omit<Meal, 'id'>[]): Promise<CafeteriaMenu> => {
     const start = startOfWeek(date, { weekStartsOn: 1 });
     const weekKey = format(start, 'yyyy-MM-dd');
     
     let weekMenu = getOrGenerateWeekMenu(date);
     let menuForDay = weekMenu.find(m => isSameDay(m.date, date));
 
+    const mealsWithIds: Meal[] = meals.map(m => ({ ...m, id: faker.string.uuid() }));
+
     if (menuForDay) {
-        menuForDay.meals = meals;
+        menuForDay.meals = mealsWithIds;
     } else {
-        menuForDay = { date, meals };
+        menuForDay = { date, meals: mealsWithIds };
         weekMenu.push(menuForDay);
         weekMenu.sort((a,b) => a.date.getTime() - b.date.getTime());
     }

@@ -1,25 +1,30 @@
 
 "use client";
 
-import { useState, useEffect } from 'react';
-import type { CafeteriaMenu, Meal } from '@/types';
+import { useEffect } from 'react';
+import type { CafeteriaMenu, Meal, MealType } from '@/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { format } from 'date-fns';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus, Trash2 } from 'lucide-react';
 import { IconPicker } from './icon-picker';
-import Image from 'next/image';
+import { ScrollArea } from '../ui/scroll-area';
+
+const mealSchema = z.object({
+    id: z.string().optional(),
+    type: z.string().min(1, 'Meal type is required.'),
+    description: z.string().min(1, 'Description is required.'),
+    icon: z.string(),
+});
 
 const menuSchema = z.object({
-  morningSnackDesc: z.string().min(1, 'Morning snack description is required.'),
-  morningSnackIcon: z.string(),
-  lunchDesc: z.string().min(1, 'Lunch description is required.'),
-  lunchIcon: z.string(),
+  meals: z.array(mealSchema),
 });
 
 type MenuFormData = z.infer<typeof menuSchema>;
@@ -27,7 +32,7 @@ type MenuFormData = z.infer<typeof menuSchema>;
 interface MenuDialogProps {
     isOpen: boolean;
     onClose: () => void;
-    onSave: (date: Date, meals: Omit<Meal, 'type'>[]) => void;
+    onSave: (date: Date, meals: Omit<Meal, 'id'>[]) => void;
     date: Date;
     menu?: CafeteriaMenu;
     isSaving?: boolean;
@@ -37,32 +42,29 @@ export function MenuDialog({ isOpen, onClose, onSave, date, menu, isSaving }: Me
     const form = useForm<MenuFormData>({
         resolver: zodResolver(menuSchema),
         defaultValues: {
-            morningSnackDesc: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
-            morningSnackIcon: menu?.meals.find(m => m.type === 'Morning Snack')?.icon || "croissant",
-            lunchDesc: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
-            lunchIcon: menu?.meals.find(m => m.type === 'Lunch')?.icon || "lunch-box",
+            meals: menu?.meals || [],
         },
     });
 
+    const { fields, append, remove } = useFieldArray({
+        control: form.control,
+        name: "meals"
+    });
+
      useEffect(() => {
-        form.reset({
-            morningSnackDesc: menu?.meals.find(m => m.type === 'Morning Snack')?.description || "",
-            morningSnackIcon: menu?.meals.find(m => m.type === 'Morning Snack')?.icon || "croissant",
-            lunchDesc: menu?.meals.find(m => m.type === 'Lunch')?.description || "",
-            lunchIcon: menu?.meals.find(m => m.type === 'Lunch')?.icon || "lunch-box",
-        });
+        if (isOpen) {
+            form.reset({
+                meals: menu?.meals || [
+                    { type: 'Morning Snack', description: '', icon: 'croissant' },
+                    { type: 'Lunch', description: '', icon: 'lunch-box' },
+                ],
+            });
+        }
     }, [menu, form, isOpen]);
 
     const onSubmit = (data: MenuFormData) => {
-        const meals = [
-            { type: 'Morning Snack', description: data.morningSnackDesc, icon: data.morningSnackIcon },
-            { type: 'Lunch', description: data.lunchDesc, icon: data.lunchIcon },
-        ];
-        onSave(date, meals);
+        onSave(date, data.meals);
     };
-
-    const morningSnackIcon = form.watch('morningSnackIcon');
-    const lunchIcon = form.watch('lunchIcon');
 
     return (
         <Dialog open={isOpen} onOpenChange={onClose}>
@@ -70,68 +72,74 @@ export function MenuDialog({ isOpen, onClose, onSave, date, menu, isSaving }: Me
                 <DialogHeader>
                     <DialogTitle>Edit Menu for {format(date, 'eeee, do MMMM')}</DialogTitle>
                     <DialogDescription>
-                        Set the morning snack and lunch for the selected day.
+                        Add, edit, or remove meals for the selected day.
                     </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
-                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                        <div className="space-y-4 rounded-md border p-4">
-                             <h4 className="font-medium">Morning Snack</h4>
-                             <FormField
-                                control={form.control}
-                                name="morningSnackIcon"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Icon</FormLabel>
-                                        <FormControl>
-                                            <IconPicker selectedIcon={field.value} onSelect={field.onChange} />
-                                        </FormControl>
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="morningSnackDesc"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Description</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="e.g., Apple slices and crackers" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                           
-                        </div>
-                         <div className="space-y-4 rounded-md border p-4">
-                             <h4 className="font-medium">Lunch</h4>
-                              <FormField
-                                control={form.control}
-                                name="lunchIcon"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Icon</FormLabel>
-                                        <FormControl>
-                                            <IconPicker selectedIcon={field.value} onSelect={field.onChange} />
-                                        </FormControl>
-                                    </FormItem>
-                                )}
-                            />
-                            <FormField
-                                control={form.control}
-                                name="lunchDesc"
-                                render={({ field }) => (
-                                    <FormItem>
-                                        <FormLabel>Description</FormLabel>
-                                        <FormControl>
-                                            <Textarea placeholder="e.g., Pasta with tomato sauce and a side salad" {...field} />
-                                        </FormControl>
-                                        <FormMessage />
-                                    </FormItem>
-                                )}
-                            />
-                        </div>
+                    <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                        <ScrollArea className="h-96 pr-4">
+                            <div className="space-y-6">
+                                {fields.map((field, index) => (
+                                    <div key={field.id} className="space-y-4 rounded-md border p-4 relative">
+                                        <FormField
+                                            control={form.control}
+                                            name={`meals.${index}.type`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Meal Type</FormLabel>
+                                                    <FormControl>
+                                                        <Input placeholder="e.g., Lunch" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name={`meals.${index}.icon`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Icon</FormLabel>
+                                                    <FormControl>
+                                                        <IconPicker selectedIcon={field.value} onSelect={field.onChange} />
+                                                    </FormControl>
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <FormField
+                                            control={form.control}
+                                            name={`meals.${index}.description`}
+                                            render={({ field }) => (
+                                                <FormItem>
+                                                    <FormLabel>Description</FormLabel>
+                                                    <FormControl>
+                                                        <Textarea placeholder="e.g., Apple slices and crackers" {...field} />
+                                                    </FormControl>
+                                                    <FormMessage />
+                                                </FormItem>
+                                            )}
+                                        />
+                                        <Button 
+                                            type="button"
+                                            variant="ghost" 
+                                            size="icon"
+                                            onClick={() => remove(index)}
+                                            className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
+                                        >
+                                            <Trash2 className="h-4 w-4" />
+                                        </Button>
+                                    </div>
+                                ))}
+                            </div>
+                        </ScrollArea>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => append({ type: '', description: '', icon: 'salad' })}
+                            className="w-full"
+                        >
+                            <Plus className="mr-2 h-4 w-4" /> Add Another Meal
+                        </Button>
                         <DialogFooter>
                             <Button type="button" variant="outline" onClick={onClose} disabled={isSaving}>
                                 Cancel

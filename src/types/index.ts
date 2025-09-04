@@ -121,10 +121,11 @@ export type Activity = {
     }
 };
 
-export type MealType = "Morning Snack" | "Lunch";
+export type MealType = "Morning Snack" | "Lunch" | "Afternoon Snack" | "Special";
 
 export type Meal = {
-    type: MealType;
+    id: string;
+    type: MealType | string;
     description: string;
     icon: string;
 };
