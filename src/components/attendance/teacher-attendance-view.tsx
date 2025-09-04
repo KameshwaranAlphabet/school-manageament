@@ -69,24 +69,13 @@ export function TeacherAttendanceView({ teacher, allClasses, allUsers }: Teacher
                     const newRecordsMap = new Map<string, AttendanceStatus>();
                     records.forEach(r => newRecordsMap.set(r.studentId, r.status));
                     
-                    // Check for approved leaves for the selected date and update the map
-                    const classStudentIds = students.map(s => s.id);
-                    const approvedLeavesForDay = leaves.filter(l => 
-                        classStudentIds.includes(l.studentId) &&
-                        selectedDate >= l.startDate && selectedDate <= l.endDate
-                    );
-                    
-                    approvedLeavesForDay.forEach(leave => {
-                        newRecordsMap.set(leave.studentId, 'on_leave');
-                    });
-                    
                     setLeaveRequests(leaves); // Store all approved leaves
                     setAttendanceRecords(newRecordsMap);
                 });
             }
         };
         fetchAttendanceAndLeave();
-    }, [selectedClassId, selectedDate, students]);
+    }, [selectedClassId, selectedDate]);
     
     const isStudentOnLeave = (studentId: string): boolean => {
          const studentLeaves = leaveRequests.filter(l => l.studentId === studentId && l.status === 'approved');
