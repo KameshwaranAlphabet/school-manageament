@@ -1,4 +1,3 @@
-
 "use client"
 
 import React from 'react'
@@ -42,7 +41,7 @@ export function FoodQuotes() {
                         <div className="p-8 md:p-12">
                             <div className="flex flex-col items-center justify-center text-center">
                                 <UtensilsCrossed className="h-8 w-8 text-primary/50 mb-4" />
-                                <p className="text-xl md:text-2xl font-medium italic text-foreground/80 max-w-4xl mx-auto">
+                                <p className="text-lg md:text-xl font-medium italic text-foreground/80 max-w-4xl mx-auto">
                                     "{quote.text}"
                                 </p>
                             </div>
