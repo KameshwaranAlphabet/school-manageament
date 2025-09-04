@@ -1,14 +1,17 @@
+
 import { CalendarView } from "@/components/calendar/calendar-view";
 import { getEvents } from "@/lib/events";
-import { Card } from "@/components/ui/card";
+import { getEventCategories } from "@/lib/event-categories";
 
 export default async function CalendarPage() {
-    const initialEvents = await getEvents();
+    const [initialEvents, initialCategories] = await Promise.all([
+        getEvents(),
+        getEventCategories()
+    ]);
+    
     return (
-        <div className="h-full w-full p-8 bg-muted/20 flex items-center justify-center">
-            <Card className="h-full w-full shadow-2xl overflow-hidden">
-                <CalendarView initialEvents={initialEvents} />
-            </Card>
+        <div className="h-full flex flex-col p-4 md:p-6 lg:p-8">
+            <CalendarView initialEvents={initialEvents} initialCategories={initialCategories} />
         </div>
     )
 }
