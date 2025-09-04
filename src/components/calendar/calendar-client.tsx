@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { useState, useMemo, useTransition, useEffect } from "react";
@@ -63,12 +64,14 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
   }
 
   const handleSaveEvent = async (data: Omit<SchoolEvent, "id" | "createdBy">) => {
-    if (!user || !canCreateEvent) return;
+    if (!user || !canCreateEvent || !user.email) return;
+
+    const eventData = { ...data, createdBy: user.email };
 
     if (selectedEvent) {
-      await updateEvent({ ...data, id: selectedEvent.id, createdBy: selectedEvent.createdBy });
+      await updateEvent({ ...eventData, id: selectedEvent.id });
     } else {
-      await addEvent({ ...data, createdBy: user.id });
+      await addEvent(eventData);
     }
     refreshEvents();
   };

@@ -145,8 +145,14 @@ export function EventDialog({
   const canDeleteEvent = user?.role === 'admin';
 
   const onSubmit = (data: EventFormData) => {
-    if (!canCreateEvent) return;
-    onSave(data as Omit<SchoolEvent, "id" | "createdBy">);
+    if (!canCreateEvent || !user?.email) return;
+
+    const eventData = {
+        ...data,
+        createdBy: user.email,
+    };
+
+    onSave(eventData as Omit<SchoolEvent, "id">);
     onClose();
   };
   

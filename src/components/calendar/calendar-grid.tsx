@@ -13,6 +13,7 @@ import {
   isToday,
   isSameDay,
   addDays,
+  isWithinInterval,
 } from "date-fns";
 import { Button } from "@/components/ui/button";
 import { Plus, School, Briefcase } from "lucide-react";
@@ -61,7 +62,10 @@ export function CalendarGrid({
     const eventMap = new Map<string, SchoolEvent[]>();
     days.forEach(day => {
         const dayKey = format(day, 'yyyy-MM-dd');
-        const eventsForDay = events.filter(event => isSameDay(day, event.start)).sort((a,b) => a.start.getTime() - b.start.getTime());
+        const eventsForDay = events.filter(event => 
+            isSameDay(day, event.start) || 
+            (event.start < day && event.end >= day)
+        ).sort((a,b) => a.start.getTime() - b.start.getTime());
         eventMap.set(dayKey, eventsForDay);
     });
     return eventMap;
