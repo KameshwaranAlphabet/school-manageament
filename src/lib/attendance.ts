@@ -2,7 +2,7 @@
 
 import { faker } from '@faker-js/faker';
 import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, LeaveRequest } from '@/types';
-import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, endOfWeek, differenceInDays } from 'date-fns';
+import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, endOfWeek, differenceInDays, addDays } from 'date-fns';
 import { getUsers } from './users';
 import { getClasses } from './classes';
 
