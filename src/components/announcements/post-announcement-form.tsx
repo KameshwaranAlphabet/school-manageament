@@ -9,11 +9,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
-import { addAnnouncement } from '@/lib/announcements';
 import { useAuth } from '@/hooks/use-auth';
 import { Loader2 } from 'lucide-react';
 import { memo, useState } from 'react';
-import type { AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
+import type { Announcement, AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Checkbox } from '../ui/checkbox';
 import { Label } from '../ui/label';
@@ -39,7 +38,7 @@ const announcementSchema = z.object({
 type AnnouncementFormData = z.infer<typeof announcementSchema>;
 
 interface PostAnnouncementFormProps {
-    onAnnouncementPosted: () => void;
+    onAnnouncementPosted: (data: Omit<Announcement, 'id' | 'createdAt'>) => void;
 }
 
 const targetTypes: { value: AnnouncementTargetType, label: string }[] = [
@@ -97,19 +96,10 @@ function PostAnnouncementFormComponent({ onAnnouncementPosted }: PostAnnouncemen
                 category: data.category,
             };
 
-            await addAnnouncement(announcementData);
-            toast({
-                title: 'Announcement Posted!',
-                description: 'Your announcement is now live for the selected audience.',
-            });
+            await onAnnouncementPosted(announcementData);
             form.reset();
-            onAnnouncementPosted();
         } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Failed to post',
-                description: 'Could not post announcement. Please try again.',
-            });
+            // Error toast is handled by the parent component
         } finally {
             setIsSubmitting(false);
         }

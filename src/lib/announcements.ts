@@ -1,80 +1,107 @@
 
-import { faker } from '@faker-js/faker';
+'use server';
+
 import type { Announcement, AnnouncementTargetType, Department, AnnouncementCategory } from '@/types';
-import { getUsers } from './users';
+import { faker } from '@faker-js/faker'; // Keep faker just for authorAvatar for now
 
-let mockAnnouncements: Announcement[] = [];
+// Firestore connection details
+const projectId = 'myalphabet-app';
+const collection = 'Announcement';
+const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/${collection}`;
+const FIREBASE_API_KEY = "AIzaSyBlKA38S0QKvNpTMeW25hG8gV9fqw7wahY";
 
-const sampleTitles = [
-    "School Re-opening for the New Academic Year",
-    "Annual Sports Day Announcement",
-    "Parent-Teacher Meeting Schedule",
-    "Notice Regarding Mid-term Examinations",
-    "Library Books Return Reminder",
-    "Inter-School Debate Competition",
-    "Art & Craft Exhibition",
-    "Holiday Notification for Winter Break",
-    "Health and Safety Guidelines Update",
-    "Call for Volunteers: Annual School Fete"
-];
 
-const categories: AnnouncementCategory[] = ["Academics", "Sports", "Events", "General", "IT"];
-
-const generateAnnouncements = async () => {
-    if (mockAnnouncements.length > 0) return;
-
-    const users = await getUsers();
-    const adminUser = users.find(u => u.role === 'admin')!;
-
-    const targetTypes: AnnouncementTargetType[] = ['school', 'grade', 'department', 'staff'];
-    const departments: Department[] = ['EYP', 'PYP', 'MYP', 'DP'];
-
-    for (let i = 0; i < 15; i++) {
-        const targetType = faker.helpers.arrayElement(targetTypes);
-        let targetValues: string[] | undefined;
-
-        if (targetType === 'grade') {
-            targetValues = faker.helpers.arrayElements(Array.from({ length: 12 }, (_, i) => `Grade ${i + 1}`), { min: 1, max: 3 });
-        } else if (targetType === 'department') {
-            targetValues = faker.helpers.arrayElements(departments, { min: 1, max: 2 });
-        }
-
-        mockAnnouncements.push({
-            id: faker.string.uuid(),
-            title: faker.helpers.arrayElement(sampleTitles),
-            content: faker.lorem.paragraphs({min: 2, max: 4}),
-            author: adminUser.name,
-            authorAvatar: adminUser.avatarUrl,
-            createdAt: faker.date.recent(),
-            targetType: targetType,
-            targetValues: targetValues,
-            category: faker.helpers.arrayElement(categories),
-        });
-    }
-    // Sort by most recent
-    mockAnnouncements.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+// Helper function to map Firestore document to Announcement type
+const mapDocumentToAnnouncement = (doc: any): Announcement => {
+    const fields = doc.fields;
+    return {
+        id: doc.name.split('/').pop(),
+        title: fields.title.stringValue,
+        content: fields.content.stringValue,
+        author: fields.author.stringValue,
+        authorAvatar: fields.authorAvatar?.stringValue || '',
+        createdAt: new Date(fields.createdAt.timestampValue),
+        targetType: fields.targetType.stringValue as AnnouncementTargetType,
+        targetValues: fields.targetValues?.arrayValue?.values?.map((v: any) => v.stringValue) || [],
+        category: fields.category.stringValue as AnnouncementCategory,
+    };
 };
 
-
 export const getAnnouncements = async (): Promise<Announcement[]> => {
-    if (mockAnnouncements.length === 0) {
-       await generateAnnouncements();
+  try {
+    const response = await fetch(`${FIRESTORE_URL}?key=${FIREBASE_API_KEY}`, {
+        method: 'GET',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        cache: 'no-store', // Ensure fresh data
+    });
+
+    if (!response.ok) {
+        throw new Error(`Failed to fetch announcements: ${response.statusText}`);
     }
-    return Promise.resolve(mockAnnouncements);
+
+    const data = await response.json();
+    if (!data.documents) {
+        return [];
+    }
+    
+    const announcements = data.documents.map(mapDocumentToAnnouncement);
+    // Sort by most recent
+    return announcements.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  } catch (error) {
+    console.error('Error fetching announcements from Firestore:', error);
+    return []; // Return an empty array on error
+  }
 };
 
 export const addAnnouncement = async (announcement: Omit<Announcement, 'id' | 'createdAt'>): Promise<Announcement> => {
-    const newAnnouncement: Announcement = { 
-        ...announcement, 
-        id: faker.string.uuid(),
-        createdAt: new Date(),
+    const firestoreData = {
+        fields: {
+            title: { stringValue: announcement.title },
+            content: { stringValue: announcement.content },
+            author: { stringValue: announcement.author },
+            authorAvatar: { stringValue: announcement.authorAvatar || '' },
+            createdAt: { timestampValue: new Date().toISOString() },
+            targetType: { stringValue: announcement.targetType },
+            category: { stringValue: announcement.category },
+            ...(announcement.targetValues && { 
+                targetValues: { 
+                    arrayValue: { 
+                        values: announcement.targetValues.map(v => ({ stringValue: v })) 
+                    } 
+                } 
+            })
+        },
     };
-    mockAnnouncements = [newAnnouncement, ...mockAnnouncements];
-    return Promise.resolve(newAnnouncement);
+
+    const response = await fetch(`${FIRESTORE_URL}?key=${FIREBASE_API_KEY}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(firestoreData),
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(`Failed to add announcement: ${errorData.error.message}`);
+    }
+    
+    const newDoc = await response.json();
+    return mapDocumentToAnnouncement(newDoc);
 };
 
 export const deleteAnnouncement = async (announcementId: string): Promise<{ success: boolean }> => {
-    const initialLength = mockAnnouncements.length;
-    mockAnnouncements = mockAnnouncements.filter(a => a.id !== announcementId);
-    return Promise.resolve({ success: mockAnnouncements.length < initialLength });
+  const deleteUrl = `${FIRESTORE_URL}/${announcementId}?key=${FIREBASE_API_KEY}`;
+
+  const response = await fetch(deleteUrl, {
+    method: "DELETE",
+  });
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    console.error('Failed to delete announcement:', errorData);
+    throw new Error(`Failed to delete announcement: ${errorData.error.message}`);
+  }
+
+  return { success: true };
 };

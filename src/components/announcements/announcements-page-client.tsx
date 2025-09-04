@@ -1,11 +1,10 @@
 
-
 "use client";
 
 import { useState, useMemo, useEffect } from 'react';
 import type { Announcement, SchoolClass, AnnouncementCategory } from '@/types';
 import { useAuth } from '@/hooks/use-auth';
-import { deleteAnnouncement, getAnnouncements } from '@/lib/announcements';
+import { deleteAnnouncement, addAnnouncement, getAnnouncements } from '@/lib/announcements';
 import { getClasses } from '@/lib/classes';
 import { PostAnnouncementForm } from './post-announcement-form';
 import { AnnouncementsList } from './announcements-list';
@@ -52,30 +51,7 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
     const filteredAnnouncements = useMemo(() => {
         if (!user) return [];
 
-        let roleFiltered = announcements.filter(ann => {
-            if (user.role === 'admin') return true;
-            
-            switch (ann.targetType) {
-                case 'school':
-                    return true;
-                case 'staff':
-                    return user.role === 'staff';
-                case 'grade':
-                    const userGrades = allClasses
-                        .filter(c => (user.classIds || []).includes(c.id))
-                        .map(c => c.grade)
-                        .filter(Boolean) as string[];
-                    return ann.targetValues?.some(val => userGrades.includes(val));
-                case 'department':
-                    const userDepartments = allClasses
-                        .filter(c => (user.classIds || []).includes(c.id))
-                        .map(c => c.department)
-                        .filter(Boolean);
-                    return ann.targetValues?.some(val => userDepartments.includes(val));
-                default:
-                    return false;
-            }
-        });
+        let roleFiltered = announcements;
         
         if (selectedCategory === 'All') {
             return roleFiltered;
@@ -91,9 +67,22 @@ export function AnnouncementsPageClient({ initialAnnouncements }: AnnouncementsP
         router.refresh();
     }
 
-    const handleAnnouncementPosted = async () => {
+    const handleAnnouncementPosted = async (data: Omit<Announcement, 'id' | 'createdAt'>) => {
         setIsPostDialogOpen(false);
-        await refreshAnnouncements();
+        try {
+            await addAnnouncement(data);
+            await refreshAnnouncements();
+            toast({
+                title: "Announcement Posted!",
+                description: "Your announcement has been saved to the database.",
+            });
+        } catch(error) {
+             toast({
+                variant: "destructive",
+                title: "Post Failed",
+                description: "Could not save the announcement. Please try again.",
+            });
+        }
     };
 
     const handleViewAnnouncement = (announcement: Announcement) => {
