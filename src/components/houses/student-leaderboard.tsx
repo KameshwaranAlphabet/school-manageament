@@ -23,7 +23,7 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
     return (
         <Card className="flex flex-col">
             <CardHeader>
-                <CardTitle>Student Leaderboard</CardTitle>
+                <CardTitle>Top Students</CardTitle>
                 <CardDescription>Top students based on points earned.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow flex flex-col p-0">
@@ -64,7 +64,7 @@ export function StudentLeaderboard({ leaderboard, houses }: StudentLeaderboardPr
                                                 </div>
                                             </div>
                                         </TableCell>
-                                        <TableCell className="text-right font-semibold">{student.totalPoints}</TableCell>
+                                        <TableCell className="text-right font-semibold text-green-500">+{student.totalPoints}</TableCell>
                                     </TableRow>
                                 )
                             })}

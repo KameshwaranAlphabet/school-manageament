@@ -13,11 +13,13 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/use-auth';
 import { BulkAwardDialog } from '@/components/houses/bulk-award-dialog';
 import { getHouses } from '@/lib/houses';
+import { NightmareLeaderboard } from './nightmare-leaderboard';
 
 interface HousesClientProps {
     initialHouses: House[];
     initialRecentEvents: PointEvent[];
     initialStudentLeaderboard: User[];
+    initialNightmareLeaderboard: User[];
     initialAllUsers: User[];
     initialCriteria: PointCriterion[];
 }
@@ -26,6 +28,7 @@ export function HousesClient({
     initialHouses,
     initialRecentEvents,
     initialStudentLeaderboard,
+    initialNightmareLeaderboard,
     initialAllUsers,
     initialCriteria,
 }: HousesClientProps) {
@@ -58,14 +61,19 @@ export function HousesClient({
             <div className="space-y-8">
                 <HouseRace houses={houses} />
                 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
-                    <StudentLeaderboard leaderboard={initialStudentLeaderboard} houses={houses} />
-                    <RecentEvents 
-                        events={initialRecentEvents} 
-                        allUsers={initialAllUsers} 
-                        houses={houses}
-                        criteria={initialCriteria}
-                    />
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+                    <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
+                        <StudentLeaderboard leaderboard={initialStudentLeaderboard} houses={houses} />
+                        <NightmareLeaderboard leaderboard={initialNightmareLeaderboard} houses={houses} />
+                    </div>
+                    <div className="lg:col-span-1">
+                        <RecentEvents 
+                            events={initialRecentEvents} 
+                            allUsers={initialAllUsers} 
+                            houses={houses}
+                            criteria={initialCriteria}
+                        />
+                    </div>
                 </div>
             </div>
         </div>

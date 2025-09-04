@@ -5,7 +5,7 @@ import type { PointEvent, User, House, PointCriterion } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDistanceToNow } from "date-fns";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { TrendingDown, TrendingUp, History } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { getUserInitials, getUserColor } from "@/lib/utils";
 
@@ -23,13 +23,16 @@ export function RecentEvents({ events, allUsers, houses, criteria }: RecentEvent
     const getHouseById = (id?: string) => houses.find(h => h.id === id);
     
     return (
-        <Card className="flex flex-col">
+        <Card className="flex flex-col h-full">
             <CardHeader>
-                <CardTitle>Recent Activity</CardTitle>
+                <CardTitle className="flex items-center gap-2">
+                    <History className="h-6 w-6 text-primary" />
+                    Recent Activity
+                </CardTitle>
                 <CardDescription>Latest point awards and deductions.</CardDescription>
             </CardHeader>
             <CardContent className="flex-grow p-0">
-                <ScrollArea className="h-[364px] px-6">
+                <ScrollArea className="h-full px-6">
                     <ul className="space-y-4">
                     {events.map(event => {
                         const student = getUserById(event.studentId);

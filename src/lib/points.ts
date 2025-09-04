@@ -88,6 +88,18 @@ export const getStudentLeaderboard = async (limit = 10): Promise<User[]> => {
     );
 };
 
+export const getStudentNightmareLeaderboard = async (limit = 10): Promise<User[]> => {
+    if (!areEventsGenerated) {
+       await generateInitialEvents();
+   }
+   const users = await getUsers();
+   const students = users.filter(u => u.role === 'student' && (u.totalPoints || 0) < 0);
+
+   return Promise.resolve(
+       students.sort((a,b) => (a.totalPoints || 0) - (b.totalPoints || 0)).slice(0, limit)
+   );
+};
+
 export const awardPoints = async (studentId: string, criteriaId: string, assignedById: string): Promise<PointEvent> => {
     if (!areEventsGenerated) {
         await generateInitialEvents();
