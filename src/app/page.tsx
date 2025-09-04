@@ -13,10 +13,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Shield, User, GraduationCap, HeartHandshake, Heart } from "lucide-react";
+import { Shield, User, GraduationCap, HeartHandshake, Heart, Mail, Lock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
 
 const GoogleIcon = (props: React.SVGProps<SVGSVGElement>) => (
     <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" {...props}>
@@ -96,16 +97,25 @@ export default function LoginPage() {
               <CardTitle className="text-2xl">Welcome back</CardTitle>
               <CardDescription>Sign in to access your dashboard</CardDescription>
           </CardHeader>
-          <CardContent className="grid gap-3">
-               <div className="grid gap-1.5">
+          <CardContent className="grid gap-4">
+               <div className="grid gap-2">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="name@alphabet.school" />
+                   <div className="relative">
+                        <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input id="email" type="email" placeholder="name@alphabet.school" className="pl-10" />
+                    </div>
                 </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="password">Password</Label>
-                  <Input id="password" type="password" />
+                <div className="grid gap-2">
+                    <div className="flex items-center justify-between">
+                        <Label htmlFor="password">Password</Label>
+                         <a href="#" className="text-sm font-medium text-primary hover:underline">Forgot password?</a>
+                    </div>
+                     <div className="relative">
+                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                        <Input id="password" type="password" className="pl-10" />
+                    </div>
                 </div>
-                 <div className="grid gap-1.5">
+                 <div className="grid gap-2">
                   <Label htmlFor="role">Select your role to simulate</Label>
                    <Select value={role} onValueChange={(value) => setRole(value as Role)}>
                       <SelectTrigger id="role">
@@ -127,7 +137,11 @@ export default function LoginPage() {
                       </SelectContent>
                   </Select>
                 </div>
-              <Button type="submit" className="w-full mt-2" onClick={handleLogin}>
+                <div className="flex items-center">
+                    <Checkbox id="remember-me" />
+                    <Label htmlFor="remember-me" className="ml-2 font-normal">Remember me</Label>
+                </div>
+              <Button type="submit" className="w-full" onClick={handleLogin}>
                 Sign In
               </Button>
                <div className="relative my-2">
