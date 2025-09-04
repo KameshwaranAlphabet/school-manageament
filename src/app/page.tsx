@@ -49,31 +49,10 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState<Role | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  useEffect(() => {
-    if (role) {
-      const mockLogin = async () => {
-        try {
-          const allUsers = await getUsers();
-          // Find a mock user that matches the fetched role
-          const mockUser = allUsers.find((u) => u.role === role);
-          if (mockUser) {
-            login(mockUser);
-          } else {
-            throw new Error(`Could not find a mock user for role: ${role}`);
-          }
-        } catch (err) {
-          setError("Failed to process login. Please try again.");
-          setLoading(false);
-        }
-      };
-      mockLogin();
-    }
-  }, [role, login]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,8 +99,15 @@ export default function LoginPage() {
       if (!userRole || !["admin", "staff", "student", "parent"].includes(userRole)) {
         throw new Error("Invalid role assigned to user.");
       }
-
-      setRole(userRole as Role);
+      
+      const allUsers = await getUsers();
+      const mockUser = allUsers.find((u) => u.role === userRole);
+      
+      if (mockUser) {
+        login(mockUser);
+      } else {
+        throw new Error(`Could not find a user for role: ${userRole}`);
+      }
 
     } catch (err: any) {
       setError(err.message);
