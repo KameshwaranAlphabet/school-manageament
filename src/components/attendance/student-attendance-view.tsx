@@ -9,6 +9,9 @@ import { Button } from '../ui/button';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
 import { Lightbulb } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
+import { ApplyLeaveDialog } from './apply-leave-dialog';
+import { useToast } from '@/hooks/use-toast';
+import { applyForLeave } from '@/lib/attendance';
 
 interface StudentAttendanceViewProps {
     currentUser: User;
@@ -17,6 +20,9 @@ interface StudentAttendanceViewProps {
 
 export function StudentAttendanceView({ currentUser, allUsers }: StudentAttendanceViewProps) {
     const { user: authUser } = useAuth();
+    const { toast } = useToast();
+    const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+    
     const [selectedChildId, setSelectedChildId] = useState<string | undefined>(
         currentUser.role === 'parent' ? currentUser.childrenIds?.[0] : currentUser.id
     );
@@ -32,20 +38,49 @@ export function StudentAttendanceView({ currentUser, allUsers }: StudentAttendan
 
     const attendanceData = useMemo(() => {
         if (!userToView || !userToView.attendanceStats) return [];
-        const { present, absent, late, earlyExit } = userToView.attendanceStats;
-        const total = present + absent + late + earlyExit;
+        const { present, absent, late, earlyExit, on_leave } = userToView.attendanceStats;
+        const total = present + absent + late + earlyExit + (on_leave || 0);
         if (total === 0) return [];
         
         return [
             { name: 'Present', value: present, fill: 'hsl(var(--chart-1))' },
             { name: 'Absent', value: absent, fill: 'hsl(var(--chart-2))' },
             { name: 'Late / Early Exit', value: late + earlyExit, fill: 'hsl(var(--chart-3))' },
+            { name: 'On Leave', value: on_leave || 0, fill: 'hsl(var(--chart-4))' },
         ];
     }, [userToView]);
 
     const totalDays = useMemo(() => {
         return attendanceData.reduce((sum, item) => sum + item.value, 0);
     }, [attendanceData]);
+
+    const handleApplyLeave = async (studentId: string, startDate: Date, endDate: Date, reason: string) => {
+        if (!authUser) return;
+        try {
+            await applyForLeave({
+                studentId,
+                parentId: authUser.id,
+                startDate,
+                endDate,
+                reason,
+            });
+            toast({
+                title: "Leave Request Submitted",
+                description: "Your request has been sent to the admin for approval."
+            });
+            setIsLeaveDialogOpen(false);
+        } catch (error) {
+            toast({
+                variant: 'destructive',
+                title: "Submission Failed",
+                description: "Could not submit your leave request. Please try again."
+            })
+        }
+    }
+    
+    const children = authUser?.role === 'parent' 
+        ? allUsers.filter(u => authUser.childrenIds?.includes(u.id))
+        : [];
 
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -107,15 +142,25 @@ export function StudentAttendanceView({ currentUser, allUsers }: StudentAttendan
                         </ul>
                     </CardContent>
                 </Card>
-                 <Alert>
-                    <Lightbulb className="h-4 w-4" />
-                    <AlertTitle>Having an issue?</AlertTitle>
-                    <AlertDescription>
-                       If you see an incorrect entry, you can raise a dispute with the school administration.
-                    </AlertDescription>
-                    <Button className="mt-4 w-full">Raise a Dispute</Button>
-                </Alert>
+                 {authUser?.role === 'parent' && (
+                    <Alert>
+                        <Lightbulb className="h-4 w-4" />
+                        <AlertTitle>Need to request time off?</AlertTitle>
+                        <AlertDescription>
+                           If your child needs to be absent, you can apply for leave here.
+                        </AlertDescription>
+                        <Button className="mt-4 w-full" onClick={() => setIsLeaveDialogOpen(true)}>Apply for Leave</Button>
+                    </Alert>
+                 )}
             </div>
+            {isLeaveDialogOpen && (
+                <ApplyLeaveDialog 
+                    isOpen={isLeaveDialogOpen}
+                    onClose={() => setIsLeaveDialogOpen(false)}
+                    onSubmit={handleApplyLeave}
+                    students={children}
+                />
+            )}
         </div>
     );
 }

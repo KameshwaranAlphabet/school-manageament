@@ -2,12 +2,12 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import type { User, AttendanceDispute, AttendanceStatus, AttendanceRecord, SchoolClass } from '@/types';
-import { getAttendanceSummary, getAttendanceTrend, getAttendanceDisputes, resolveDispute, getDetailedAttendanceByStatus } from '@/lib/attendance';
+import type { User, LeaveRequest, AttendanceStatus, AttendanceRecord, SchoolClass } from '@/types';
+import { getAttendanceSummary, getAttendanceTrend, getLeaveRequests, approveLeave, rejectLeave, getDetailedAttendanceByStatus } from '@/lib/attendance';
 import { getClasses } from '@/lib/classes';
 import { AttendanceStatsCards } from './attendance-stats-cards';
 import { AttendanceTrendChart } from './attendance-trend-chart';
-import { DisputeManager } from './dispute-manager';
+import { LeaveManager } from './leave-manager';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
@@ -19,14 +19,15 @@ type TimeRange = 'today' | 'week' | 'month';
 
 interface AdminAttendanceViewProps {
     allUsers: User[];
+    initialLeaveRequests: LeaveRequest[];
 }
 
-export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
+export function AdminAttendanceView({ allUsers, initialLeaveRequests }: AdminAttendanceViewProps) {
     const { user } = useAuth();
     const { toast } = useToast();
     const [summary, setSummary] = useState<Record<string, number>>({});
     const [trend, setTrend] = useState<{ date: string, present: number, absent: number, late: number, early_exit: number }[]>([]);
-    const [disputes, setDisputes] = useState<AttendanceDispute[]>([]);
+    const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(initialLeaveRequests);
     const [allClasses, setAllClasses] = useState<SchoolClass[]>([]);
     const [loading, setLoading] = useState(true);
     const [timeRange, setTimeRange] = useState<TimeRange>('week');
@@ -55,16 +56,16 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
                 break;
         }
 
-        const [summaryData, trendData, disputesData, classesData] = await Promise.all([
+        const [summaryData, trendData, requestsData, classesData] = await Promise.all([
             getAttendanceSummary(startDate, endDate),
             getAttendanceTrend(startDate, endDate),
-            getAttendanceDisputes(), // Disputes are always all pending
+            getLeaveRequests(),
             getClasses()
         ]);
         
         setSummary(summaryData);
         setTrend(trendData);
-        setDisputes(disputesData);
+        setLeaveRequests(requestsData);
         setAllClasses(classesData);
         setDialogDate(endDate); // The date for the dialog is always the end of the range
         setLoading(false);
@@ -74,23 +75,41 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
         fetchData(timeRange);
     }, [timeRange]);
 
-    const handleResolveDispute = async (disputeId: string, status: 'approved' | 'rejected') => {
-        if (!user) return;
+    const handleApproveLeave = async (requestId: string) => {
+        if(!user) return;
         try {
-            await resolveDispute(disputeId, status, user.id);
+            await approveLeave(requestId, user.id);
             toast({
-                title: "Dispute Resolved",
-                description: `The dispute has been ${status}.`,
+                title: "Leave Approved",
+                description: `The leave request has been approved.`,
             });
             fetchData(timeRange); // Refresh all data
-        } catch (error) {
+        } catch(error) {
             toast({
                 variant: 'destructive',
-                title: "Resolution Failed",
-                description: "Could not resolve the dispute. Please try again."
+                title: "Approval Failed",
+                description: "Could not approve the leave request. Please try again."
             })
         }
-    };
+    }
+
+    const handleRejectLeave = async (requestId: string) => {
+        if(!user) return;
+        try {
+            await rejectLeave(requestId, user.id);
+            toast({
+                title: "Leave Rejected",
+                description: `The leave request has been rejected.`,
+            });
+            fetchData(timeRange); // Refresh all data
+        } catch(error) {
+             toast({
+                variant: 'destructive',
+                title: "Rejection Failed",
+                description: "Could not reject the leave request. Please try again."
+            })
+        }
+    }
     
     const handleStatCardClick = async (status: AttendanceStatus) => {
         setSelectedStatus(status);
@@ -130,7 +149,13 @@ export function AdminAttendanceView({ allUsers }: AdminAttendanceViewProps) {
                     <AttendanceTrendChart trendData={trend} loading={loading} timeRange={timeRange} />
                 </div>
                 <div className="lg:col-span-2">
-                    <DisputeManager disputes={disputes} allUsers={allUsers} onResolve={handleResolveDispute} loading={loading} />
+                    <LeaveManager 
+                        requests={leaveRequests} 
+                        allUsers={allUsers} 
+                        onApprove={handleApproveLeave}
+                        onReject={handleRejectLeave}
+                        loading={loading} 
+                    />
                 </div>
             </div>
 

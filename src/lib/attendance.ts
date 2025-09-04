@@ -1,14 +1,14 @@
 
 
 import { faker } from '@faker-js/faker';
-import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, AttendanceDispute } from '@/types';
+import type { AttendanceRecord, AttendanceStatus, SchoolClass, SchoolHoliday, User, LeaveRequest } from '@/types';
 import { eachDayOfInterval, startOfMonth, endOfMonth, format, parse, isSameDay, subDays, startOfWeek, endOfWeek, differenceInDays } from 'date-fns';
 import { getUsers } from './users';
 import { getClasses } from './classes';
 
 let mockAttendanceRecords: AttendanceRecord[] = [];
 let mockHolidays: SchoolHoliday[] = [];
-let mockDisputes: AttendanceDispute[] = [];
+let mockLeaveRequests: LeaveRequest[] = [];
 let areRecordsGenerated = false;
 
 const generateMockData = async () => {
@@ -31,6 +31,56 @@ const generateMockData = async () => {
 
     const holidayDates = new Set(mockHolidays.map(h => format(h.date, 'yyyy-MM-dd')));
 
+    // Generate some approved leave requests
+    for (let i = 0; i < 3; i++) {
+        const student = faker.helpers.arrayElement(students);
+        const parent = allUsers.find(u => u.id === student.parentIds?.[0]);
+        if (!parent) continue;
+
+        const startDate = faker.date.recent({ days: 10 });
+        const endDate = addDays(startDate, faker.number.int({ min: 1, max: 3}));
+        mockLeaveRequests.push({
+            id: faker.string.uuid(),
+            studentId: student.id,
+            parentId: parent.id,
+            startDate: startDate,
+            endDate: endDate,
+            reason: "Family vacation.",
+            status: 'approved',
+            submittedAt: subDays(startDate, 5),
+            resolvedAt: subDays(startDate, 2),
+            resolvedBy: teachers[0].id
+        });
+    }
+    // Generate some pending leave requests
+     for (let i = 0; i < 5; i++) {
+        const student = faker.helpers.arrayElement(students);
+        const parent = allUsers.find(u => u.id === student.parentIds?.[0]);
+        if (!parent) continue;
+
+        const startDate = faker.date.future({ days: 20 });
+        const endDate = addDays(startDate, faker.number.int({ min: 0, max: 4}));
+         const existingRequest = mockLeaveRequests.find(r => r.studentId === student.id && r.status === 'pending');
+        if (existingRequest) continue;
+
+        mockLeaveRequests.push({
+            id: faker.string.uuid(),
+            studentId: student.id,
+            parentId: parent.id,
+            startDate: startDate,
+            endDate: endDate,
+            reason: faker.helpers.arrayElement([
+                "Family function in another city.",
+                "Scheduled doctor's appointment.",
+                "Attending a wedding.",
+                "Personal reasons."
+            ]),
+            status: 'pending',
+            submittedAt: new Date(),
+        });
+    }
+
+
     for (const schoolClass of allClasess) {
         const teacherId = schoolClass.teacherId || teachers[0].id;
         for (const studentId of schoolClass.studentIds) {
@@ -40,6 +90,28 @@ const generateMockData = async () => {
                 }
 
                 if (day > today) continue; // Don't generate for future dates
+
+                // Check for approved leave
+                const isOnLeave = mockLeaveRequests.some(lr => 
+                    lr.studentId === studentId && 
+                    lr.status === 'approved' &&
+                    day >= lr.startDate &&
+                    day <= lr.endDate
+                );
+
+                if (isOnLeave) {
+                     mockAttendanceRecords.push({
+                        id: faker.string.uuid(),
+                        studentId,
+                        classId: schoolClass.id,
+                        date: day,
+                        status: 'on_leave',
+                        markedBy: teachers[0].id,
+                        timestamp: day,
+                    });
+                    continue;
+                }
+
 
                 const status: AttendanceStatus = faker.helpers.weightedArrayElement([
                     { weight: 85, value: 'present' },
@@ -59,29 +131,6 @@ const generateMockData = async () => {
                 });
             }
         }
-    }
-
-    // Generate some disputes for absent/late records
-    const disputableRecords = mockAttendanceRecords.filter(r => r.status === 'absent' || r.status === 'late');
-    for (let i = 0; i < 5; i++) {
-        const record = faker.helpers.arrayElement(disputableRecords);
-        if(!record) continue;
-        const existingDispute = mockDisputes.find(d => d.attendanceRecordId === record.id);
-        if(existingDispute) continue;
-        
-        mockDisputes.push({
-            id: faker.string.uuid(),
-            studentId: record.studentId,
-            attendanceRecordId: record.id,
-            reason: faker.helpers.arrayElement([
-                "I was present in class, there must be a mistake.",
-                "I had a doctor's appointment and submitted a note.",
-                "I was marked late but I arrived on time.",
-                "My bus was delayed, which caused me to be late."
-            ]),
-            submittedAt: new Date(record.date.getTime() + 24 * 60 * 60 * 1000), // Submitted next day
-            status: 'pending'
-        })
     }
     
     areRecordsGenerated = true;
@@ -160,6 +209,7 @@ export const getAttendanceSummary = async (startDate: Date, endDate: Date): Prom
         absent: 0,
         late: 0,
         early_exit: 0,
+        on_leave: 0,
     };
     
     const countedStudents = new Set<string>();
@@ -184,7 +234,7 @@ export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promis
         for (const day of days) {
             const records = mockAttendanceRecords.filter(r => isSameDay(r.date, day));
             
-            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
+            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0, on_leave: 0 };
             const countedStudents = new Set<string>();
             records.forEach(r => {
                 if (!countedStudents.has(r.studentId)) {
@@ -204,7 +254,7 @@ export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promis
             const currentWeekEnd = endOfWeek(currentWeekStart, { weekStartsOn: 1 });
             const weekRecords = mockAttendanceRecords.filter(r => r.date >= currentWeekStart && r.date <= currentWeekEnd);
             
-            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0 };
+            const summary: Record<AttendanceStatus, number> = { present: 0, absent: 0, late: 0, early_exit: 0, on_leave: 0 };
             const countedStudents = new Set<string>();
             weekRecords.forEach(r => {
                  if (!countedStudents.has(r.studentId)) {
@@ -224,30 +274,47 @@ export const getAttendanceTrend = async (startDate: Date, endDate: Date): Promis
     return trendData;
 };
 
-export const getAttendanceDisputes = async (): Promise<AttendanceDispute[]> => {
+export const getLeaveRequests = async (status?: 'pending' | 'approved' | 'rejected'): Promise<LeaveRequest[]> => {
     if (!areRecordsGenerated) await generateMockData();
-    return mockDisputes.filter(d => d.status === 'pending');
+    let requests = mockLeaveRequests;
+    if (status) {
+        requests = requests.filter(d => d.status === status);
+    }
+    return requests.sort((a,b) => b.submittedAt.getTime() - a.submittedAt.getTime());
 };
 
-export const resolveDispute = async (disputeId: string, newStatus: 'approved' | 'rejected', adminId: string): Promise<AttendanceDispute> => {
-    const dispute = mockDisputes.find(d => d.id === disputeId);
-    if (!dispute) throw new Error('Dispute not found');
+export const approveLeave = async (requestId: string, adminId: string): Promise<LeaveRequest> => {
+    const request = mockLeaveRequests.find(d => d.id === requestId);
+    if (!request) throw new Error('Leave request not found');
     
-    dispute.status = newStatus;
-    dispute.resolvedAt = new Date();
-    dispute.resolvedBy = adminId;
+    request.status = 'approved';
+    request.resolvedAt = new Date();
+    request.resolvedBy = adminId;
     
-    if (newStatus === 'approved') {
-        const record = mockAttendanceRecords.find(r => r.id === dispute.attendanceRecordId);
-        if (record) {
-            record.status = 'present';
-            record.isExcused = true;
-            record.isOverride = true;
-        }
-    }
-    
-    return dispute;
+    return request;
 };
+
+export const rejectLeave = async (requestId: string, adminId: string): Promise<LeaveRequest> => {
+    const request = mockLeaveRequests.find(d => d.id === requestId);
+    if (!request) throw new Error('Leave request not found');
+    
+    request.status = 'rejected';
+    request.resolvedAt = new Date();
+    request.resolvedBy = adminId;
+    
+    return request;
+};
+
+export const applyForLeave = async (application: Omit<LeaveRequest, 'id' | 'status' | 'submittedAt'>): Promise<LeaveRequest> => {
+    const newRequest: LeaveRequest = {
+        ...application,
+        id: faker.string.uuid(),
+        status: 'pending',
+        submittedAt: new Date(),
+    };
+    mockLeaveRequests.unshift(newRequest);
+    return newRequest;
+}
 
 export const getDetailedAttendanceByStatus = async (date: Date, status: AttendanceStatus): Promise<AttendanceRecord[]> => {
     if (!areRecordsGenerated) await generateMockData();

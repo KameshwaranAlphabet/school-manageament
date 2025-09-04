@@ -25,6 +25,7 @@ export type User = {
     absent: number;
     late: number;
     earlyExit: number;
+    on_leave?: number;
   };
 };
 
@@ -160,7 +161,7 @@ export type SchoolPolicy = {
     updatedAt: Date;
 };
 
-export type AttendanceStatus = 'present' | 'absent' | 'late' | 'early_exit';
+export type AttendanceStatus = 'present' | 'absent' | 'late' | 'early_exit' | 'on_leave';
 
 export type AttendanceRecord = {
     id: string;
@@ -172,16 +173,18 @@ export type AttendanceRecord = {
     timestamp: Date;
     isOverride?: boolean;
     isExcused?: boolean;
+    leaveRequestId?: string;
 };
 
-export type AttendanceDispute = {
+export type LeaveRequest = {
     id: string;
     studentId: string;
-    attendanceRecordId: string;
+    parentId: string;
+    startDate: Date;
+    endDate: Date;
     reason: string;
     submittedAt: Date;
     status: 'pending' | 'approved' | 'rejected';
-    adminResponse?: string;
     resolvedAt?: Date;
     resolvedBy?: string; // admin user ID
 };
