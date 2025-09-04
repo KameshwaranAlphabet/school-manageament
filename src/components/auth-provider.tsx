@@ -67,7 +67,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (loading) return;
 
-    const isPublicPage = pathname === '/';
+    const publicPages = ['/', '/register'];
+    const isPublicPage = publicPages.includes(pathname);
 
     if (!user && !isPublicPage) {
       router.push('/');
@@ -80,7 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const value = { user, login, logout, updateUser, loading };
   
-  const isPublicPage = pathname === '/';
+  const publicPages = ['/', '/register'];
+  const isPublicPage = publicPages.includes(pathname);
   if (loading && !isPublicPage) {
       return (
           <div className="flex h-screen w-full items-center justify-center">
