@@ -108,7 +108,7 @@ export function ConversationList({
                                     <AvatarFallback className={getUserColor(otherParticipant.name)}>{getUserInitials(otherParticipant.name)}</AvatarFallback>
                                 </Avatar>
                             </div>
-                            <div className="flex-1 truncate">
+                            <div className="flex-1 min-w-0">
                                 <div className="flex justify-between items-center">
                                     <p className="font-semibold text-sm truncate">{otherParticipant.name}</p>
                                     <p className="text-xs text-muted-foreground whitespace-nowrap ml-2">{formatTimestamp(convo.lastMessage.timestamp)}</p>
