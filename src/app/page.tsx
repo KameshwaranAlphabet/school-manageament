@@ -99,7 +99,7 @@ export default function LoginPage() {
           <CardContent className="grid gap-3">
                <div className="grid gap-1.5">
                   <Label htmlFor="email">Email</Label>
-                  <Input id="email" type="email" placeholder="m@example.com" />
+                  <Input id="email" type="email" placeholder="name@alphabet.school" />
                 </div>
                 <div className="grid gap-1.5">
                   <Label htmlFor="password">Password</Label>
