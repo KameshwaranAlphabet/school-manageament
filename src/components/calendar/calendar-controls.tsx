@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, Plus, Loader2, School, Briefcase } from "luc
 import { format } from "date-fns";
 import type { EventAudience } from "@/types";
 import { useAuth } from "@/hooks/use-auth";
+import { YearMonthPicker } from "./year-month-picker";
 
 const audienceMapping: Record<EventAudience, { role: string; color: string; icon: React.ElementType }> = {
   school: { role: 'Whole School', color: '#3b82f6', icon: School },
@@ -49,15 +50,12 @@ export function CalendarControls({
     return (
         <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="icon" onClick={onPrevMonth} aria-label="Previous month">
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <h2 className="text-lg font-semibold md:text-xl w-32 text-center">
-              {format(currentDate, "MMMM yyyy")}
-            </h2>
-            <Button variant="outline" size="icon" onClick={onNextMonth} aria-label="Next month">
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <YearMonthPicker
+                currentDate={currentDate}
+                onDateChange={onSetCurrentDate}
+                onPrevMonth={onPrevMonth}
+                onNextMonth={onNextMonth}
+            />
              <Button variant="outline" className="hidden md:inline-flex" onClick={() => onSetCurrentDate(new Date())}>
                 Today
             </Button>
