@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Shield, User, GraduationCap, HeartHandshake } from "lucide-react";
+import { Shield, User, GraduationCap, HeartHandshake, Heart } from "lucide-react";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -147,7 +147,9 @@ export default function LoginPage() {
           </CardContent>
           <CardFooter className="flex-col text-center text-xs text-muted-foreground">
              <p>&copy; {new Date().getFullYear()} aLphabet International School.</p>
-             <p>All rights reserved.</p>
+             <p className="flex items-center gap-1">
+                Built by aLphabet IT Dept <Heart className="h-3 w-3 text-red-500 fill-current" />
+             </p>
           </CardFooter>
         </Card>
       </div>
