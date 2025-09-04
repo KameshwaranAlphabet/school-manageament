@@ -55,7 +55,7 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
     setIsDialogOpen(true);
   }
   
-  const refreshEvents = () => {
+  const refreshEvents = async () => {
       startTransition(async () => {
           const updatedEvents = await getEvents();
           setEvents(updatedEvents);
@@ -73,13 +73,13 @@ export function CalendarClient({ initialEvents, initialCategories }: CalendarCli
     } else {
       await addEvent(eventData);
     }
-    refreshEvents();
+    await refreshEvents();
   };
   
   const handleDeleteEvent = async (eventId: string) => {
       if (!canCreateEvent) return;
       await deleteEvent(eventId);
-      refreshEvents();
+      await refreshEvents();
   }
 
   const filteredEvents = useMemo(() => {
