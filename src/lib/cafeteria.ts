@@ -1,108 +1,140 @@
 
-import { faker } from '@faker-js/faker';
-import { startOfWeek, endOfWeek, eachDayOfInterval, format, isSameDay, parse } from 'date-fns';
+'use server';
+
+import { startOfWeek, endOfWeek, format, isSameDay } from 'date-fns';
 import type { CafeteriaMenu, Meal } from '@/types';
+import { faker } from '@faker-js/faker';
 
-// In-memory cache for generated weekly menus
-const menuCache = new Map<string, CafeteriaMenu[]>();
+// Firestore connection details
+const projectId = 'myalphabet-app';
+const collection = 'Cafeteria';
+const FIRESTORE_URL = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents`;
+const FIREBASE_API_KEY = "AIzaSyBlKA38S0QKvNpTMeW25hG8gV9fqw7wahY";
 
-const mealIcons = [
-    'croissant', 'lunch-box', 'apple', 'sandwich', 'salad', 
-    'soup', 'pizza-slice', 'cookie', 'milk-carton', 'juice-box'
-];
-
-const sampleSnacks = ["Apple Slices & Crackers", "Yogurt with Berries", "Cheese Sticks and Grapes", "Pretzels with Hummus", "Fruit Salad Cup"];
-const sampleLunches = ["Pasta with Tomato Sauce & Side Salad", "Chicken Nuggets with Mashed Potatoes", "Vegetable Soup and Bread Roll", "Turkey and Cheese Sandwich", "Bean and Rice Bowl"];
-
-
-const generateMenuForDate = (date: Date): CafeteriaMenu => {
+// Helper function to map Firestore document to CafeteriaMenu type
+const mapDocumentToMenu = (doc: any): CafeteriaMenu => {
+    const fields = doc.fields;
     return {
-        date,
-        meals: [
-            {
-                id: faker.string.uuid(),
-                type: 'Morning Snack',
-                description: faker.helpers.arrayElement(sampleSnacks),
-                icon: faker.helpers.arrayElement(mealIcons),
-            },
-            {
-                id: faker.string.uuid(),
-                type: 'Lunch',
-                description: faker.helpers.arrayElement(sampleLunches),
-                icon: faker.helpers.arrayElement(mealIcons),
-            },
-        ],
+        date: new Date(fields.date.timestampValue),
+        meals: fields.meals?.arrayValue?.values?.map((mealValue: any) => ({
+            id: mealValue.mapValue.fields.id?.stringValue || faker.string.uuid(),
+            type: mealValue.mapValue.fields.type?.stringValue || 'Meal',
+            description: mealValue.mapValue.fields.description?.stringValue || '',
+            icon: mealValue.mapValue.fields.icon?.stringValue || 'salad',
+        })) || [],
     };
 };
 
-const getOrGenerateWeekMenu = (date: Date): CafeteriaMenu[] => {
-    const start = startOfWeek(date, { weekStartsOn: 1 }); // Monday
-    const weekKey = format(start, 'yyyy-MM-dd');
-
-    if (menuCache.has(weekKey)) {
-        return menuCache.get(weekKey)!;
-    }
-
-    const end = endOfWeek(date, { weekStartsOn: 1 });
-    const weekDays = eachDayOfInterval({ start, end }).slice(0, 5); // Mon-Fri
-
-    const newWeekMenu = weekDays.map(day => {
-        // Only generate menu if one doesn't exist from a previous update
-         const existingMenu = [...menuCache.values()].flat().find(m => isSameDay(m.date, day));
-         return existingMenu || generateMenuForDate(day);
-    });
-
-    menuCache.set(weekKey, newWeekMenu);
-    return newWeekMenu;
-};
-
 export const getWeekMenu = async (date: Date): Promise<CafeteriaMenu[]> => {
-    const weekMenu = getOrGenerateWeekMenu(date);
-    return Promise.resolve(weekMenu);
+    const start = startOfWeek(date, { weekStartsOn: 1 });
+    const end = endOfWeek(date, { weekStartsOn: 1 });
+    
+    const query = {
+        structuredQuery: {
+            from: [{ collectionId: collection }],
+            where: {
+                compositeFilter: {
+                    op: 'AND',
+                    filters: [
+                        {
+                            fieldFilter: {
+                                field: { fieldPath: 'date' },
+                                op: 'GREATER_THAN_OR_EQUAL',
+                                value: { timestampValue: start.toISOString() }
+                            }
+                        },
+                        {
+                            fieldFilter: {
+                                field: { fieldPath: 'date' },
+                                op: 'LESS_THAN_OR_EQUAL',
+                                value: { timestampValue: end.toISOString() }
+                            }
+                        }
+                    ]
+                }
+            },
+            orderBy: [{ field: { fieldPath: 'date' }, direction: 'ASCENDING' }]
+        }
+    };
+    
+    try {
+        const response = await fetch(`${FIRESTORE_URL}:runQuery?key=${FIREBASE_API_KEY}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(query),
+            cache: 'no-store',
+        });
+
+        if (!response.ok) {
+            throw new Error(`Failed to fetch menu: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        
+        // The first document is a metadata document, not an actual menu item, so we filter it out.
+        const menus = data.filter((item: any) => item.document).map((item: any) => mapDocumentToMenu(item.document));
+        return menus;
+    } catch (error) {
+        console.error('Error fetching week menu from Firestore:', error);
+        return [];
+    }
 };
 
 export const getTodaysMenu = async (): Promise<CafeteriaMenu | null> => {
     const today = new Date();
-    const weekMenu = getOrGenerateWeekMenu(today);
+    const weekMenu = await getWeekMenu(today);
     const todayMenu = weekMenu.find(menu => isSameDay(menu.date, today));
-    return Promise.resolve(todayMenu || null);
+    return todayMenu || null;
 };
 
 export const updateMenu = async (date: Date, meals: Omit<Meal, 'id'>[]): Promise<CafeteriaMenu> => {
-    const start = startOfWeek(date, { weekStartsOn: 1 });
-    const weekKey = format(start, 'yyyy-MM-dd');
+    const documentId = format(date, 'yyyy-MM-dd');
+    const updateUrl = `${FIRESTORE_URL}/${collection}/${documentId}?key=${FIREBASE_API_KEY}`;
+
+    const mealsWithIds: Meal[] = meals.map(m => ({ ...m, id: m.id || faker.string.uuid() }));
     
-    let weekMenu = getOrGenerateWeekMenu(date);
-    let menuForDay = weekMenu.find(m => isSameDay(m.date, date));
+    const firestoreData = {
+        fields: {
+            date: { timestampValue: date.toISOString() },
+            meals: {
+                arrayValue: {
+                    values: mealsWithIds.map(meal => ({
+                        mapValue: {
+                            fields: {
+                                id: { stringValue: meal.id },
+                                type: { stringValue: meal.type },
+                                description: { stringValue: meal.description },
+                                icon: { stringValue: meal.icon },
+                            }
+                        }
+                    }))
+                }
+            }
+        }
+    };
 
-    const mealsWithIds: Meal[] = meals.map(m => ({ ...m, id: faker.string.uuid() }));
+    const response = await fetch(updateUrl, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(firestoreData),
+    });
 
-    if (menuForDay) {
-        menuForDay.meals = mealsWithIds;
-    } else {
-        menuForDay = { date, meals: mealsWithIds };
-        weekMenu.push(menuForDay);
-        weekMenu.sort((a,b) => a.date.getTime() - b.date.getTime());
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(`Failed to update menu: ${errorData.error.message}`);
     }
-
-    menuCache.set(weekKey, weekMenu);
     
-    return Promise.resolve(menuForDay);
+    const newDoc = await response.json();
+    return mapDocumentToMenu(newDoc);
 };
 
 export const deleteMenu = async (date: Date): Promise<{ success: boolean }> => {
-    const start = startOfWeek(date, { weekStartsOn: 1 });
-    const weekKey = format(start, 'yyyy-MM-dd');
+    const documentId = format(date, 'yyyy-MM-dd');
+    const deleteUrl = `${FIRESTORE_URL}/${collection}/${documentId}?key=${FIREBASE_API_KEY}`;
     
-    if (menuCache.has(weekKey)) {
-        let weekMenu = menuCache.get(weekKey)!;
-        const menuForDay = weekMenu.find(m => isSameDay(m.date, date));
-        if (menuForDay) {
-            // Instead of deleting, just clear the meals
-            menuForDay.meals = [];
-            menuCache.set(weekKey, weekMenu);
-            return Promise.resolve({ success: true });
-        }
-    }
-    return Promise.resolve({ success: false });
+    // In Firestore, deleting a document and it not existing are functionally similar for our use case.
+    // We can also just update it with empty meals to "clear" it.
+    await updateMenu(date, []);
+    
+    return Promise.resolve({ success: true });
 };
