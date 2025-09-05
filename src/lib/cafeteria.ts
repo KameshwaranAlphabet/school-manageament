@@ -71,8 +71,14 @@ export const getWeekMenu = async (date: Date): Promise<CafeteriaMenu[]> => {
 
         const data = await response.json();
         
-        // The first document is a metadata document, not an actual menu item, so we filter it out.
-        const menus = data.filter((item: any) => item.document).map((item: any) => mapDocumentToMenu(item.document));
+        if (!Array.isArray(data)) {
+            return [];
+        }
+
+        // The query response contains objects that are either documents or metadata. We only want the documents.
+        const menus = data
+            .filter((item: any) => item.document)
+            .map((item: any) => mapDocumentToMenu(item.document));
         return menus;
     } catch (error) {
         console.error('Error fetching week menu from Firestore:', error);
