@@ -62,8 +62,14 @@ export function CafeteriaClient({ initialMenu }: CafeteriaClientProps) {
         startTransition(async () => {
             try {
                 await deleteMenu(date);
-                const updatedMenu = await getWeekMenu(currentDate);
-                setMenu(updatedMenu);
+                // After clearing, update the state for that day
+                setMenu(prevMenu => {
+                    const existing = prevMenu.find(m => m.date.getTime() === date.getTime());
+                    if (existing) {
+                        return prevMenu.map(m => m.date.getTime() === date.getTime() ? { ...m, meals: [] } : m);
+                    }
+                    return prevMenu;
+                });
                 toast({
                     title: "Menu Cleared",
                     description: "The menu for this day has been cleared.",
@@ -81,9 +87,18 @@ export function CafeteriaClient({ initialMenu }: CafeteriaClientProps) {
     const handleSave = async (date: Date, meals: any) => { // 'any' because Meal type in dialog is slightly different
         startTransition(async () => {
             try {
-                await updateMenu(date, meals);
-                const updatedMenu = await getWeekMenu(currentDate);
-                setMenu(updatedMenu);
+                const updatedMenu = await updateMenu(date, meals);
+                // Update the state with the returned menu
+                setMenu(prevMenu => {
+                    const existingIndex = prevMenu.findIndex(m => m.date.getTime() === updatedMenu.date.getTime());
+                    if (existingIndex > -1) {
+                        const newMenu = [...prevMenu];
+                        newMenu[existingIndex] = updatedMenu;
+                        return newMenu;
+                    }
+                    return [...prevMenu, updatedMenu].sort((a,b) => a.date.getTime() - b.date.getTime());
+                });
+
                  toast({
                     title: "Menu Updated",
                     description: "The cafeteria menu has been successfully saved.",

@@ -135,12 +135,7 @@ export const updateMenu = async (date: Date, meals: Omit<Meal, 'id'>[]): Promise
 };
 
 export const deleteMenu = async (date: Date): Promise<{ success: boolean }> => {
-    const documentId = format(date, 'yyyy-MM-dd');
-    const deleteUrl = `${FIRESTORE_URL}/${collection}/${documentId}?key=${FIREBASE_API_KEY}`;
-    
-    // In Firestore, deleting a document and it not existing are functionally similar for our use case.
-    // We can also just update it with empty meals to "clear" it.
+    // To "delete", we just update the menu with an empty array of meals.
     await updateMenu(date, []);
-    
     return Promise.resolve({ success: true });
 };
