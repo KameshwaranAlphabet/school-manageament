@@ -16,14 +16,14 @@ const mapDocumentToAnnouncement = (doc: any): Announcement => {
     const fields = doc.fields;
     return {
         id: doc.name.split('/').pop(),
-        title: fields.title.stringValue,
-        content: fields.content.stringValue,
-        author: fields.author.stringValue,
+        title: fields.title?.stringValue || 'Untitled Announcement',
+        content: fields.content?.stringValue || '',
+        author: fields.author?.stringValue || 'Unknown Author',
         authorAvatar: fields.authorAvatar?.stringValue || '',
         createdAt: new Date(fields.createdAt.timestampValue),
-        targetType: fields.targetType.stringValue as AnnouncementTargetType,
+        targetType: (fields.targetType?.stringValue as AnnouncementTargetType) || 'school',
         targetValues: fields.targetValues?.arrayValue?.values?.map((v: any) => v.stringValue) || [],
-        category: fields.category.stringValue as AnnouncementCategory,
+        category: (fields.category?.stringValue as AnnouncementCategory) || 'General',
     };
 };
 
