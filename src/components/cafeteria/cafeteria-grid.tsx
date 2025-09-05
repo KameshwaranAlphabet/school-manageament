@@ -39,41 +39,43 @@ export function CafeteriaGrid({ menu, currentDate, isAdmin, onEdit, onDelete }: 
 
                 return (
                     <Card key={dayKey} className={cn("flex flex-col transition-all", isToday(day) ? "border-primary ring-2 ring-primary/50" : "hover:shadow-md")}>
-                        <CardHeader className="flex-row items-center justify-between space-y-0 pb-2">
-                            <div>
-                                <CardTitle className="text-xl">{format(day, 'eeee')}</CardTitle>
-                                <CardDescription>{format(day, 'do MMMM')}</CardDescription>
-                            </div>
-                            {isAdmin && (
-                                <div className="flex gap-1">
-                                    <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(day)}>
-                                        <Pencil className="h-4 w-4" />
-                                    </Button>
-                                    {dayMenu && dayMenu.meals.length > 0 && (
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                 <Button variant="ghost" size="icon" className="h-8 w-8">
-                                                    <Trash2 className="h-4 w-4 text-destructive" />
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        This will clear the menu for this day. You can add a new one later.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => onDelete(day)} className="bg-destructive hover:bg-destructive/90">
-                                                        Clear Menu
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                    )}
+                        <CardHeader>
+                            <div className="flex justify-between items-start">
+                                <div>
+                                    <CardTitle className="text-xl">{format(day, 'eeee')}</CardTitle>
+                                    <CardDescription>{format(day, 'do MMMM')}</CardDescription>
                                 </div>
-                            )}
+                                {isAdmin && (
+                                    <div className="flex gap-1">
+                                        <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => onEdit(day)}>
+                                            <Pencil className="h-4 w-4" />
+                                        </Button>
+                                        {dayMenu && dayMenu.meals.length > 0 && (
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive hover:text-destructive">
+                                                        <Trash2 className="h-4 w-4" />
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will clear the menu for this day. You can add a new one later.
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => onDelete(day)} className="bg-destructive hover:bg-destructive/90">
+                                                            Clear Menu
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        )}
+                                    </div>
+                                )}
+                            </div>
                         </CardHeader>
                         <CardContent className="flex-grow flex flex-col justify-center gap-4">
                             {(dayMenu && dayMenu.meals.length > 0) ? (
