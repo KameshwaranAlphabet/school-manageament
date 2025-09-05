@@ -20,7 +20,7 @@ const mapDocumentToAnnouncement = (doc: any): Announcement => {
         content: fields.content?.stringValue || '',
         author: fields.author?.stringValue || 'Unknown Author',
         authorAvatar: fields.authorAvatar?.stringValue || '',
-        createdAt: new Date(fields.createdAt.timestampValue),
+        createdAt: fields.createdAt?.timestampValue ? new Date(fields.createdAt.timestampValue) : new Date(),
         targetType: (fields.targetType?.stringValue as AnnouncementTargetType) || 'school',
         targetValues: fields.targetValues?.arrayValue?.values?.map((v: any) => v.stringValue) || [],
         category: (fields.category?.stringValue as AnnouncementCategory) || 'General',
